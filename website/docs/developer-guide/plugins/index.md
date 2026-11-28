@@ -1802,6 +1802,7 @@ Every name in `hermes_cli.plugins.VALID_HOOKS` has at least one core fire site. 
 |------|----------|
 | `pre_tool_call` | `hermes_cli/plugins.py` `_dispatch_pre_tool_call_hooks`, called from `agent/tool_executor.py` `_pre_tool_block`, `agent/agent_runtime_helpers.py` `_pre_tool_block_message` and `model_tools.py` `_pre_dispatch_guards` |
 | `post_tool_call` | `model_tools.py` `_emit_post_tool_call_hook` |
+| `transform_tool_args_display` | `agent/display.py` `_plugin_display_args` (via `redact_tool_args_for_display`) |
 | `transform_terminal_output` | `tools/terminal_tool_result.py` `_apply_output_transform_hook` |
 | `transform_tool_result` | `model_tools.py` `_apply_transform_tool_result_hook` |
 | `transform_llm_output` | `agent/turn_finalizer.py` `apply_llm_output_transform` |

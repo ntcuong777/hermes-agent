@@ -303,7 +303,8 @@ def _on_tool_start(sid: str, tool_call_id: str, name: str, args: dict):
         # Full args (not just the 80-char `context` preview) so the desktop's expanded tool row is complete
         # while the tool runs. args.todos may be a partial merge — tool.complete is the truth.
         if args:
-            payload["args"] = args
+            from agent.display import redact_tool_args_for_display
+            payload["args"] = redact_tool_args_for_display(name, args) or args
         if _session_verbose(sid) and (args_text := _tool_args_text(args)):
             payload["args_text"] = args_text
         _emit_tool_lifecycle("tool.start", sid, name, args, payload)

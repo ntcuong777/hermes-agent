@@ -100,9 +100,10 @@ def _tool_lifecycle_payload(call_id, tool_name, args) -> dict:
     from agent.display import build_tool_preview, tool_labels_for_call
     name = str(tool_name or "tool")
     args = args if isinstance(args, dict) else {}
+    from agent.display import redact_tool_args_for_display
     from gateway.session_tool_events import bounded_args
     payload = {"tool_id": str(call_id or ""), "name": name, "context": build_tool_preview(name, args, max_len=80) or "",
-               "tool_call_id": str(call_id or ""), "tool_name": name, "args": bounded_args(args)}
+               "tool_call_id": str(call_id or ""), "tool_name": name, "args": bounded_args(redact_tool_args_for_display(tool_name, args) or args)}
     if labels := [label.as_payload() for label in tool_labels_for_call(name, args)]:
         payload["labels"] = labels
     return payload
@@ -200,6 +201,9 @@ class GatewayTurnProgressMixin:
     def progress_callback(self, event_type: str, tool_name: str | None = None, preview: str | None = None, args: dict | None = None, **kwargs):
         """Callback invoked by agent on tool lifecycle events."""
         ctx = self._ctx
+        if isinstance(args, dict) and tool_name:
+            from agent.display import redact_tool_args_for_display
+            args = redact_tool_args_for_display(tool_name, args) or args  # the terminal code block prints args["command"] verbatim
         if local_viewer_turn(self):
             try:
                 from gateway import local_viewer_events
