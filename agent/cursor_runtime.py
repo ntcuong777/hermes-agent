@@ -86,12 +86,38 @@ def run_cursor_sdk_turn(
             return _failed_result(agent, messages, "Cursor worker could not start")
         with worker:
             turn = _Turn(agent, worker, messages, effective_task_id)
+            _ensure_full_tool_surface(agent)
             outcome = turn.run(
                 _start_message(agent, user_message, messages, advertised_tools(agent))
             )
     return _finish(
         agent, turn, outcome, messages, original_user_message, should_review_memory
     )
+
+
+def _ensure_full_tool_surface(agent) -> None:
+    """Rebuild ``agent.tools`` when it carries the tool_search bridge.
+
+    The worker declares exactly the advertised tools, and any call to another name stops the turn as a
+    native tool (``worker.ts`` isNativeCall). A session that began on another provider and switched to
+    Cursor keeps the bridged tool list it was built with (``switch_model`` does not rebuild it), so the
+    plugin tools the prompts name (``request_permission``, ``env_names``) were deferred and unreachable.
+    The runtime declared ``full_tool_schemas`` for this reason; this keeps that true after a switch.
+    """
+    from tools.tool_search import is_bridge_tool
+
+    names = getattr(agent, "valid_tool_names", None) or set()
+    if not any(is_bridge_tool(name) for name in names):
+        return
+    from tools.mcp_tool_agent import refresh_agent_mcp_tools
+
+    refresh_agent_mcp_tools(agent, preserve_prefix=False)
+    if any(is_bridge_tool(name) for name in agent.valid_tool_names or ()):
+        # preserve-and-carry kept a bridge entry: drop it so the model is never pointed at deferred names.
+        agent.tools = [
+            t for t in agent.tools if not is_bridge_tool((t.get("function") or {}).get("name", ""))
+        ]
+        agent.valid_tool_names = {n for n in agent.valid_tool_names if not is_bridge_tool(n)}
 
 
 def advertised_tools(agent) -> list[dict[str, Any]]:

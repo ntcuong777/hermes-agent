@@ -135,6 +135,35 @@ def test_the_tool_search_bridge_is_never_offered_on_the_cursor_runtime():
     assert {"todo_list"} <= agent.valid_tool_names
 
 
+def test_a_bridged_tool_list_from_a_provider_switch_is_rebuilt_before_the_turn():
+    # A session that began on another provider and switched to Cursor carries the bridged list.
+    agent = _agent(["todo"])
+    bridge = {"type": "function", "function": {"name": "tool_search", "description": "", "parameters": {"type": "object"}}}
+    agent.tools = [t for t in agent.tools if t["function"]["name"] != "todo_list"] + [bridge]
+    agent.valid_tool_names = {t["function"]["name"] for t in agent.tools}
+    cr._ensure_full_tool_surface(agent)
+    assert "tool_search" not in agent.valid_tool_names
+    assert "todo_list" in agent.valid_tool_names
+    assert {t["name"] for t in cr.advertised_tools(agent)} == set(agent.valid_tool_names)
+
+
+def test_a_refresh_asks_for_the_full_schemas_on_a_runtime_that_wants_them():
+    import model_tools
+    from tools.mcp_tool_agent import refresh_agent_mcp_tools
+
+    agent = _agent(["todo"])
+    seen = {}
+    real = model_tools.get_tool_definitions
+
+    def spy(*args, **kwargs):
+        seen.update(kwargs)
+        return real(*args, **kwargs)
+
+    with patch("model_tools.get_tool_definitions", spy):
+        refresh_agent_mcp_tools(agent)
+    assert seen.get("skip_tool_search_assembly") is True
+
+
 def _manual_approvals(monkeypatch, answer, asked):
     """Real approval gate in manual mode; the CLI-style per-thread callback answers and records."""
     from tools import approval as approval_mod

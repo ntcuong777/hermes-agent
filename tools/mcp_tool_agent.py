@@ -158,8 +158,12 @@ def refresh_agent_mcp_tools(
     snapshot_generation = registry._generation
     from agent.delegation_backends import adopt_built_backend, saved_backend
     built_backend = saved_backend()
+    from agent.agent_runtimes import wants_full_tool_schemas
+    # A whole-turn runtime that declared full_tool_schemas (cursor_sdk) must never get the tool_search
+    # bridge back from a refresh: agent_init builds it without the bridge, and so must every rebuild.
     new_defs = agent_tool_surface(agent, list(
-        get_tool_definitions(enabled_toolsets=enabled, disabled_toolsets=disabled, quiet_mode=quiet_mode) or []))
+        get_tool_definitions(enabled_toolsets=enabled, disabled_toolsets=disabled, quiet_mode=quiet_mode,
+                             skip_tool_search_assembly=wants_full_tool_schemas(getattr(agent, "api_mode", ""))) or []))
     new_names = {_def_name(t) for t in new_defs}
     # Post-build families re-appended on LOCALS only; live attributes untouched until publish.
     staged_engine_names = _reinject_post_build_tools(agent, new_defs, new_names)
