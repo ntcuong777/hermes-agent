@@ -21,4 +21,7 @@ FORK_HOOKS = {
     # footer / usage_extra: text a plugin adds under the runtime footer / to /usage (gateway/footer_hooks.py).
     "footer",
     "usage_extra",
+    # transform_terminal_command: after the approval guards, before the command runs. Kwargs: command,
+    # env_type. Return a replacement command string or None; guards and approvals see the original.
+    "transform_terminal_command",
 }
