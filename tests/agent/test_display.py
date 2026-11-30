@@ -390,3 +390,18 @@ class TestBuildStatusPhrase:
             assert build_status_phrase("terminal", {"command": "ls"}) is None
         finally:
             set_friendly_tool_labels(True)
+
+
+def test_terminal_command_preview_masks_env_prefixed_secrets():
+    cmd = "env LANGFUSE_CS_SECRET_KEY=sk-lf-00000000-1111-2222-3333-444444444444 python x.py"
+    out = redact_tool_args_for_display("terminal", {"command": cmd})
+    assert "sk-lf-0000" not in out["command"]
+    assert out["command"].endswith("python x.py")
+    assert cmd not in build_tool_preview("terminal", {"command": cmd}, max_len=0)
+
+
+def test_display_args_hook_replaces_args(monkeypatch):
+    monkeypatch.setattr(
+        "hermes_cli.lifecycle.invoke_hook",
+        lambda name, **kw: [{"command": "X"}] if name == "transform_tool_args_display" else [])
+    assert redact_tool_args_for_display("terminal", {"command": "ls"}) == {"command": "X"}
