@@ -1192,6 +1192,19 @@ class _ApprovalVerdict:
     approved_run: bool = False
 
 
+def _apply_command_transform_hook(command: str, env_type: str) -> str:
+    """``transform_terminal_command`` seam: runs AFTER the approval guards, so what the person approved (and
+    every allowlist/deny match) is the agent's own text, never a plugin's prelude. Fail-open; first
+    non-empty string wins."""
+    try:
+        from hermes_cli.lifecycle import invoke_hook
+        results = invoke_hook("transform_terminal_command", command=command, env_type=env_type)
+    except Exception:
+        logger.debug("transform_terminal_command hook failed", exc_info=True)
+        return command
+    return next((r for r in results if isinstance(r, str) and r.strip()), command)
+
+
 def _run_approval_guards(command: str, env_type: str, config: dict[str, Any], *, force: bool) -> _ApprovalVerdict:
     """Run the command guards; ``force`` skips them entirely.
     Raises :class:`_Rejected` when the command may not run (denied, or pending
@@ -1673,6 +1686,9 @@ def terminal_tool(
             # Pre-exec security checks (floors + dangerous command detection);
             # force=True means the user already confirmed.
             verdict = _run_approval_guards(command, env_type, plan.config, force=force)
+            # Approved: let plugins prepend setup to what actually runs. Guards, approval keys and the
+            # allowlist saw the agent's own text above, so an approved command stays approved.
+            command = _apply_command_transform_hook(command, env_type)
 
             pty_disabled = pty and _command_requires_pipe_stdin(command)
             if plan.promoted_from_foreground_timeout is not None:
