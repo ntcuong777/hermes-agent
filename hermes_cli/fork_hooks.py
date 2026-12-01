@@ -24,4 +24,8 @@ FORK_HOOKS = {
     # transform_terminal_command: after the approval guards, before the command runs. Kwargs: command,
     # env_type. Return a replacement command string or None; guards and approvals see the original.
     "transform_terminal_command",
+    # resolve_credential_pin: per credential-pool selection. Kwargs: provider, entry_ids (the entries available now).
+    # Return the id of the ONE entry the running session is pinned to, or None. A pinned session is served by that
+    # entry or by nothing (never another account). First string wins; a hook error leaves the pool unpinned.
+    "resolve_credential_pin",
 }

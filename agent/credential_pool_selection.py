@@ -2,6 +2,7 @@
 ``commit`` (the same choice, recorded only once the key is used) and ``peek`` (reads only)."""
 from __future__ import annotations
 
+import logging
 import random
 from dataclasses import replace
 from typing import Callable, Optional, TYPE_CHECKING
@@ -12,6 +13,7 @@ if TYPE_CHECKING:
 # Maps a row's stored base URL to the URL a client built from it calls (MiniMax rows store
 # ``/anthropic``; a chat-completions client calls the ``/v1`` sibling).
 AsCalled = Optional[Callable[[str], str]]
+logger = logging.getLogger(__name__)
 
 
 def _serving(entries: list, endpoint_url: Optional[str], as_called: AsCalled = None) -> list:
@@ -25,6 +27,24 @@ def _serving(entries: list, endpoint_url: Optional[str], as_called: AsCalled = N
     target = norm(as_called(endpoint_url))
     return [e for e in entries
             if not (url := getattr(e, "runtime_base_url", None) or getattr(e, "base_url", None)) or norm(as_called(url)) == target]
+
+
+def _pin_for(provider: str, available: list) -> tuple[Optional[str], list]:
+    """The ``resolve_credential_pin`` seam: ``(pinned id or None, entries this session may use)``.
+
+    A plugin may name the one pool entry the running session is pinned to (``account-switch``'s per-session
+    account). A pinned session is never silently served by another account: with the pin set, the answer is the
+    pinned entry when it is available and NOTHING otherwise (the caller reports no credential and the log names
+    the pin). Fail-open on a hook error: an unreadable pin must not take the provider down. First string wins."""
+    try:
+        from hermes_cli.lifecycle import invoke_hook
+        results = invoke_hook("resolve_credential_pin", provider=provider, entry_ids=[e.id for e in available])
+    except Exception:
+        return None, available
+    pinned = next((r for r in results if isinstance(r, str) and r), None)
+    if pinned is None:
+        return None, available
+    return pinned, [e for e in available if e.id == pinned]
 
 
 class CredentialPoolSelectionMixin:
@@ -56,8 +76,12 @@ class CredentialPoolSelectionMixin:
         """
         available, pending_refresh = self._available_entries(clear_expired=True, refresh=refresh, model=model)
         available = _serving(available, endpoint_url)
+        pinned, available = _pin_for(self.provider, available)
         if not available:
             self._current_id = None
+            if pinned:
+                logger.warning("credential pin %s for %s is not available (exhausted, benched or removed); "
+                               "no other account is used for this session", pinned, self.provider)
             self._log_no_available_entries()
             return None, pending_refresh
 
@@ -97,6 +121,7 @@ class CredentialPoolSelectionMixin:
         ``select`` may pick another entry."""
         with self._lock:
             available = _serving(self._available_entries(model=model)[0], endpoint_url, as_called)
+            available = _pin_for(self.provider, available)[1]
             return self._strategy_pick(available) if available else None
 
     def commit(self, credential_id: str, *, model: Optional[str] = None, endpoint_url: Optional[str] = None,
@@ -105,6 +130,7 @@ class CredentialPoolSelectionMixin:
         ``select`` moves them. None when the entry is no longer available."""
         with self._lock:
             available = _serving(self._available_entries(clear_expired=True, model=model)[0], endpoint_url, as_called)
+            available = _pin_for(self.provider, available)[1]
             entry = next((e for e in available if e.id == credential_id), None)
             if entry is None:
                 return None
