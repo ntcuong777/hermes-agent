@@ -941,6 +941,14 @@ class AuthorityConnection:
                 if row is not None:
                     exc.revision, exc.execution_generation = row.runtime_revision, row.runtime_generation
             raise
+        except ValueError as exc:  # an AuthorityRefusal (also a ValueError) was handled above
+            # A title the store refuses (over MAX_TITLE_LENGTH) used to escape as -32603 "internal error". Answer as
+            # session.title always did: 4022 with the store's own words ("Title too long (112 chars, max 100)").
+            if params.get('operation') != 'rename':
+                raise
+            refusal = AuthorityRefusal('invalid_params', field='title', detail=str(exc))
+            refusal.wire_code, refusal.wire_message = 4022, str(exc)
+            raise refusal from exc
         # The branching viewer navigates straight into its new child; attach it
         # here (create parity) so the first submit is not refused as a stranger.
         child = result.get('branched_session_id') if isinstance(result, dict) else None
