@@ -761,7 +761,7 @@
       "upstream_release": "0.23.2"
     },
     "lane-mirror/viewer-progress": {
-      "ast_sha": "a33b4807c0d7796eb6b3934f51de7293fc33445b7aedcef7054fcb7188d63168",
+      "ast_sha": "36e4fab8e3ab454430035632f5ed2e9999ee0cf182cad0fa59057173282bec9b",
       "kind": "wrap",
       "plugin": "lane-mirror",
       "reason": "lane viewer events: a lane turn publishes the additive local-viewer events",
