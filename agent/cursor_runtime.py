@@ -59,6 +59,15 @@ _WORKER_ENV_ALLOWLIST = (
 )
 
 
+# The worker's `detail` for a code-less backend failure after a host tool made the run wait (worker.ts).
+_LONG_WAIT_DETAIL = "after-long-tool-wait"
+_RESUME_NOTE = (
+    "The connection to the model backend dropped while a tool was waiting for the person. "
+    "Every tool call above already ran and its result is final; do not repeat them. "
+    "Carry on from the last tool result and finish the person's request."
+)
+
+
 class CursorRuntimeError(RuntimeError):
     """A configuration or worker failure; the message never carries credentials or SDK text."""
 
@@ -90,6 +99,27 @@ def run_cursor_sdk_turn(
             outcome = turn.run(
                 _start_message(agent, user_message, messages, advertised_tools(agent))
             )
+        # A run the backend dropped after a long wait on a person (a clarify left for minutes) is resumed
+        # once on a fresh worker: the tool call and its answer are durable rows, so the new run sees them.
+        if outcome.resumable and turn.tool_calls > 0:
+            logger.warning("cursor turn dropped after a long tool wait; resuming once")
+            try:
+                retry = _Worker(command, _worker_env(api_key, scratch), scratch)
+            except OSError:
+                retry = None
+            if retry is not None:
+                with retry:
+                    again = _Turn(agent, retry, messages, effective_task_id)
+                    again.tool_calls = turn.tool_calls
+                    again.text_parts = turn.text_parts
+                    again.thinking_parts = turn.thinking_parts
+                    outcome = again.run(
+                        _start_message(
+                            agent, _RESUME_NOTE, messages, advertised_tools(agent)
+                        )
+                    )
+                    outcome.resumable = False
+                    turn = again
     return _finish(
         agent, turn, outcome, messages, original_user_message, should_review_memory
     )
@@ -303,11 +333,18 @@ class _Outcome:
     """Terminal state of one worker turn. ``error`` is a fixed-vocabulary label, never SDK text."""
 
     def __init__(
-        self, status: str, error: Optional[str] = None, usage: Any = None
+        self,
+        status: str,
+        error: Optional[str] = None,
+        usage: Any = None,
+        resumable: bool = False,
     ) -> None:
         self.status = status
         self.error = error
         self.usage = usage
+        # The backend dropped a run that a host tool (a clarify) had kept waiting a long time. The tool
+        # rows are already durable, so a fresh run can pick up from them.
+        self.resumable = resumable
 
 
 class _Turn:
@@ -397,7 +434,9 @@ class _Turn:
             return _Outcome(status, usage=message.get("usage"))
         if kind == "failed":
             return _Outcome(
-                "error", _failure_text(message.get("code"), message.get("detail"))
+                "error",
+                _failure_text(message.get("code"), message.get("detail")),
+                resumable=message.get("detail") == _LONG_WAIT_DETAIL,
             )
         return None
 

@@ -198,3 +198,34 @@ def test_resumed_history_is_context_only_and_never_redispatched(tmp_path, monkey
     result = _turn(agent, monkeypatch, command, messages=history, user="thanks, now what?")
     assert result["completed"] is True
     assert agent.executed == []  # historical tool rows never dispatch again
+
+
+def _drops_once_after_a_tool(tmp_path, detail="after-long-tool-wait"):
+    marker = tmp_path / "ran-once"
+    return _worker(tmp_path, f"""
+        import os
+        if not os.path.exists({str(marker)!r}):
+            open({str(marker)!r}, "w").close()
+            send({{"type": "tool-request", "turnId": tid, "callId": "c1", "name": "read_file", "args": {{}}}})
+            recv()
+            send({{"type": "failed", "turnId": tid, "code": "upstream-error", "detail": {detail!r}}})
+        else:
+            assert "Every tool call above already ran" in start["prompt"], start["prompt"]
+            send({{"type": "event", "turnId": tid, "kind": "text", "text": "carried on"}})
+            send({{"type": "done", "turnId": tid, "status": "finished"}})
+    """)
+
+
+def test_a_run_dropped_after_a_long_tool_wait_is_resumed_once_without_rerunning_the_tool(tmp_path, monkeypatch):
+    agent = FakeAgent()
+    result = _turn(agent, monkeypatch, _drops_once_after_a_tool(tmp_path))
+    assert result["completed"] is True
+    assert result["final_response"] == "carried on"
+    assert len(agent.executed) == 1  # the clarify-like tool ran once; the resume did not repeat it
+
+
+def test_a_failure_with_another_detail_is_not_resumed(tmp_path, monkeypatch):
+    agent = FakeAgent()
+    result = _turn(agent, monkeypatch, _drops_once_after_a_tool(tmp_path, detail="unavailable"))
+    assert result["completed"] is False
+    assert len(agent.executed) == 1
