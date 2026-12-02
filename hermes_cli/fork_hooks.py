@@ -32,4 +32,9 @@ FORK_HOOKS = {
     # (the schemas), provider, model. Return a replacement list or None; the agent's own list is never touched.
     # First valid list wins; a hook error leaves the tools as they were.
     "transform_request_tools",
+    # resolve_tool_call: for a runtime that bridges tools itself (Cursor's worker), a call whose name is not a tool this
+    # agent has. Kwargs: name, arguments (JSON string), valid_names. Return {"name": ..., "arguments": ...} naming the real
+    # tool (arguments optional), or None. First dict naming a valid tool wins; a hook error leaves the call as it was.
+    # The standard loop reaches the same plugin through a core patch (turn_tool_validation is kept byte-identical).
+    "resolve_tool_call",
 }

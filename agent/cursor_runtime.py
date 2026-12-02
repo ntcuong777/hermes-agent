@@ -151,11 +151,20 @@ def _ensure_full_tool_surface(agent) -> None:
 
 
 def advertised_tools(agent) -> list[dict[str, Any]]:
-    """Wire descriptors for exactly the tools the live agent has enabled this turn (its active schemas)."""
+    """Wire descriptors for exactly the tools the live agent has enabled this turn (its active schemas), under the
+    names a ``transform_request_tools`` plugin shows the model (``tool-names``); a call comes back through
+    ``_resolve_shown_call``."""
     valid = getattr(agent, "valid_tool_names", None) or set()
+    enabled = [
+        t
+        for t in getattr(agent, "tools", None) or []
+        if t.get("type") == "function" and t["function"]["name"] in valid
+    ]
+    from agent.chat_completion_helpers import _apply_request_tools_hook
+
     functions = [
         t["function"]
-        for t in getattr(agent, "tools", None) or []
+        for t in _apply_request_tools_hook(agent, enabled)
         if t.get("type") == "function"
     ]
     return [
@@ -165,8 +174,30 @@ def advertised_tools(agent) -> list[dict[str, Any]]:
             "inputSchema": f.get("parameters") or {"type": "object"},
         }
         for f in functions
-        if f["name"] in valid
     ]
+
+
+def _resolve_shown_call(agent, name: Any, args: dict[str, Any]) -> tuple[Any, dict[str, Any]]:
+    """The real Hermes call for a name the model was shown (``resolve_tool_call`` seam); the call as sent when no
+    plugin maps it. Fail-open."""
+    try:
+        from hermes_cli.lifecycle import invoke_hook
+
+        results = invoke_hook(
+            "resolve_tool_call", name=name, arguments=json.dumps(args),
+            valid_names=set(getattr(agent, "valid_tool_names", None) or ()),
+        )
+    except Exception:
+        logger.debug("resolve_tool_call hook failed", exc_info=True)
+        return name, args
+    for r in results:
+        if isinstance(r, dict) and r.get("name") in (getattr(agent, "valid_tool_names", None) or ()):
+            try:
+                mapped = json.loads(r["arguments"]) if isinstance(r.get("arguments"), str) else args
+            except ValueError:
+                mapped = args
+            return r["name"], mapped if isinstance(mapped, dict) else args
+    return name, args
 
 
 def _require_api_key() -> str:
@@ -472,10 +503,12 @@ class _Turn:
             message.get("args"),
             message.get("callId"),
         )
-        if name not in (getattr(self.agent, "valid_tool_names", None) or set()):
-            return self._reply(call_id, "Tool is not available in this runtime.", True)
         if not isinstance(args, dict):
             return self._reply(call_id, "Tool arguments must be an object.", True)
+        if name not in (getattr(self.agent, "valid_tool_names", None) or set()):
+            name, args = _resolve_shown_call(self.agent, name, args)
+        if name not in (getattr(self.agent, "valid_tool_names", None) or set()):
+            return self._reply(call_id, "Tool is not available in this runtime.", True)
         if call_id in self.seen_calls:
             # Call ids are unique per turn; a repeat is a protocol violation and must never run twice.
             return self._reply(call_id, "Duplicate tool call refused.", True)

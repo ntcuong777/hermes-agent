@@ -229,3 +229,46 @@ def test_a_failure_with_another_detail_is_not_resumed(tmp_path, monkeypatch):
     result = _turn(agent, monkeypatch, _drops_once_after_a_tool(tmp_path, detail="unavailable"))
     assert result["completed"] is False
     assert len(agent.executed) == 1
+
+
+def _fake_tool_names_plugin(monkeypatch):
+    """What `tool-names` does through the two hooks: show read_file as `read` (file_path), map the call back."""
+    from hermes_cli import lifecycle
+
+    def invoke(hook_name, **kw):
+        if hook_name == "transform_request_tools":
+            return [[{"type": "function", "function": {**t["function"], "name": "read"}}
+                     if t["function"]["name"] == "read_file" else t for t in kw["tools"]]]
+        if hook_name == "resolve_tool_call" and kw["name"] == "read":
+            args = json.loads(kw["arguments"])
+            return [{"name": "read_file", "arguments": json.dumps({"path": args["file_path"]})}]
+        return []
+
+    monkeypatch.setattr(lifecycle, "invoke_hook", invoke)
+
+
+def test_the_model_is_shown_the_plugins_tool_names_and_a_call_runs_the_real_tool(tmp_path, monkeypatch):
+    _fake_tool_names_plugin(monkeypatch)
+    agent = FakeAgent()
+    shown = {t["name"] for t in cr.advertised_tools(agent)}
+    assert "read" in shown and "read_file" not in shown
+    command = _worker(tmp_path, """
+        send({"type": "tool-request", "turnId": tid, "callId": "c1", "name": "read", "args": {"file_path": "a.txt"}})
+        recv()
+        send({"type": "done", "turnId": tid, "status": "finished"})
+    """)
+    result = _turn(agent, monkeypatch, command)
+    assert result["completed"] is True
+    assert agent.executed == [("read_file", {"path": "a.txt"})]
+
+
+def test_an_unmapped_unknown_name_is_still_refused(tmp_path, monkeypatch):
+    _fake_tool_names_plugin(monkeypatch)
+    agent = FakeAgent()
+    command = _worker(tmp_path, """
+        send({"type": "tool-request", "turnId": tid, "callId": "c1", "name": "nope", "args": {}})
+        recv()
+        send({"type": "done", "turnId": tid, "status": "finished"})
+    """)
+    _turn(agent, monkeypatch, command)
+    assert agent.executed == []
