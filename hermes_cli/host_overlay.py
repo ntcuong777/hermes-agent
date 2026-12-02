@@ -15,7 +15,7 @@ import hermes_yaml as yaml
 from hermes_constants import get_hermes_home
 
 HOST_FILE_NAME = "host.yaml"
-_SUBAGENT_SCOPE = "subagent-scope"
+_SCOPED_DELEGATION = "scoped-delegation"
 
 logger = logging.getLogger(__name__)
 
@@ -78,7 +78,7 @@ def apply_host_overlay(
             for field, value in fields.items():
                 _set_path(
                     merged,
-                    ("plugins", "entries", _SUBAGENT_SCOPE, "roster", role, field),
+                    ("plugins", "entries", _SCOPED_DELEGATION, "roster", role, field),
                     value,
                 )
     return merged

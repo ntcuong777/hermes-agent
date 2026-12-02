@@ -13,7 +13,7 @@ def _shared_config() -> dict:
         "gateway": {"model": {"default": "shared-gateway-model"}},
         "plugins": {
             "entries": {
-                "subagent-scope": {
+                "scoped-delegation": {
                     "roster": {
                         "planner": {"model": "shared-planner", "tools": ["read"]}
                     },
@@ -34,7 +34,7 @@ def test_overlay_replaces_cli_model_and_roster_role_but_not_gateway():
 
     assert merged["model"]["default"] == "host-cli-model"
     assert merged["model"]["provider"] == "shared-provider"
-    roster = merged["plugins"]["entries"]["subagent-scope"]["roster"]
+    roster = merged["plugins"]["entries"]["scoped-delegation"]["roster"]
     assert roster["planner"] == {"model": "host-planner", "tools": ["read"]}
     assert merged["gateway"]["model"]["default"] == "shared-gateway-model"
     assert shared == _shared_config(), "input config must not be mutated"

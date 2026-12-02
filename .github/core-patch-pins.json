@@ -940,6 +940,56 @@
       "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
       "upstream_release": "0.23.2"
     },
+    "scoped-delegation/scope-build": {
+      "ast_sha": "6b3712204b50273e36ec79e235b8902a50d5bdf02ba004dfa0f7cdcbc1517dee",
+      "kind": "replace",
+      "plugin": "scoped-delegation",
+      "reason": "re-recorded after the final cluster commit to clear fork_dirty",
+      "target": "tools.scope_seam:_child_scope_build",
+      "target_file": "tools/scope_seam.py",
+      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
+      "upstream_release": "0.23.2"
+    },
+    "scoped-delegation/scope-prompt": {
+      "ast_sha": "834d933f7993b749d87ad1949aa9cb03cf057c9e703971924e88cda06e0322bc",
+      "kind": "replace",
+      "plugin": "scoped-delegation",
+      "reason": "re-recorded after the final cluster commit to clear fork_dirty",
+      "target": "tools.scope_seam:_scope_child_prompt",
+      "target_file": "tools/scope_seam.py",
+      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
+      "upstream_release": "0.23.2"
+    },
+    "scoped-delegation/scope-reasoning": {
+      "ast_sha": "3b82e8bd420252779916d10efd4acb18eb8e140f3e21848114f1cd081a96828e",
+      "kind": "replace",
+      "plugin": "scoped-delegation",
+      "reason": "A lifecycle child gets reasoning_config from its metadata",
+      "target": "agent.subagent_lifecycle:_reasoning_kwargs",
+      "target_file": "agent/subagent_lifecycle.py",
+      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
+      "upstream_release": "0.23.2"
+    },
+    "scoped-delegation/scope-resolve": {
+      "ast_sha": "a572f894073c177a91de89b00c376c4076aa807fbeb1c918d5a868ba58d47669",
+      "kind": "replace",
+      "plugin": "scoped-delegation",
+      "reason": "re-recorded after the final cluster commit to clear fork_dirty",
+      "target": "tools.scope_seam:resolve_task_routes",
+      "target_file": "tools/scope_seam.py",
+      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
+      "upstream_release": "0.23.2"
+    },
+    "scoped-delegation/scope-stamp": {
+      "ast_sha": "e7f5932941fef02ff10cf68f8f8ce025d0f71fbe0dd8d79c8af54095e334ffe5",
+      "kind": "replace",
+      "plugin": "scoped-delegation",
+      "reason": "re-recorded after the final cluster commit to clear fork_dirty",
+      "target": "tools.scope_seam:_stamp_child_profile",
+      "target_file": "tools/scope_seam.py",
+      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
+      "upstream_release": "0.23.2"
+    },
     "skills-staging/replay-apply-pending": {
       "ast_sha": "a036a1fc7df52a19ec3a619daa42f96f6bdf29b5098f6127277a52eaab3d2e92",
       "kind": "replace",
@@ -997,66 +1047,6 @@
       "reason": "A seeded category description stays owner-writable",
       "target": "tools.skills_sync:_seed_category_descriptions",
       "target_file": "tools/skills_sync.py",
-      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
-      "upstream_release": "0.23.2"
-    },
-    "subagent-scope/scope-build": {
-      "ast_sha": "6b3712204b50273e36ec79e235b8902a50d5bdf02ba004dfa0f7cdcbc1517dee",
-      "kind": "replace",
-      "plugin": "subagent-scope",
-      "reason": "re-recorded after the final cluster commit to clear fork_dirty",
-      "target": "tools.scope_seam:_child_scope_build",
-      "target_file": "tools/scope_seam.py",
-      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
-      "upstream_release": "0.23.2"
-    },
-    "subagent-scope/scope-confirm": {
-      "ast_sha": "22a530e42e3b4e6b3e8238097d4d9b85774008214be1e5c6680b874a785e5645",
-      "kind": "replace",
-      "plugin": "subagent-scope",
-      "reason": "re-recorded after the final cluster commit to clear fork_dirty",
-      "target": "tools.scope_seam:_confirm_ready",
-      "target_file": "tools/scope_seam.py",
-      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
-      "upstream_release": "0.23.2"
-    },
-    "subagent-scope/scope-prompt": {
-      "ast_sha": "834d933f7993b749d87ad1949aa9cb03cf057c9e703971924e88cda06e0322bc",
-      "kind": "replace",
-      "plugin": "subagent-scope",
-      "reason": "re-recorded after the final cluster commit to clear fork_dirty",
-      "target": "tools.scope_seam:_scope_child_prompt",
-      "target_file": "tools/scope_seam.py",
-      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
-      "upstream_release": "0.23.2"
-    },
-    "subagent-scope/scope-reasoning": {
-      "ast_sha": "3b82e8bd420252779916d10efd4acb18eb8e140f3e21848114f1cd081a96828e",
-      "kind": "replace",
-      "plugin": "subagent-scope",
-      "reason": "A lifecycle child gets reasoning_config from its metadata",
-      "target": "agent.subagent_lifecycle:_reasoning_kwargs",
-      "target_file": "agent/subagent_lifecycle.py",
-      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
-      "upstream_release": "0.23.2"
-    },
-    "subagent-scope/scope-resolve": {
-      "ast_sha": "a572f894073c177a91de89b00c376c4076aa807fbeb1c918d5a868ba58d47669",
-      "kind": "replace",
-      "plugin": "subagent-scope",
-      "reason": "re-recorded after the final cluster commit to clear fork_dirty",
-      "target": "tools.scope_seam:resolve_task_routes",
-      "target_file": "tools/scope_seam.py",
-      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
-      "upstream_release": "0.23.2"
-    },
-    "subagent-scope/scope-stamp": {
-      "ast_sha": "e7f5932941fef02ff10cf68f8f8ce025d0f71fbe0dd8d79c8af54095e334ffe5",
-      "kind": "replace",
-      "plugin": "subagent-scope",
-      "reason": "re-recorded after the final cluster commit to clear fork_dirty",
-      "target": "tools.scope_seam:_stamp_child_profile",
-      "target_file": "tools/scope_seam.py",
       "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
       "upstream_release": "0.23.2"
     },
