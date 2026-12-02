@@ -1337,6 +1337,22 @@ def _reasoning_config_for_wire(agent):
     return cfg
 
 
+def _apply_request_tools_hook(agent, tools_for_api):
+    """``transform_request_tools`` seam: a plugin may show the model the tools under other names or schemas for
+    THIS request. Fail-open; the first valid list wins; the agent's own list is never written to."""
+    if not tools_for_api:
+        return tools_for_api
+    try:
+        from hermes_cli.lifecycle import invoke_hook
+        results = invoke_hook("transform_request_tools", tools=tools_for_api,
+                              provider=getattr(agent, "provider", None), model=getattr(agent, "model", None))
+    except Exception:
+        logger.debug("transform_request_tools hook failed", exc_info=True)
+        return tools_for_api
+    return next((r for r in results if isinstance(r, list) and r and all(isinstance(t, dict) for t in r)),
+                tools_for_api)
+
+
 def _alias_tool_search_bridge_for_xai(agent, transport, tools_for_api):
     """xAI chat-completions reserves ``tool_search`` and 400s when the bridge declares
     it (#95003): rename the wire declaration; ``normalize_response`` maps calls back
@@ -1504,6 +1520,7 @@ def _build_api_kwargs_for_mode(agent, api_messages: list, tools_for_api: list | 
     reasoning_config = _reasoning_config_for_wire(agent)
     if tools_for_api is None:
         tools_for_api = agent.tools
+    tools_for_api = _apply_request_tools_hook(agent, tools_for_api)
     # The one place request_overrides are consumed: static /fast values are already pinned
     # in agent.request_overrides; auto/cold windows layer the fast override per request.
     request_overrides = effective_request_overrides(agent)

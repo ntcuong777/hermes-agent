@@ -764,11 +764,11 @@
       "ast_sha": "36e4fab8e3ab454430035632f5ed2e9999ee0cf182cad0fa59057173282bec9b",
       "kind": "wrap",
       "plugin": "lane-mirror",
-      "reason": "lane viewer events: a lane turn publishes the additive local-viewer events",
+      "reason": "lane viewer events: a lane turn publishes the additive local-viewer events (re-recorded after display-redact added tool-arg masking at the top of progress_callback; the wrapper only flips a flag around the original)",
       "target": "gateway.run_turn_progress:GatewayTurnProgressMixin.progress_callback",
       "target_file": "gateway/run_turn_progress.py",
-      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
-      "upstream_release": "0.23.2"
+      "upstream_commit": "ab7e19a761e0ef52ef0d1c5f0417c5784c653446",
+      "upstream_release": "0.23.4"
     },
     "lane-mirror/viewer-step": {
       "ast_sha": "0c1935901c01767fcd6ee86cbc7d53bf8da9c0b483b7a1472ba50f64d0d1a2a8",
@@ -1059,6 +1059,16 @@
       "target_file": "tools/scope_seam.py",
       "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
       "upstream_release": "0.23.2"
+    },
+    "tool-names/tool-call-names": {
+      "ast_sha": "cb8450459a958aed1e0cc7717396bce3ca19a081448101348fa612c9a4b5af2b",
+      "kind": "wrap",
+      "plugin": "tool-names",
+      "reason": "wrap of the repair-step entry: a trained tool name maps back to the real Hermes call",
+      "target": "agent.turn_tool_validation:_route_deferred_call",
+      "target_file": "agent/turn_tool_validation.py",
+      "upstream_commit": "ab7e19a761e0ef52ef0d1c5f0417c5784c653446",
+      "upstream_release": "0.23.4"
     },
     "trailing-commands/cli-dispatch-trailing": {
       "ast_sha": "4b5d8813e8b363fe76053c3b808ef5da24e74e63c124878d6d2890c42b73ccb2",

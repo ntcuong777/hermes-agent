@@ -28,4 +28,8 @@ FORK_HOOKS = {
     # Return the id of the ONE entry the running session is pinned to, or None. A pinned session is served by that
     # entry or by nothing (never another account). First string wins; a hook error leaves the pool unpinned.
     "resolve_credential_pin",
+    # transform_request_tools: per provider request, on the tool list every transport builds from. Kwargs: tools
+    # (the schemas), provider, model. Return a replacement list or None; the agent's own list is never touched.
+    # First valid list wins; a hook error leaves the tools as they were.
+    "transform_request_tools",
 }
