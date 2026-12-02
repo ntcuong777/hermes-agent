@@ -890,6 +890,16 @@
       "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
       "upstream_release": "0.23.2"
     },
+    "redaction-hardening/display-command-args": {
+      "ast_sha": "70dc23c4178e7f5d0e5846b201d721d539340cf750893156c998609b9258c863",
+      "kind": "wrap",
+      "plugin": "redaction-hardening",
+      "reason": "tool rows mask command-like args (C205): moved from fork commit 0f4bb5da176 (display-redact), core display.py back to upstream",
+      "target": "agent.display:redact_tool_args_for_display",
+      "target_file": "agent/display.py",
+      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
+      "upstream_release": "0.23.2"
+    },
     "redaction-hardening/header-tail": {
       "ast_sha": "cc01f386eac64a7ac6246fdaf77a128fcb2e7aa99b71a0fb3102a0040fb7dba2",
       "kind": "wrap",
