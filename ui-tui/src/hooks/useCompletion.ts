@@ -5,6 +5,9 @@ import { rankSlashItems } from '@hermes/shared/slash-score'
 import { type MutableRefObject, useEffect, useRef, useState } from 'react'
 
 import type { CompletionItem } from '../app/interfaces.js'
+import { findSlashCommand } from '../app/slash/registry.js'
+import { $slashCatalog } from '../app/slashCatalog.js'
+import { isRetiredSlashCommand, tuiOffersSlashCommand } from '../app/slashOffer.js'
 import { getUiState, sessionCwd } from '../app/uiStore.js'
 import type { InputCursorSnapshot } from '../components/textInput.js'
 import type { GatewayClient } from '../gatewayClient.js'
@@ -30,6 +33,39 @@ export function mergeWidgetAppItems(input: string, items: CompletionItem[]): Com
     .map(app => ({ display: `/${app.id}`, meta: app.help, text: `/${app.id}` }))
 
   return [...items, ...local]
+}
+
+/** Command-name completions the shared gateway's TUI cannot run (`tuiOffersSlashCommand`) are dropped:
+ *  the backend completer is the classic CLI's, so it also offers `/handoff`, `/worktree`, `/export`.
+ *  A retired name is dropped on any backend. */
+export function offeredSlashCompletions(input: string, items: CompletionItem[], canonical: boolean): CompletionItem[] {
+  const catalog = $slashCatalog.get()
+
+  if (input.includes(' ')) {
+    return canonical ? runnableArgCompletions(input, items, catalog) : items
+  }
+
+  const offered = (text: string) =>
+    canonical ? tuiOffersSlashCommand(text, catalog, findSlashCommand) : !isRetiredSlashCommand(text, catalog)
+
+  return items.filter(item => item.kind !== 'command' || offered(item.text))
+}
+
+/** First-argument completions for a command the owner refuses on the shared gateway keep only the
+ *  arguments Ink runs itself (`/pet h` offers no `hatch`: the owner refuses `/pet hatch` there). */
+function runnableArgCompletions(
+  input: string,
+  items: CompletionItem[],
+  catalog: ReturnType<typeof $slashCatalog.get>
+): CompletionItem[] {
+  const [head = '', ...rest] = input.trimStart().split(/\s+/)
+  const local = findSlashCommand(head.replace(/^\//, ''))
+
+  if (rest.length > 1 || !local?.localArgs || tuiOffersSlashCommand(head, catalog, findSlashCommand)) {
+    return items
+  }
+
+  return items.filter(item => local.localArgs?.includes(item.text.trim().split(/\s+/)[0]?.toLowerCase() ?? ''))
 }
 
 const TAB_PATH_RE = /((?:["']?(?:[A-Za-z]:[\\/]|\.{1,2}\/|~\/|\/|@|[^"'`\s]+\/))[^\s]*)$/
@@ -157,7 +193,10 @@ export function useCompletion(
 
           const fetched =
             request.method === 'complete.slash'
-              ? mergeWidgetAppItems(input.slice(0, request.replaceTo ?? input.length), r?.items ?? [])
+              ? mergeWidgetAppItems(
+                  input.slice(0, request.replaceTo ?? input.length),
+                  offeredSlashCompletions(input, r?.items ?? [], Boolean(gw.isCanonical))
+                )
               : (r?.items ?? [])
 
           // Mid-message offers SKILLS only. A built-in like `/model` or `/new`
