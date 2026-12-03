@@ -571,14 +571,14 @@
       "upstream_release": "0.22.5"
     },
     "lane-mirror/model-retire": {
-      "ast_sha": "b3cc610a23f5f8f4259f3b8bb013f0d50105f3a72ffd74dc9801481f7df4c3c9",
+      "ast_sha": "21ffe1e4a01c76bebb1ab4bf6b0c1ec1fb48a6bcc49a246391e5167ed5a19766",
       "kind": "wrap",
       "plugin": "lane-mirror",
-      "reason": "Deleting a session also deletes its hand-off route record, in the same connection (lane model carry)",
+      "reason": "reviewed upstream diff (1c4915270ca): SQLite covering index scan in retire_local_receipts; wrap_retire unaffected",
       "target": "persistence.sqlite.conversation._store.local:retire_local_receipts",
       "target_file": "persistence/sqlite/conversation/_store/local.py",
-      "upstream_commit": "67e4d22d83b242ecfb2807ed39e9696ba1b1b0d5",
-      "upstream_release": "0.22.5"
+      "upstream_commit": "1c4915270ca55f88af9e5777d30112b3e41afa7d",
+      "upstream_release": "0.23.4"
     },
     "lane-mirror/model-route-info": {
       "ast_sha": "67d6984589721ef778018bd5ffd658734931ec24c194f7a33fd0ceff661de493",

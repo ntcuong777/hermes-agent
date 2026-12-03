@@ -99,7 +99,7 @@ REVERTED_FILES_UPSTREAM_BLOBS = (
     ("cron/scheduler_script.py", "b593b08a2042e38c50bcd363e244385548975514"),
     ("agent/display.py", "a470b1cdd7fecbcee5ed65bec7e0b2e1919d372f"),
     ("agent/tool_dispatch_helpers.py", "c0ca87e8e24b9f9e14912b7da01b606e0934ad5c"),
-    ("agent/agent_runtime_helpers.py", "92943d1185cc1c97ebfde3b1848b54895e3acc71"),
+    ("agent/agent_runtime_helpers.py", "54b51b2677b584c8e06467c4c9c5b6eeea8edd90"),
 )
 
 
