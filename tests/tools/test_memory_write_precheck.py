@@ -13,7 +13,7 @@ import json
 
 import pytest
 
-from tools import write_approval as wa
+from approval import write_approval as wa
 from tools.memory_tool import MemoryStore, memory_tool
 from tools.skill_provenance import reset_current_write_origin, set_current_write_origin
 

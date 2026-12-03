@@ -17,13 +17,13 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 
-# git blob ids of the four files at upstream main 67e4d22d83b (the sync that moved the upstream base; they were
-# at e96221fa73d before it). Equal blobs mean equal bytes.
+# git blob ids of the four files at upstream main 4ca1d3b7596 (the sync that moved the upstream base; they were
+# at 67e4d22d83b before it, e96221fa73d before that). Equal blobs mean equal bytes.
 UPSTREAM_BLOBS = {
-    "gateway/session_automation.py": "ae9e68d71f02188609fbba1eccdc5af11827f3ef",
+    "gateway/session_automation.py": "42237cd88b43bae8750d698890b183c14202a58b",
     "gateway/session_ingress_context.py": "6910153a1a2693cdc0cb992e3ac0cdc7abafba7b",
-    "gateway/session_local_recovery.py": "36fac0df2ea37dfa0419b8bcba4ab4b270648575",
-    "gateway/run_notifications.py": "bd274aea9319ef9c811e8f47963ade2245f6c946",
+    "gateway/session_local_recovery.py": "8729feb05afa0115cf4ece364f1953f0f1f07766",
+    "gateway/run_notifications.py": "223050428dae52ceba18f752923978604bec6bcb",
 }
 
 
@@ -116,7 +116,7 @@ async def _mirrored_session(tmp_path, monkeypatch):
 def _delegation(key, name, sid):
     """A durable background-subagent completion for *sid*, addressed to route *key*."""
     import time
-    from tools import async_delegation as delegation
+    from agent.subagents import background as delegation
     evt = {'type': 'async_delegation', 'session_key': key, 'delegation_id': name, 'parent_session_id': sid,
            'summary': name, 'status': 'completed', 'dispatched_at': time.time()}
     delegation._persist_dispatch(evt)
@@ -137,7 +137,7 @@ def runtime_home(tmp_path, monkeypatch):
 async def test_without_the_plugin_a_notice_frozen_on_the_old_local_route_stays_there_and_upstream_refuses_it(tmp_path, monkeypatch):
     """The representative of the moved-session cases: the plugin's re-key is absent, so the completion keeps the
     old local key, nothing is delivered to the moved conversation, and the notice stays pending (upstream's refusal)."""
-    from tools import async_delegation as delegation
+    from agent.subagents import background as delegation
 
     runner, _adapter, authority, sid, old_local_key, _lane_key = await _mirrored_session(tmp_path, monkeypatch)
     admitted = len(list_session_admissions(authority.db, session_id=sid, pending_only=False))
@@ -153,7 +153,7 @@ async def test_without_the_plugin_a_notice_frozen_on_the_old_local_route_stays_t
 @pytest.mark.usefixtures('authority_cwd_in_tmp', 'runtime_home')
 async def test_a_route_with_no_committed_input_still_refuses_without_the_plugin(tmp_path, monkeypatch):
     """The behavioral part of the snapshot refusal: a route nobody ever spoke or operated on still refuses (not_found)."""
-    from tools import async_delegation as delegation
+    from agent.subagents import background as delegation
 
     runner, adapter, _authority = await _wired_runner(tmp_path, monkeypatch, 'empty')
     source = adapter.build_source(chat_id='99', chat_type='thread', thread_id='99', user_id='42')

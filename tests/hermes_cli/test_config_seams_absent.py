@@ -64,7 +64,7 @@ async def test_the_compress_ack_stub_sends_nothing():
 def test_an_exhausted_fallback_chain_buffers_no_notice_without_the_plugin():
     from types import SimpleNamespace
 
-    from agent.chat_completion_helpers import _fallback_chain_exhausted
+    from agent.fallback_cooldown import _fallback_chain_exhausted
 
     buffered: list[str] = []
     agent = SimpleNamespace(

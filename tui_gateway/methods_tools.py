@@ -565,14 +565,32 @@ def _is_registry_command(base: str) -> bool:
         return False
 
 
+def _plugin_directive(output):
+    """``output`` when a plugin handler answered a well-formed composer directive (the ``command.dispatch``
+    result contract), else None: the caller shows the answer as text. A dict is never passed to the client
+    on the strength of a ``type`` key alone (fork: an earlier sync replaced the gateway's own validator
+    with upstream's file, which left the two pass-throughs below unchecked)."""
+    if not isinstance(output, dict) or not isinstance(output.get("type"), str):
+        return None
+    from pydantic import ValidationError
+
+    from tui_gateway.contracts.tools_commands import CommandDispatchResult
+
+    try:
+        CommandDispatchResult.model_validate(output)
+    except ValidationError:
+        return None
+    return output
+
+
 def _dispatch_plugin(rid, params, session, name, arg):
     with contextlib.suppress(Exception):
         if (output := _dispatch_plugin_in_profile_scope(
                 name, arg, session, params.get("session_id", ""), _str_arg(params, "profile") or None)) is not None:
             # Directive dict (e.g. /stash pop prefill) → pass through as-is; the TUI's
             # parseCommandDispatch reads it exactly like /undo's slash.exec response.
-            if isinstance(output, dict) and isinstance(output.get("type"), str):
-                return _ok(rid, output)
+            if (directive := _plugin_directive(output)) is not None:
+                return _ok(rid, directive)
             return _ok(rid, {"type": "plugin", "output": output})
     return None
 
@@ -1086,8 +1104,8 @@ def _(rid, params: dict) -> dict:
             if plugin_output is not None:
                 # Directive dict (e.g. /stash pop prefill) → return as the response body so the
                 # client's parseCommandDispatch handles it like /undo's {"type": "prefill", ...}.
-                if isinstance(plugin_output, dict) and isinstance(plugin_output.get("type"), str):
-                    return _ok(rid, plugin_output)
+                if (directive := _plugin_directive(plugin_output)) is not None:
+                    return _ok(rid, directive)
                 return _ok(rid, {"output": plugin_output or "(no output)"})
         except Exception as e:
             return _ok(rid, {"output": f"Plugin command error: {e}"})

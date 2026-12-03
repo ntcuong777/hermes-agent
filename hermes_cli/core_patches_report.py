@@ -24,7 +24,7 @@ import re
 import subprocess
 import threading
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timezone, UTC
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Optional
 
@@ -38,7 +38,7 @@ NOTICE_MIN_INTERVAL_S = 30.0
 NOTIFY_WAIT_S = 180.0
 NOTIFY_POLL_S = 2.0
 PROBLEM_STATUSES = ("skipped-drift", "skipped-error", "disabled-after-errors")
-_STARTED_AT = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+_STARTED_AT = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 _IO = threading.RLock()  # re-entrant: event() runs under _write_files, which holds it
 _LOGGED: set[tuple[str, str, str]] = set()
@@ -49,7 +49,7 @@ _STATE: dict[str, Any] = {"surface": "", "digest": "", "identity": None, "last_n
 
 
 def _now() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def _reset_for_tests() -> None:
@@ -438,10 +438,26 @@ def publish(current: Iterable[Any], *, surface: str = "", settings: Optional[pol
         logger.debug("core patches: publish failed", exc_info=True)
 
 
-def critical_alert(problems: list[str], notice_lines: list[str]) -> None:
+def critical_alert(problems: list[str], notice_lines: list[str], *, wait_s: Optional[float] = None) -> None:
     """A critical patch is not installed and the process starts without it (refusal is off): say so loudly.
     ``problems`` (with details) go to the log and the events; ``notice_lines`` (key, status, type name only)
-    are the only text sent to the home channel."""
+    are the only text sent to the home channel. With ``wait_s`` the work runs in a daemon thread and the
+    caller waits at most that long (the startup path, as for :func:`publish`): the event carries the code's
+    identity, whose upstream ref shells out to git for seconds in a checkout without
+    ``HERMES_UPSTREAM_COMMIT``, and this ran on the startup thread after the apply budget had run out."""
+    try:
+        if wait_s is None:
+            _critical_alert(problems, notice_lines)
+            return
+        worker = threading.Thread(target=_critical_alert, args=(problems, notice_lines), daemon=True,
+                                  name="core-patches-alert")
+        worker.start()
+        worker.join(wait_s)
+    except Exception:  # health: allow BLE001
+        logger.debug("core patches: critical alert failed", exc_info=True)
+
+
+def _critical_alert(problems: list[str], notice_lines: list[str]) -> None:
     try:
         for line in problems:
             if ("critical", line) in _ALERTED:

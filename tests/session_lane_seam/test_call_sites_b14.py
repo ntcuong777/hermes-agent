@@ -25,4 +25,8 @@ def test_switch_session_keeps_only_the_terminal_cwd_across_a_repoint():
 def test_apply_chat_pick_publishes_the_unstamped_session_info_again():
     text = _text("session_messaging_picks.py")
     assert "'authority_epoch': authority.epoch" not in text
-    assert "live.event_stream.publish(owner.session_id, local_session_info(authority, owner), event_type='session.info')" in text
+    # Upstream folded the publish into session_local.publish_local_session_info (the unstamped frame).
+    assert "publish_local_session_info(authority, owner, live=live)" in text
+    published = _text("session_local.py")
+    assert "'authority_epoch': authority.epoch" not in published
+    assert "event_type='session.info'" in published

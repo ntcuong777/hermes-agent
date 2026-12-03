@@ -6,7 +6,7 @@ import types
 
 from gateway.config import GatewayConfig, Platform
 from gateway.platforms.base import MessageEvent
-from gateway.run_inbound_hooks import GatewayInboundHooksMixin as Hooks  # noqa: N814
+from gateway.run_inbound_hooks import GatewayInboundHooksMixin as Hooks
 from gateway.session import SessionSource
 
 DIRECTIVE = {"type": "composer-clear", "notice": "stashed"}
@@ -16,7 +16,9 @@ def _run(platform, **kw):
     source = SessionSource(platform=platform, chat_id="1", chat_type="thread")
     runner = types.SimpleNamespace(
         session_store=None, config=GatewayConfig(), _session_key_for_source=lambda _s: "key",
-        _session_env_scope=lambda _c: contextlib.nullcontext())
+        _session_env_scope=lambda _c: contextlib.nullcontext(),
+        # Upstream passes the chat's live agent to the handler (side_question_token); none is resident here.
+        _resident_agent_for=lambda _key: None)
 
     async def in_executor(call):
         return call()

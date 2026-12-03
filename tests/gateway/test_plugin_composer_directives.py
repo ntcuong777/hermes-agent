@@ -83,10 +83,13 @@ def test_only_composer_text_may_be_null_and_nothing_else_may_be_other_than_text(
 
 
 def test_only_a_well_formed_directive_passes_through_the_gateway():
-    from gateway.session_commands import _is_directive
-    assert _is_directive({"type": "prefill", "message": "m", "ack": "/x"})
-    assert _is_directive({"type": "composer-clear", "notice": "n"})
-    assert _is_directive({"type": "choices", "title": "t", "items": [{"label": "a", "select": "/s"}]})
+    # The validator is the RPC boundary now (``_plugin_directive`` in tui_gateway/methods_tools.py): the contract
+    # itself (``CommandDispatchResult``, extra="forbid") decides, so it cannot drift from what the client parses.
+    from tui_gateway.methods_tools import _plugin_directive
+    assert _plugin_directive({"type": "prefill", "message": "m", "ack": "/x"}) == {"type": "prefill", "message": "m", "ack": "/x"}
+    assert _plugin_directive({"type": "composer-clear", "notice": "n"}) == {"type": "composer-clear", "notice": "n"}
+    assert _plugin_directive({"type": "choices", "title": "t", "items": [{"label": "a", "select": "/s"}]}) == {
+        "type": "choices", "title": "t", "items": [{"label": "a", "select": "/s"}]}
     for bad in ({"type": "bogus"}, {"type": "prefill", "message": 5}, {"type": "prefill", "extra": 1},
                 {"type": "choices", "items": [{"label": "a"}]}, {"type": 7}, {"message": "m"}, "text", None):
-        assert not _is_directive(bad), bad
+        assert _plugin_directive(bad) is None, bad

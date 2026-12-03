@@ -11,9 +11,13 @@ import contextlib
 
 
 def terminal_backend_on_host() -> bool:
-    from tui_gateway.session_workdir import _effective_terminal_backend
+    # ``session_workdir`` is rebound onto ``server``'s globals at install (``bind_module``) and reads ``os``
+    # only from there; its module-level original has no ``os``. Call the rebound copy, as every call site
+    # inside the bound modules does: the module-level import raised NameError once upstream moved the
+    # ``complete.path`` call sites behind this seam.
+    from tui_gateway import server
 
-    backend = _effective_terminal_backend()
+    backend = server._effective_terminal_backend()
     if backend == "local":
         return True
     from agent.terminal_env_registry import get_provider, provider_flag

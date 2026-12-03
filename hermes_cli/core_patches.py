@@ -70,6 +70,7 @@ import os
 import re
 import sys
 import threading
+import time
 import types
 import weakref
 from dataclasses import dataclass, field, replace
@@ -182,7 +183,7 @@ class _Link:
     """One installed patch in a target's chain. A wrap factory is called once, with a trampoline that
     forwards to ``inner``; rebuilding the chain only rewires ``inner``."""
 
-    __slots__ = ("key", "wrapped", "error", "inner", "guard")
+    __slots__ = ("error", "guard", "inner", "key", "wrapped")
 
     def __init__(self, key: str, wrapped: Any = None, error: str = "") -> None:
         self.key, self.wrapped, self.error, self.inner, self.guard = key, wrapped, error, None, None
@@ -196,7 +197,7 @@ _LINKS: dict[int, _Link] = {}             # spec.seq -> link
 _FILE_STATS: dict[str, tuple[int, int]] = {}  # source path -> (mtime_ns, size) at first resolution
 _SOURCES: dict[tuple, TargetSource] = {}   # (target, path, mtime_ns, size) -> parsed def
 _EAGER: set[str] = set()                   # surfaces that called apply_core_patches in this process
-_MANAGERS: "weakref.WeakSet[Any]" = weakref.WeakSet()
+_MANAGERS: weakref.WeakSet[Any] = weakref.WeakSet()
 _SETTINGS = policy.Settings()              # refreshed outside the lock by activate() and apply_core_patches()
 
 
@@ -1018,6 +1019,7 @@ def apply_core_patches(surface: str = "") -> tuple[PatchRecord, ...]:
     when ``core_patches.refuse_on_critical`` is true and a critical patch is not installed (exit 78).
     """
     settings = refresh_settings()
+    started = time.monotonic()
     worker = threading.Thread(target=contextvars.copy_context().run, args=(_apply_body, surface),
                               name="core-patches-apply", daemon=True)
     worker.start()
@@ -1046,7 +1048,10 @@ def apply_core_patches(surface: str = "") -> tuple[PatchRecord, ...]:
         report.publish(current, surface=surface or "?", settings=settings, summary=True,
                        wait_s=min(1.0, settings.apply_timeout_s))
         if problems and not (settings.refuse_on_critical and refusals):
-            report.critical_alert(problems, critical_notice_lines(current))
+            # The alert writes an event that carries the code's identity (a git subprocess in a checkout without
+            # HERMES_UPSTREAM_COMMIT): off the startup thread, within what is left of the budget.
+            report.critical_alert(problems, critical_notice_lines(current),
+                                  wait_s=max(0.0, settings.apply_timeout_s - (time.monotonic() - started)))
     except Exception:  # health: allow BLE001 -- reporting is best effort
         logger.debug("core patches: reporting failed (%s)", surface or "?", exc_info=True)
     _missing_plugins_check(current, timed_out)
