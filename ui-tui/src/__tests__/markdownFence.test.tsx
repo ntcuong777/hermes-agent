@@ -254,7 +254,14 @@ describe('markdown.fence slot: the render cache follows the slot state', () => {
 
 describe('markdown.fence slot: the real health machinery', () => {
   const DEFS: Record<string, SlotDef> = {
-    'markdown.fence': { file: 'ui-tui/src/components/markdown.tsx', host: [], kind: 'fn', props: 1, summary: 'x', symbols: ['fenceSlot'] }
+    'markdown.fence': {
+      file: 'ui-tui/src/components/markdown.tsx',
+      host: [],
+      kind: 'fn',
+      props: 1,
+      summary: 'x',
+      symbols: ['fenceSlot']
+    }
   }
 
   const HASH = 'a'.repeat(64)
@@ -293,6 +300,7 @@ describe('markdown.fence slot: the real health machinery', () => {
 
   it('a render-time throw counts toward the same switch-off and a cached widget is not kept', async () => {
     const h = await bindFake(() => React.createElement(Bomb))
+
     const text = closed('tag-bomb-health')
 
     ;[0, 1, 2].forEach(() => renderPlain(md(text)))
