@@ -47,6 +47,19 @@
       "target_file": "ui-tui/src/app/useInputHandlers.ts",
       "upstream_commit": "67e4d22d83b242ecfb2807ed39e9696ba1b1b0d5"
     },
+    "markdown.fence": {
+      "plugin": "crow-widgets-tui",
+      "reason": "new seam (C239): core only offers the fence; crow-widgets draws crow-widget specs as static text",
+      "sha": "6220014825a8eef19f2d5e4d36c9c785b23ec161730c48f5aa3be7982aa19f64",
+      "snapshot_commit": "39d10c9a0ecbe5c1207a7d51085d42943449c7c7",
+      "snapshot_kind": "fork-core",
+      "symbols": [
+        "FenceSlotArgs",
+        "fenceSlot"
+      ],
+      "target_file": "ui-tui/src/components/markdown.tsx",
+      "upstream_commit": "ab7e19a761e0ef52ef0d1c5f0417c5784c653446"
+    },
     "sessionSwitcher": {
       "plugin": "tui-switcher",
       "reason": "workspace filter, + new row with prompt and model draft, reasoning in the model picker, Esc modes",
