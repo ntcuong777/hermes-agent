@@ -1,10 +1,11 @@
 import { Box, Link, stringWidth, Text } from '@hermes/ink'
-import { Fragment, memo, type ReactNode, useMemo } from 'react'
+import { Fragment, isValidElement, memo, type ReactNode, useMemo } from 'react'
 
 import { ensureEmojiPresentation } from '../lib/emoji.js'
 import { normalizeExternalUrl } from '../lib/externalLink.js'
 import { BOX_CLOSE, BOX_OPEN, texToUnicode } from '../lib/mathUnicode.js'
 import { highlightLine, isHighlightable } from '../lib/syntax.js'
+import { slotFn } from '../sdk/ext/slotReact.js' // fork: tui slot
 import type { Theme } from '../theme.js'
 
 // `\boxed{X}` regions in `texToUnicode` output are marked with the
@@ -58,6 +59,24 @@ const renderMath = (text: string): ReactNode => {
 }
 
 const FENCE_RE = /^\s*(`{3,}|~{3,})(.*)$/
+
+// fork: tui slot `markdown.fence`. An extension may draw a fence itself (a node) or decline (null, the code block);
+// `open` marks a fence still streaming in. No extension: always null, so the code block below is unchanged.
+export interface FenceSlotArgs {
+  body: string
+  lang: string
+  open: boolean
+  t: Theme
+  width?: number
+}
+
+const fenceSlot = slotFn(
+  'markdown.fence',
+  (_args: FenceSlotArgs): null | ReactNode => null,
+  undefined,
+  v => v == null || isValidElement(v)
+)
+
 const FENCE_CLOSE_RE = /^\s*(`{3,}|~{3,})\s*$/
 const HR_RE = /^ {0,3}([-*_])(?:\s*\1){2,}\s*$/
 const HEADING_RE = /^\s{0,3}(#{1,6})\s+(.*?)(?:\s+#+\s*)?$/
@@ -697,10 +716,10 @@ const cacheSet = (b: Map<string, ReactNode[]>, key: string, v: ReactNode[]) => {
   }
 }
 
-function MdImpl({ cols, compact, t, text }: MdProps) {
+function MdImpl({ cols, compact, streaming, t, text }: MdProps) {
   const nodes = useMemo(() => {
     const bucket = cacheBucket(t)
-    const cacheKey = `${compact ? '1' : '0'}|${cols ?? ''}|${text}`
+    const cacheKey = `${compact ? '1' : '0'}${streaming ? 's' : ''}|${cols ?? ''}|${text}`
     const cached = cacheGet(bucket, cacheKey)
 
     if (cached) {
@@ -786,13 +805,30 @@ function MdImpl({ cols, compact, t, text }: MdProps) {
           block.push(lines[i]!)
         }
 
-        if (i < lines.length) {
+        const closed = i < lines.length
+
+        if (closed) {
           i++
         }
 
         if (['md', 'markdown'].includes(lang)) {
           start('paragraph')
           nodes.push(<Md cols={cols} compact={compact} key={key} t={t} text={block.join('\n')} />)
+
+          continue
+        }
+
+        // fork: tui slot. An unfinished fence is offered only while streaming; a finished turn draws it as code.
+        const drawn =
+          closed || streaming ? fenceSlot({ body: block.join('\n'), lang, open: !closed, t, width: cols }) : null
+
+        if (drawn) {
+          start('code')
+          nodes.push(
+            <Box flexDirection="column" key={key}>
+              {drawn}
+            </Box>
+          )
 
           continue
         }
@@ -1154,7 +1190,7 @@ function MdImpl({ cols, compact, t, text }: MdProps) {
     cacheSet(bucket, cacheKey, nodes)
 
     return nodes
-  }, [cols, compact, t, text])
+  }, [cols, compact, streaming, t, text])
 
   return <Box flexDirection="column">{nodes}</Box>
 }
@@ -1166,6 +1202,8 @@ type Kind = 'blank' | 'code' | 'heading' | 'list' | 'paragraph' | 'quote' | 'rul
 interface MdProps {
   cols?: number
   compact?: boolean
+  /** The text is still arriving (the in-flight tail): an unfinished fence may be offered to `markdown.fence`. */
+  streaming?: boolean
   t: Theme
   text: string
 }

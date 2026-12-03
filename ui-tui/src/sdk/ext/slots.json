@@ -112,6 +112,14 @@
       "props": 1,
       "summary": "Every gateway event before the stock switch (the lane relay echoes command.output)",
       "symbols": ["createGatewayEventHandler"]
+    },
+    "markdown.fence": {
+      "file": "ui-tui/src/components/markdown.tsx",
+      "host": [],
+      "kind": "fn",
+      "props": 1,
+      "summary": "A fenced block an extension may draw instead of the code block: ({ lang, body, open, width, t }) -> node | null (open: still streaming)",
+      "symbols": ["FenceSlotArgs", "fenceSlot"]
     }
   }
 }
