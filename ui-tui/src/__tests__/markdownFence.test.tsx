@@ -10,7 +10,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { Md } from '../components/markdown.js'
 import { StreamingMd } from '../components/streamingMarkdown.js'
+import type { SlotDef } from '../sdk/ext/contract.js'
 import { extensionHost } from '../sdk/ext/host.js'
+import { createFakeHost } from '../sdk/ext/testing.js'
 import { DEFAULT_THEME } from '../theme.js'
 
 const ESC = String.fromCharCode(27)
@@ -188,5 +190,113 @@ describe('markdown.fence slot', () => {
     renderPlain(md('```python\nprint(1)\n```'))
 
     expect(langs).toEqual(['python'])
+  })
+})
+
+// Core owns the boundary and the cache; these cases are about what core does with a bad or changing extension.
+const Bomb = () => {
+  throw new Error('render boom')
+}
+
+describe('markdown.fence slot: render-time failure', () => {
+  it('a returned element that throws while rendering draws the code block, keeps the text after it and reports', () => {
+    const failed = mount(() => React.createElement(Bomb))
+
+    const out = renderPlain(md(closed('tag-bomb')))
+
+    expect(out).toContain('before tag-bomb')
+    expect(out).toContain('─ crow-widget')
+    expect(out).toContain('{"v":1}')
+    expect(out).toContain('after')
+    expect(failed).toHaveBeenCalledWith('markdown.fence', 'render: render boom')
+  })
+})
+
+describe('markdown.fence slot: the render cache follows the slot state', () => {
+  const withEpoch = (impl: Impl | null) => {
+    let epoch = 0
+
+    vi.spyOn(extensionHost, 'slotEpoch').mockImplementation(() => epoch)
+    vi.spyOn(extensionHost, 'slotFailed').mockImplementation(() => {})
+    vi.spyOn(extensionHost, 'slotFor').mockImplementation(id =>
+      id === 'markdown.fence' && impl ? { extId: 'test', impl } : undefined
+    )
+
+    return {
+      mountNow: (next: Impl | null) => {
+        impl = next
+        epoch += 1
+      }
+    }
+  }
+
+  it('an extension mounted after a render shows on the next render of the same text', () => {
+    const slot = withEpoch(null)
+    const text = closed('tag-mount')
+
+    expect(renderPlain(md(text))).toContain('─ crow-widget')
+    slot.mountNow(() => React.createElement(Text, null, 'WIDGET NOW'))
+    expect(renderPlain(md(text))).toContain('WIDGET NOW')
+  })
+
+  it('a slot switched off after a render stops showing the cached widget', () => {
+    const slot = withEpoch(() => React.createElement(Text, null, 'WIDGET'))
+    const text = closed('tag-off')
+
+    expect(renderPlain(md(text))).toContain('WIDGET')
+    slot.mountNow(null)
+    const out = renderPlain(md(text))
+
+    expect(out).not.toContain('WIDGET')
+    expect(out).toContain('─ crow-widget')
+  })
+})
+
+describe('markdown.fence slot: the real health machinery', () => {
+  const DEFS: Record<string, SlotDef> = {
+    'markdown.fence': { file: 'ui-tui/src/components/markdown.tsx', host: [], kind: 'fn', props: 1, summary: 'x', symbols: ['fenceSlot'] }
+  }
+
+  const HASH = 'a'.repeat(64)
+
+  const bindFake = async (impl: Impl) => {
+    const h = createFakeHost({ slotDefs: DEFS, upstream: { 'markdown.fence': HASH } })
+
+    await h.activate(
+      { activate: (api: any) => api.slots.register('markdown.fence', impl), sdkVersion: 1 },
+      { slots: [{ expectUpstream: HASH, id: 'markdown.fence', props: 1, reason: 'r', upstreamCommit: 'abcdef0123' }] }
+    )
+
+    vi.spyOn(extensionHost, 'slotFor').mockImplementation(id => h.host.slotFor(id))
+    vi.spyOn(extensionHost, 'slotFailed').mockImplementation((id, m, o) => h.host.slotFailed(id, m, o))
+    vi.spyOn(extensionHost, 'slotEpoch').mockImplementation(() => h.host.slotEpoch())
+    vi.spyOn(extensionHost, 'subscribeSlots').mockImplementation(l => h.host.subscribeSlots(l))
+
+    return h
+  }
+
+  it('a slow extension is counted per call and switched off after three; the code block then returns', async () => {
+    const impl = vi.fn(() => React.createElement(Text, null, 'SLOW WIDGET'))
+    const h = await bindFake(impl)
+    let clock = 0
+
+    vi.spyOn(performance, 'now').mockImplementation(() => (clock += 900))
+
+    const outs = [0, 1, 2, 3].map(n => renderPlain(md(closed(`tag-slow${n}`))))
+
+    expect(impl).toHaveBeenCalledTimes(3)
+    expect(h.runtime.slotRows()[0]?.status).toBe('disabled-after-errors')
+    expect(outs.slice(0, 3).every(o => o.includes('SLOW WIDGET'))).toBe(true)
+    expect(outs[3]).toContain('─ crow-widget')
+    expect(outs[3]).not.toContain('SLOW WIDGET')
+  })
+
+  it('a render-time throw counts toward the same switch-off and a cached widget is not kept', async () => {
+    const h = await bindFake(() => React.createElement(Bomb))
+    const text = closed('tag-bomb-health')
+
+    ;[0, 1, 2].forEach(() => renderPlain(md(text)))
+    expect(h.runtime.slotRows()[0]?.status).toBe('disabled-after-errors')
+    expect(renderPlain(md(text))).toContain('─ crow-widget')
   })
 })
