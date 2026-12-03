@@ -29,4 +29,12 @@ describe('fenced code segmentation', () => {
       expect(normalizeFilePreviewMath(input)).toBe(`Intro $y$\n\n${listing}\n\nOutro`)
     }
   })
+
+  it('keeps the opening fence of a stream cut inside a second fence, after a closed one', () => {
+    const closed = '```python\nprint(1)\n```'
+    const cut = '```crow-widget\n{"v":1,"ti'
+
+    expect(preprocessMarkdown(`${closed}\n\nthen\n\n${cut}`)).toContain(cut)
+    expect(preprocessMarkdown(cut)).toContain(cut)
+  })
 })

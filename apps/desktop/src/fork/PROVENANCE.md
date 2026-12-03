@@ -23,6 +23,17 @@ Contents:
   (the type field, the raw field, and the restore of a pending approval).
 - `composer-prefill.ts`: composer prefill routing, carried by `requestComposerPrefill(...)` lines in
   `app/session/hooks/use-prompt-actions/slash.ts` and `slash-session-commands.ts`.
+- `markdown-fence.ts`, `markdown-fence-slot.tsx` (C243): the `markdown.fences` contribution area. A plugin claims a
+  fence language (`ctx.register({ area: MARKDOWN_FENCE_AREA, data: { lang, render } })`, exported from the SDK) and
+  draws the block; `render({ lang, body, open, streaming, sessionId })` answers a node or null, first node wins,
+  a throw or null declines, a render-time throw is caught and the stock block is drawn. No claimant means the
+  stock block, byte for byte. Not a slot copy, so no lock entry: the carriers are the pinned lines below.
+  Carriers: `FenceSlot` wraps `RichCodeBlock` in `components/assistant-ui/markdown-text.tsx`, and one line in
+  `lib/markdown-preprocess.ts` (`danglingCodeFenceRe.lastIndex = start + 1`: an unterminated fence after a closed
+  one kept its backticks stripped while streaming, so a widget would have drawn as raw JSON prose). Both are
+  pinned in `CARRIERS` of `tests/tui_slots/test_desktop_fork_carriers.py`. The SDK export in `sdk/index.ts` is
+  not pinned (that file carries other fork edits); the plugin falls back to the literal area id `markdown.fences`.
+  Tests: `markdown-fence.test.ts`, `components/assistant-ui/markdown-text.fence.test.tsx`.
 - `slots.json`, `tui_slots.lock.json`, `upstream-source/approvalCard.tsx.txt`: provenance, recorded with
   `tui-slot-check --record approvalCard --plugin-dir apps/desktop/src/fork --fork-root <fork>`.
 

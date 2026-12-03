@@ -32,6 +32,7 @@ import { TranscriptVideo } from '@/components/chat/transcript-video'
 import { ZoomableImage } from '@/components/chat/zoomable-image'
 import { ErrorBoundary } from '@/components/error-boundary'
 import { useContributions } from '@/contrib'
+import { FenceSlot } from '@/fork/markdown-fence-slot' // fork: markdown.fences seam (C243)
 import { useMediaImage } from '@/hooks/use-media-image'
 import { useMediaPlaybackSrc } from '@/hooks/use-media-playback-src'
 import { detectArtifact } from '@/lib/artifact-detect'
@@ -703,12 +704,14 @@ function MarkdownCodeBlock({ artifacts, previewOnly, ...props }: MarkdownCodeBlo
   }
 
   return (
-    <RichCodeBlock
-      code={props.code}
-      fallback={<SyntaxHighlighter {...props} defer={streaming} />}
-      language={props.language}
-      streaming={streaming}
-    />
+    <FenceSlot code={props.code} language={props.language} streaming={streaming}>
+      <RichCodeBlock
+        code={props.code}
+        fallback={<SyntaxHighlighter {...props} defer={streaming} />}
+        language={props.language}
+        streaming={streaming}
+      />
+    </FenceSlot>
   )
 }
 

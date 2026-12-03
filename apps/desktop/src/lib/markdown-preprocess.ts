@@ -296,6 +296,10 @@ function scrubBacktickNoise(text: string): string {
 
       break
     }
+
+    // fork: the regex runs to the end of the text, so without this a closed fence ahead of an unterminated
+    // one hid the later one from the scan and its backticks were stripped (a streaming widget fence drew as prose).
+    danglingCodeFenceRe.lastIndex = start + 1
   }
 
   protectedRanges.sort((a, b) => a.start - b.start)
