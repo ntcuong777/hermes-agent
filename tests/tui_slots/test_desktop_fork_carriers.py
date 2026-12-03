@@ -62,6 +62,39 @@ CARRIERS = (
          ("", "  mcp?: unknown // fork: approvalCard MCP context carrier (parseApprovalMcp)\n"),
          ("", "        mcp: parseApprovalMcp(pending.mcp), // fork: approvalCard MCP context carrier\n"),
      )),
+    # markdown.fences seam (C243): a plugin draws a claimed fence language; the stock block is the child.
+    ("components/assistant-ui/markdown-text.tsx",
+     "9f6383c226499fb111a44c68a491e288fa8cebf0", (
+         ("", "import { FenceSlot } from '@/fork/markdown-fence-slot' // fork: markdown.fences seam (C243)\n"),
+         ("""  return (
+    <RichCodeBlock
+      code={props.code}
+      fallback={<SyntaxHighlighter {...props} defer={streaming} />}
+      language={props.language}
+      streaming={streaming}
+    />
+  )
+""", """  return (
+    <FenceSlot code={props.code} language={props.language} streaming={streaming}>
+      <RichCodeBlock
+        code={props.code}
+        fallback={<SyntaxHighlighter {...props} defer={streaming} />}
+        language={props.language}
+        streaming={streaming}
+      />
+    </FenceSlot>
+  )
+"""),
+     )),
+    # The same seam needs an unterminated fence to survive the streaming scrub when a closed fence precedes it.
+    ("lib/markdown-preprocess.ts",
+     "0e8a4cbc598358e7be3eea3cfe5942158f161a44", (
+         ("", """
+    // fork: the regex runs to the end of the text, so without this a closed fence ahead of an unterminated
+    // one hid the later one from the scan and its backticks were stripped (a streaming widget fence drew as prose).
+    danglingCodeFenceRe.lastIndex = start + 1
+"""),
+     )),
 )
 
 

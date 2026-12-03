@@ -1777,6 +1777,12 @@ export { Contribute, type ContributeProps } from '@/contrib/react/contribute'
 /** Settings ▸ Plugins entries (`ctx.registerSettingsPage`); `pluginSettingsHref` deep-links one. */
 export { pluginSettingsHref, SETTINGS_PLUGINS_AREA } from '@/contrib/settings-pages'
 export type { Contribution } from '@/contrib/types'
+/** Fenced code blocks as a contribution area (fork, C243): claim a fence language and draw the block yourself. */
+export {
+  MARKDOWN_FENCE_AREA,
+  type MarkdownFenceContext,
+  type MarkdownFenceContribution
+} from '@/fork/markdown-fence'
 /** The live gateway instance type — for typing the `gateway` prop `ConnectorsTab`
  *  takes; obtain the instance from `host.getGateway()`. */
 export type { HermesGateway } from '@/hermes'
