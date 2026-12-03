@@ -30,7 +30,9 @@ Contents:
   stock block, byte for byte. Not a slot copy, so no lock entry: the carriers are the pinned lines below.
   Carriers: `FenceSlot` wraps `RichCodeBlock` in `components/assistant-ui/markdown-text.tsx`, and one line in
   `lib/markdown-preprocess.ts` (`danglingCodeFenceRe.lastIndex = start + 1`: an unterminated fence after a closed
-  one kept its backticks stripped while streaming, so a widget would have drawn as raw JSON prose). Both are
+  one kept its backticks stripped while streaming, so a widget would have drawn as raw JSON prose; and the same scan
+  made index-based, `hasCloseFenceLine(text, from, marker)` with no tail capture or split, so it is not
+  O(fences x length) on a long chat). Both are
   pinned in `CARRIERS` of `tests/tui_slots/test_desktop_fork_carriers.py`. The SDK export in `sdk/index.ts` is
   not pinned (that file carries other fork edits); the plugin falls back to the literal area id `markdown.fences`.
   Tests: `markdown-fence.test.ts`, `components/assistant-ui/markdown-text.fence.test.tsx`.

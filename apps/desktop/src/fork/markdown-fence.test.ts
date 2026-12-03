@@ -53,3 +53,24 @@ describe('openFenceOf', () => {
     expect(isOpenFence(text, 'svg', '{"v"')).toBe(false)
   })
 })
+
+describe('openFenceOf cost', () => {
+  const t = (text: string) => {
+    const t0 = performance.now()
+    openFenceOf(text)
+
+    return performance.now() - t0
+  }
+
+  it('stays linear on a long line with a late backtick', () => {
+    expect(t('```' + 'a'.repeat(100_000) + '`')).toBeLessThan(250)
+    expect(t('```' + ' '.repeat(100_000) + '`')).toBeLessThan(250)
+    expect(t('```a' + ' b'.repeat(50_000) + '`')).toBeLessThan(250)
+  })
+
+  it('still reads the language and ignores a fence line with a backtick in its info', () => {
+    expect(openFenceOf('```crow-widget {"a":1}\nbody')).toEqual({ body: 'body', lang: 'crow-widget' })
+    expect(openFenceOf('``` a`b\nbody')).toBeNull()
+    expect(openFenceOf('~~~ js `x`\nbody')).toBeNull()
+  })
+})

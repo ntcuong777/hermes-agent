@@ -245,14 +245,18 @@ const DIRECTIVE_OR_CODE_RE = new RegExp(`(${DIRECTIVE_WITH_BODY_RE.source})|${IN
  * source, even though `marker` is captured by `(`{3,}|~{3,})` and can only
  * ever be backticks or tildes.
  */
-function hasCloseFenceLine(body: string, marker: string): boolean {
-  const lines = body.split('\n')
-
+function hasCloseFenceLine(text: string, from: number, marker: string): boolean {
+  // fork: scans `text` from index `from` without copying the tail (the split made a long chat quadratic).
   // Original regex required `\n` immediately before the close fence, so the
-  // first line of `body` (which has no preceding newline within `body`)
+  // first line of the body (which has no preceding newline within the body)
   // cannot itself be the close fence.
-  for (let i = 1; i < lines.length; i += 1) {
-    const line = lines[i]
+  let nl = text.indexOf('\n', from)
+
+  while (nl !== -1) {
+    const next = text.indexOf('\n', nl + 1)
+    const line = text.slice(nl + 1, next === -1 ? text.length : next)
+
+    nl = next
     let lo = 0
     let hi = line.length
 
@@ -283,15 +287,19 @@ function scrubBacktickNoise(text: string): string {
     protectedRanges.push({ end: balancedFenceRe.lastIndex, start })
   }
 
-  const danglingCodeFenceRe = /(^|\n)[ \t]*(`{3,}|~{3,})([a-z0-9][a-z0-9+#-]{0,15})[ \t]*\n([\s\S]*)$/gi
+  const danglingCodeFenceRe = /(^|\n)[ \t]*(`{3,}|~{3,})([a-z0-9][a-z0-9+#-]{0,15})[ \t]*\n/gi // fork: no tail capture
 
   while ((match = danglingCodeFenceRe.exec(text)) !== null) {
     const start = match.index + match[1].length
     const marker = match[2] || '```'
     const info = match[3] || ''
-    const body = match[4] || ''
+    const bodyStart = match.index + match[0].length // fork: index of the body, no copy of the tail
 
-    if (!hasCloseFenceLine(body, marker) && sanitizeLanguageTag(info) && !isLikelyProseFence(info, body)) {
+    if (
+      !hasCloseFenceLine(text, bodyStart, marker) &&
+      sanitizeLanguageTag(info) &&
+      !isLikelyProseFence(info, text.slice(bodyStart))
+    ) {
       protectedRanges.push({ end: text.length, start })
 
       break

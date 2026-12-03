@@ -38,3 +38,17 @@ describe('fenced code segmentation', () => {
     expect(preprocessMarkdown(cut)).toContain(cut)
   })
 })
+
+describe('fenced code scan cost', () => {
+  it('scrubs thousands of closed fences followed by an unterminated one in linear time', () => {
+    const closed = Array.from({ length: 8000 }, (_, i) => '```js\nconst a' + i + ' = ' + i + '\n```').join('\n\n')
+    const text = `${closed}\n\n\`\`\`crow-widget\n{"kind":`
+    const t0 = performance.now()
+    const out = preprocessMarkdown(text)
+    const ms = performance.now() - t0
+
+    expect(out).toContain('```crow-widget\n{"kind":')
+    expect(out).toContain('const a7999 = 7999')
+    expect(ms).toBeLessThan(1000)
+  })
+})

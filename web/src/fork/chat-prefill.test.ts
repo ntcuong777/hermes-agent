@@ -28,6 +28,17 @@ describe("sanitizePrefill", () => {
     expect(sanitizePrefill("/exit")).toBe("Widget: /exit");
     expect(sanitizePrefill("  /new")).toBe("Widget: /new");
   });
+  it("marks a leading shell bang or digit so it is never a shell command or an approval answer", () => {
+    expect(sanitizePrefill("!rm -rf ~")).toBe("Widget: !rm -rf ~");
+    expect(sanitizePrefill("1")).toBe("Widget: 1");
+    expect(sanitizePrefill("2 and more")).toBe("Widget: 2 and more");
+    expect(sanitizePrefill("why 1?")).toBe("why 1?");
+  });
+  it("neutralizes shell interpolation anywhere in the line", () => {
+    expect(sanitizePrefill("run {!ls} now")).toBe("run { !ls} now");
+    expect(sanitizePrefill("x {!a} {!b}")).not.toMatch(/\{!/);
+    expect(sanitizePrefill("{!ls}")).not.toMatch(/\{!/);
+  });
   it("caps the length and rejects non-strings", () => {
     expect(sanitizePrefill("a".repeat(CHAT_PREFILL_MAX + 50))).toHaveLength(CHAT_PREFILL_MAX);
     expect(sanitizePrefill(42)).toBe("");

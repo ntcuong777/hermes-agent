@@ -86,9 +86,46 @@ CARRIERS = (
   )
 """),
      )),
-    # The same seam needs an unterminated fence to survive the streaming scrub when a closed fence precedes it.
+    # The same seam needs an unterminated fence to survive the streaming scrub when a closed fence precedes it, and
+    # the scan to stay linear: index-based (no tail capture, no split of the tail) instead of O(fences x length).
     ("lib/markdown-preprocess.ts",
      "0e8a4cbc598358e7be3eea3cfe5942158f161a44", (
+         ("""function hasCloseFenceLine(body: string, marker: string): boolean {
+  const lines = body.split('\\n')
+
+  // Original regex required `\\n` immediately before the close fence, so the
+  // first line of `body` (which has no preceding newline within `body`)
+  // cannot itself be the close fence.
+  for (let i = 1; i < lines.length; i += 1) {
+    const line = lines[i]
+    let lo = 0
+""", """function hasCloseFenceLine(text: string, from: number, marker: string): boolean {
+  // fork: scans `text` from index `from` without copying the tail (the split made a long chat quadratic).
+  // Original regex required `\\n` immediately before the close fence, so the
+  // first line of the body (which has no preceding newline within the body)
+  // cannot itself be the close fence.
+  let nl = text.indexOf('\\n', from)
+
+  while (nl !== -1) {
+    const next = text.indexOf('\\n', nl + 1)
+    const line = text.slice(nl + 1, next === -1 ? text.length : next)
+
+    nl = next
+    let lo = 0
+"""),
+         ("""[ \\t]*\\n([\\s\\S]*)$/gi
+""", """[ \\t]*\\n/gi // fork: no tail capture
+"""),
+         ("""    const body = match[4] || ''
+
+    if (!hasCloseFenceLine(body, marker) && sanitizeLanguageTag(info) && !isLikelyProseFence(info, body)) {""",
+          """    const bodyStart = match.index + match[0].length // fork: index of the body, no copy of the tail
+
+    if (
+      !hasCloseFenceLine(text, bodyStart, marker) &&
+      sanitizeLanguageTag(info) &&
+      !isLikelyProseFence(info, text.slice(bodyStart))
+    ) {"""),
          ("", """
     // fork: the regex runs to the end of the text, so without this a closed fence ahead of an unterminated
     // one hid the later one from the scan and its backticks were stripped (a streaming widget fence drew as prose).

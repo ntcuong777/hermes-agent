@@ -8,8 +8,11 @@
  * returning true therefore means "nobody took it" (no chat connected yet): the plugin says so.
  *
  * The text goes in as a paste (`term.paste`, bracketed when the TUI asked for it) after being flattened to
- * one line with control characters removed, so it can never contain the Return that would send it, and a
- * leading `/` is prefixed so the composer does not run it as a slash command. It never sends.
+ * one line with control characters removed, so it can never contain the Return that would send it. The TUI
+ * composer has more grammar than plain text, so the text is also kept out of it: a leading `/` (slash command),
+ * `!` (shell.exec) or digit (answers an open approval prompt) is prefixed with `Widget: `, and `{!` (shell
+ * interpolation anywhere in the line) becomes `{ !`. It never sends. The page cannot see the TUI's overlay state
+ * (it is a PTY behind xterm.js), so these guards, not a "no overlay" check, are what keep a widget's text inert.
  */
 export const CHAT_PREFILL_EVENT = "hermes:chat-prefill";
 export const CHAT_PREFILL_MAX = 4000;
@@ -21,15 +24,17 @@ const UNSAFE = new RegExp(
   "g",
 );
 
-/** One line, no control or bidi characters, no leading slash command. Empty string when nothing is left. */
+/** One line, no control or bidi characters, no leading TUI grammar (`/`, `!`, digit) and no `{!` interpolation.
+ *  Empty string when nothing is left. */
 export function sanitizePrefill(raw: unknown): string {
   if (typeof raw !== "string") return "";
   const flat = raw
     .replace(UNSAFE, " ")
     .replace(/ {2,}/g, " ")
+    .replace(/\{\s*!/g, "{ !")
     .trim()
     .slice(0, CHAT_PREFILL_MAX);
-  return flat.startsWith("/") ? `Widget: ${flat}` : flat;
+  return /^[/!\d]/.test(flat) ? `Widget: ${flat}` : flat;
 }
 
 export interface ChatPrefillTarget {

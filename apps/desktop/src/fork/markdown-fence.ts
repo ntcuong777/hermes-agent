@@ -89,7 +89,9 @@ export function resolveFence(contributions: readonly Contribution[], ctx: Markdo
   return null
 }
 
-const OPENER = /^[ \t>]*(`{3,}|~{3,})[ \t]*([^\s`]*)[^`]*$/
+// Linear on any line: the lookahead replaces a trailing `[^`]*$`, which overlapped the language group and made a
+// long line with a late backtick quadratic. The info string may hold no backtick anywhere (CommonMark).
+const OPENER = /^[ \t>]*(`{3,}|~{3,})(?![^`]*`)[ \t]*([^\s`]*)/
 const CLOSER = /^[ \t>]*(`{3,}|~{3,})[ \t]*$/
 
 /** The fence the text ends inside (opened, not closed), or null. Liberal about indentation and `>` prefixes: a
