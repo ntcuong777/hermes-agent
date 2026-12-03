@@ -1401,7 +1401,7 @@ def _build_anthropic_kwargs(agent, api_messages, tools_for_api, reasoning_config
 def _build_bedrock_kwargs(agent, api_messages, tools_for_api, reasoning_config):
     ephemeral_out = _consume_ephemeral_max_output(agent)  # one-shot truncation-retry cap, as on every other wire
     return agent._get_transport().build_kwargs(model=agent.model, messages=api_messages, tools=tools_for_api,
-        max_tokens=__import__("agent.reply_cap").reply_cap.capped(agent, ephemeral_out if ephemeral_out is not None else agent.max_tokens),
+        max_tokens=ephemeral_out if ephemeral_out is not None else __import__("agent.reply_cap").reply_cap.capped(agent, agent.max_tokens),
         region=getattr(agent, "_bedrock_region", None) or "us-east-1",
         guardrail_config=getattr(agent, "_bedrock_guardrail_config", None), reasoning_config=reasoning_config)
 

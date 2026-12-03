@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from tools import budget_config, tool_result_limits as trl, tool_result_storage
+from tools import results as budget_config, results as tool_result_storage, tool_result_limits as trl
 
 
 def test_without_a_callback_nothing_changes(manager):

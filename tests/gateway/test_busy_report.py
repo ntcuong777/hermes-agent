@@ -21,8 +21,9 @@ class FakeRunner:
 
 @pytest.fixture(autouse=True)
 def _clean(monkeypatch):
-    from tools import approval, clarify_gateway, code_kernel
-    from tools.process_registry import process_registry
+    from approval import clarify_gateway, gate as approval
+    from tools import code_kernel
+    from terminal_backends.process_registry import process_registry
 
     monkeypatch.setattr(process_registry, "list_sessions", lambda *a, **k: [])
     monkeypatch.setattr(approval, "_gateway_queues", {})
@@ -71,7 +72,7 @@ def test_wedged_turns_and_restart_safe_cron_are_listed_but_do_not_block(monkeypa
 
 
 def test_a_silent_background_process_blocks_although_the_core_wait_ignores_it(monkeypatch):
-    from tools.process_registry import process_registry
+    from terminal_backends.process_registry import process_registry
 
     monkeypatch.setattr(process_registry, "list_sessions", lambda *a, **k: [
         {"session_id": "proc_1", "command": "sleep 3000", "pid": 77, "uptime_seconds": 120, "status": "running"},
@@ -101,7 +102,7 @@ def test_kernels_block_only_while_a_cell_runs():
 
 
 def test_pending_approvals_and_clarifies_are_blockers_with_a_first_seen_age(monkeypatch):
-    from tools import approval, clarify_gateway
+    from approval import clarify_gateway, gate as approval
 
     approval._gateway_queues["sess"] = [SimpleNamespace(data={"request_id": "r1", "command": "rm -rf x", "description": "delete"})]
     clarify_gateway.register("c1", "sess", "which one?", None)
@@ -173,7 +174,7 @@ def test_strict_never_degrades_a_failing_probe():
 
 
 def test_a_renamed_private_structure_degrades_after_the_limit_instead_of_blocking_forever(monkeypatch):
-    from tools import approval
+    from approval import gate as approval
 
     monkeypatch.delattr(approval, "_gateway_queues")
     first = busy_report.collect(FakeRunner())
@@ -185,7 +186,7 @@ def test_a_renamed_private_structure_degrades_after_the_limit_instead_of_blockin
 
 def test_a_core_source_that_cannot_be_read_is_uncertain_not_idle_and_never_degrades(monkeypatch):
     """_describe_active_work swallows a failing cron source; the report reads it again without the suppression."""
-    import cron.scheduler as scheduler
+    from cron import scheduler
 
     monkeypatch.setattr(scheduler, "get_running_job_details", _boom)
     for _ in range(busy_report.PROBE_ERROR_LIMIT + 2):
@@ -194,7 +195,7 @@ def test_a_core_source_that_cannot_be_read_is_uncertain_not_idle_and_never_degra
 
 
 def test_a_process_command_line_is_redacted_and_left_out_of_the_label_free_form(monkeypatch):
-    from tools.process_registry import process_registry
+    from terminal_backends.process_registry import process_registry
 
     secret = "sk-proj-abcdefghijklmnopqrstuvwxyz0123456789ABCD"
     monkeypatch.setattr(process_registry, "list_sessions", lambda *a, **k: [

@@ -16,7 +16,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from gateway import shutdown_process_policy
-from tools.process_registry import ProcessRegistry, ProcessSession
+from terminal_backends.process_registry import ProcessRegistry, ProcessSession
 
 
 def _make_session(sid, persist=False, exited=False, pid_scope="host") -> ProcessSession:
@@ -83,7 +83,7 @@ def test_register_policy_release_removes_it():
 @pytest.fixture()
 def registry_and_kill_calls(monkeypatch):
     """Swap in a registry whose kill_all records its kwargs; stub the other teardown steps."""
-    import tools.process_registry as _pr
+    import terminal_backends.process_registry as _pr
     registry = ProcessRegistry()
     calls: list[dict] = []
 
@@ -94,9 +94,9 @@ def registry_and_kill_calls(monkeypatch):
     monkeypatch.setattr(_pr, "process_registry", registry)
     monkeypatch.setattr(registry, "kill_all", fake_kill_all)
     monkeypatch.setattr("cron.scheduler.mark_running_jobs_interrupted", lambda *a, **k: [])
-    monkeypatch.setattr("tools.async_delegation.interrupt_all", lambda *a, **k: 0)
-    monkeypatch.setattr("tools.terminal_tool_lifecycle.cleanup_all_environments", lambda: None)
-    monkeypatch.setattr("tools.browser_session_lifecycle.cleanup_all_browsers", lambda: None)
+    monkeypatch.setattr("agent.subagents.background.interrupt_all", lambda *a, **k: 0)
+    monkeypatch.setattr("terminal_backends.lifecycle.cleanup_all_environments", lambda: None)
+    monkeypatch.setattr("browser.session_lifecycle.cleanup_all_browsers", lambda: None)
     return registry, calls
 
 
@@ -145,7 +145,7 @@ def test_a_keep_policy_the_sweep_excludes_the_persisted_sessions(registry_and_ki
 def test_no_policy_a_persisted_spawn_stays_on_the_upstream_pipe(monkeypatch, tmp_path):
     """Neutrality: without a policy spawn_local uses PIPE for a persist_on_release job,
     exactly as upstream."""
-    import tools.process_registry as pr
+    import terminal_backends.process_registry as pr
 
     registry = pr.ProcessRegistry()
     monkeypatch.setattr(pr, "worker_output_log", lambda session_id: None)
@@ -161,8 +161,8 @@ def test_a_keep_policy_spawns_a_persisted_job_log_backed(monkeypatch, tmp_path):
     """With a keep policy the persisted job writes to logs/process-output/<id>.log instead of
     a pipe: its next write survives the gateway's death and recovery tails the same file
     (the worker-spawn contract). A non-persisted job still gets the upstream pipe."""
-    import tools.process_registry as pr
-    from tools.process_registry_output_log import output_dir
+    import terminal_backends.process_registry as pr
+    from terminal_backends.process_registry_output_log import output_dir
 
     registry = pr.ProcessRegistry()
     monkeypatch.setattr(pr, "worker_output_log", lambda session_id: None)

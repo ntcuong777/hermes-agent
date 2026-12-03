@@ -34,13 +34,13 @@ CARRIERS = (
     ("app/session/hooks/use-message-stream/gateway-event/server-requests.ts",
      "8e42ec065cf6dfa5fbedc0fe855371cde480f6e4", ()),
     ("app/session/hooks/use-prompt-actions/slash.ts",
-     "367e1aab7861d707d79b1e27bdc2d30ee8567600", (
+     "0048858d9df69b7a8ebbf56b6e5fcfbff52a24d0", (
          ("", "import { requestComposerPrefill } from '@/fork/composer-prefill' // fork: prefill routing\n"),
          ("import { $composerAttachments, setComposerDraft } from '@/store/composer'\n",
           "import { $composerAttachments } from '@/store/composer'\n"),
          ("              setComposerDraft(message)\n",
           "              requestComposerPrefill([sessionId, storedSessionId ?? ''].filter(Boolean), message)\n"),
-         ("            setComposerDraft(command)\n", "            requestComposerPrefill([], command)\n"),
+         ("            setComposerDraft(typedCommand)\n", "            requestComposerPrefill([], typedCommand)\n"),
      )),
     ("app/session/hooks/use-prompt-actions/slash-session-commands.ts",
      "0ea9ddd8073d2910b025ef4ee5bf1c005a7f8dac", (
@@ -50,12 +50,12 @@ CARRIERS = (
          ("          setComposerDraft(text)\n", "          requestComposerPrefill([out.sessionId], text)\n"),
      )),
     ("components/assistant-ui/thread/list.tsx",
-     "31fe6b5a9cf6fc718ff6a0cd756aefe9e8c79856", (
+     "9a91f0844f506a217d9e8da4a662a3a5020ea57f", (
          ("import { PendingApprovalStack } from '../tool/approval'\n",
           "import { PendingApprovalStack } from '@/fork/approval-pick' // fork: approvalCard slot pick (stage 8)\n"),
      )),
     ("store/prompts.ts",
-     "25cef7686767570d42ce5b7bb98da135a146211d", (
+     "9a39320723d7d806dd3dc9e606883644fefb64a9", (
          ("", "\nimport { parseApprovalMcp, type ApprovalMcpContext } from '@/fork/approval-mcp'"
               " // fork: approvalCard MCP context carrier\n"),
          ("", "  mcp?: ApprovalMcpContext // fork: approvalCard MCP context (parsed in fork/approval-mcp)\n"),
@@ -108,7 +108,7 @@ def test_the_approval_card_pick_carries_the_recorded_hash():
     pick = (FORK / "approval-pick.ts").read_text(encoding="utf-8")
     assert re.findall(r"'([0-9a-f]{64})'", pick) == [entry["upstream_snapshot"]["sha"]], (
         "approval-pick.ts and tui_slots.lock.json disagree: record the slot, then put the printed hash in the pick")
-    assert re.findall(r"^\s*'(skip|apply)'", pick, flags=re.M) == ["skip"], (
+    assert re.findall(r"^\s*'(skip|apply)'", pick, flags=re.MULTILINE) == ["skip"], (
         "rule 6.9: the approval card never runs a copy written against a changed upstream card")
     table = json.loads((FORK / "slots.json").read_text(encoding="utf-8"))["slots"]["approvalCard"]
     assert table["symbols"] == entry["symbols"]
@@ -117,7 +117,7 @@ def test_the_approval_card_pick_carries_the_recorded_hash():
 
 
 def _tool(*args: str) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, "-I", *args], capture_output=True, text=True)
+    return subprocess.run([sys.executable, "-I", *args], capture_output=True, text=True, check=False)
 
 
 def test_the_desktop_slot_lock_matches_the_upstream_file():

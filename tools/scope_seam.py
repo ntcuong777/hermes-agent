@@ -43,7 +43,7 @@ def _confirm_ready(parent_agent: Any, runnable: list, spent_before: int):
     del parent_agent, spent_before
     for route in runnable:
         if getattr(route, "confirm", None):
-            return getattr(route, "confirm").get("refusal") or "This launch was not approved; no children launched."
+            return route.confirm.get("refusal") or "This launch was not approved; no children launched."
     return None
 
 
@@ -54,6 +54,6 @@ def resolve_task_routes(task_list: list[dict[str, Any]], config: Mapping[str, An
                         confirm: bool = False) -> tuple[list[TaskRoute], Optional[str]]:
     """Seam. subagent-scope replaces this. Absent, upstream resolution runs; a route that carries a
     child scope is refused in ``_route_to_task_route`` (fail closed)."""
-    from tools.delegate_tool_routes import resolve_task_routes as _upstream
+    from agent.subagents.routes import resolve_task_routes as _upstream
 
     return _upstream(task_list, config, parent_agent, confirm=confirm)

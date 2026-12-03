@@ -9,7 +9,7 @@ import pytest
 from gateway.session_events import SessionEvents
 from gateway.session_pending_controls import PendingControls
 from persistence.core.errors import AuthorityRefusal
-from tools import approval
+from approval import gate as approval
 
 KEY = "agent:main:local:dm:idle-controls"
 SID = "owned-session"
@@ -100,7 +100,7 @@ def test_an_ordinary_prompt_on_a_stale_generation_is_still_dropped(controls):
 def test_the_real_queue_round_trip(controls, monkeypatch):
     """Idle card + the real tools.approval queue entry it mirrors."""
     monkeypatch.undo()  # use the real list/resolve against a real queue entry
-    from tools.approval_gateway_wait import _ApprovalEntry
+    from approval.gateway_wait import _ApprovalEntry
     entry = _ApprovalEntry({"request_id": "r1", "command": "<t>", "description": "d", "idle": True})
     approval._gateway_queues.setdefault(KEY, []).append(entry)
     try:

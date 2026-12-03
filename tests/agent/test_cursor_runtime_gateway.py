@@ -19,8 +19,8 @@ from tests.waiting import wait_until
 
 import agent.cursor_runtime as cr
 import run_agent
-from tools import approval as approval_mod
-from tools import approval_context
+from approval import context as approval_context
+from approval import gate as approval_mod
 
 
 def _worker(tmp_path, name, body):

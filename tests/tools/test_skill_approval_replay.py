@@ -19,7 +19,7 @@ def smt(tmp_path, monkeypatch):
     (tmp_path / "skills").mkdir()
     import tools.skill_manager_tool as module
     module = importlib.reload(module)
-    import tools.write_approval as wa
+    import approval.write_approval as wa
     monkeypatch.setattr(wa, "write_approval_enabled", lambda subsystem: True)
     return module
 
@@ -29,12 +29,12 @@ def test_an_over_budget_description_is_staged(smt):
         action="", name="",
         operations=[{"action": "create", "name": "probe", "content": SK.format(n="probe", d=LONG_DESC)}]))
     assert r.get("staged") is True, r
-    import tools.write_approval as wa
+    import approval.write_approval as wa
     assert wa.list_pending(wa.SKILLS)
 
 
 def test_a_direct_write_keeps_the_description_budget(smt, monkeypatch):
-    import tools.write_approval as wa
+    import approval.write_approval as wa
     monkeypatch.setattr(wa, "write_approval_enabled", lambda subsystem: False)
     r = json.loads(smt.skill_manage(
         action="", name="",
@@ -43,7 +43,7 @@ def test_a_direct_write_keeps_the_description_budget(smt, monkeypatch):
 
 
 def test_an_approved_over_budget_description_does_not_land(smt, tmp_path):
-    import tools.write_approval as wa
+    import approval.write_approval as wa
     from hermes_cli.write_approval_commands import handle_pending_subcommand
 
     wa.stage_write(
@@ -62,5 +62,5 @@ def test_a_staging_refusal_is_a_tool_error(smt):
 
     out = json.loads(smt._run_write_gate(boom))
     assert out["success"] is False and "Not staged: probe" in out["error"]
-    import tools.write_approval as wa
+    import approval.write_approval as wa
     assert wa.list_pending(wa.SKILLS) == []

@@ -192,7 +192,7 @@ def _scrub_command(command: Any) -> str:
 
 def _process_items(units: list[dict]) -> list[dict]:
     """Every running registry process (silent ones included) plus a watched process whose exit notice is pending."""
-    from tools.process_registry import process_registry
+    from terminal_backends.process_registry import process_registry
     items, listed = [], set()
     for entry in process_registry.list_sessions():
         if entry.get("status") != "running":
@@ -218,7 +218,7 @@ def _kernel_items(now: float) -> list[dict]:
 
 
 def _approval_items(now: float) -> list[dict]:
-    from tools import approval
+    from approval import gate as approval
     with approval._lock:
         queues = {key: list(queue) for key, queue in approval._gateway_queues.items() if queue}
     return [_item(e.data.get("request_id"), e.data.get("description") or e.data.get("command", ""),
@@ -227,7 +227,7 @@ def _approval_items(now: float) -> list[dict]:
 
 
 def _clarify_items(now: float) -> list[dict]:
-    from tools import clarify_gateway
+    from approval import clarify_gateway
     with clarify_gateway._lock:
         entries = list(clarify_gateway._entries.values())
     return [_item(e.clarify_id, e.question, _seen_age("clarifies", e.clarify_id, now), session=e.session_key)
@@ -332,7 +332,7 @@ def collect_threadsafe(timeout: float = 5.0, *, strict: bool = False) -> dict:
         return done.result(timeout=timeout)
     except Exception as exc:  # health: allow BLE001 -- timeout, closed loop, collect failure: all "cannot tell"
         return {"generated_at": time.time(), "busy": True, "blocking": 0, "uncertain": True, "kinds": {},
-                "unavailable": {}, "errors": {"loop": f"{type(exc).__name__}: {exc}" or "no answer"}}
+                "unavailable": {}, "errors": {"loop": f"{type(exc).__name__}: {exc}"}}
 
 
 # ---------------------------------------------------------------------------------------------------------

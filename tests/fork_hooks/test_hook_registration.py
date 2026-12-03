@@ -22,7 +22,7 @@ def test_only_the_write_policy_fails_closed():
 def test_the_old_fork_code_is_gone_from_core():
     from agent import agent_init, chat_completion_helpers
     from hermes_cli.config_defaults import DEFAULT_CONFIG
-    from tools import budget_config, file_tools_write_guards, tool_output_limits
+    from tools import file_tools_write_guards, results as budget_config, results as tool_output_limits
 
     assert not hasattr(file_tools_write_guards, "_system_path_allow_roots")
     assert not hasattr(budget_config, "configured_budget_int")
@@ -35,7 +35,7 @@ def test_the_old_fork_code_is_gone_from_core():
 
 def test_each_call_site_is_one_line():
     from agent import chat_completion_helpers, tool_executor
-    from tools import file_tools_write_guards, terminal_tool_result, tool_result_storage
+    from tools import file_tools_write_guards, results as tool_result_storage, terminal_tool_result
 
     def count(module, needle):
         return inspect.getsource(module).count(needle)

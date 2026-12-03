@@ -77,7 +77,7 @@ def apply_budget_limits(budget: Any, context_length: Optional[int] = None) -> An
 def _with_limits(budget: Any, found: Mapping[str, Any], context_length: Optional[int]) -> Any:
     if not {"result_size_chars", "turn_budget_chars", "preview_size_chars"} & set(found):
         return budget
-    config = importlib.import_module("tools.budget_config")
+    config = importlib.import_module("tools.results")
     sized = bool(context_length) and context_length > 0
 
     def capped(current: int, key: str, floor: int) -> int:
@@ -98,7 +98,7 @@ def spill_age_hours(default_hours: Any) -> Any:
     configured = limits().get("spillover_max_age_hours")
     if not configured:
         return default_hours
-    floor = importlib.import_module("tools.tool_result_storage").SPILLOVER_MAX_AGE_HOURS
+    floor = importlib.import_module("tools.results").SPILLOVER_MAX_AGE_HOURS
     return max(floor, configured)
 
 

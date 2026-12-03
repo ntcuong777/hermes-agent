@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-import tools.delegate_tool as tool
+import agent.subagents.spawn as tool
 
 
 def test_a_scope_bearing_route_is_not_built():

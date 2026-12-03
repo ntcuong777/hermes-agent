@@ -27,7 +27,8 @@ TOOL_EXECUTOR_HOOK_LINE = (
 TOOL_EXECUTOR_UPSTREAM_LINE = "        return budget_for_context_window(int(ctx) if ctx else None)"
 # 2026-11-18 upstream sync to 0.22.5 (reason: upstream sync to 0.22.5); was 20f057249ce3c28af48f4da6298f62d500fa9f38.
 # 2026-11-27 upstream sync to 0.23.4 (reason: upstream sync to 0.23.4); was 55cbaae263b4297a8b3676b546f35919155fcb5f.
-TOOL_EXECUTOR_UPSTREAM_BLOB = "bcc8a4b1906739f0a2903a960c886e2171cb5dfe"  # git rev-parse refs/heads/main:agent/tool_executor.py
+# 2026-12-03 upstream sync to 90f5ed2c426; was bcc8a4b1906739f0a2903a960c886e2171cb5dfe.
+TOOL_EXECUTOR_UPSTREAM_BLOB = "e4bf7a4a88e1a65fd3ae3f8ce2bba706f8ec5ae7"  # git rev-parse refs/heads/main:agent/tool_executor.py
 
 
 def _module(name: str):
@@ -58,9 +59,11 @@ def test_edit_diff_host_backend_is_not_in_core():
     assert not hasattr(_module("agent.display"), "_edits_land_on_this_host")
 
 
-def test_patch_mode_targets_fallback_is_not_in_core():
+def test_patch_mode_targets_handled_natively_by_upstream():
+    # Upstream 90f5ed2c426 switched _extract_file_mutation_targets to patch_shape(args),
+    # which returns [path] natively when no V4A body is present; core-fixes dropped patch-mode-targets.
     core = inspect.unwrap(_module("agent.tool_dispatch_helpers")._extract_file_mutation_targets)
-    assert core("patch", {"mode": "patch", "path": "x.rs"}) == []
+    assert core("patch", {"mode": "patch", "path": "x.rs"}) == ["x.rs"]
 
 
 def test_sandbox_tool_names_is_not_in_core():
@@ -85,15 +88,18 @@ def test_tool_executor_is_upstream_except_the_spec_04_hook():
 # 2026-11-27 upstream sync to 0.23.4 (reason: upstream sync to 0.23.4): manager.py, terminal_notify.py,
 # turn_tool_round.py and agent_runtime_helpers.py changed upstream and carry the 0.23.4 blobs (the fork's
 # merged files are byte-identical to upstream again); the other four are unchanged.
+# 2026-12-03 upstream sync to 90f5ed2c426: manager.py, terminal_notify.py, scheduler_script.py,
+# display.py, tool_dispatch_helpers.py, and agent_runtime_helpers.py updated to origin/main blobs
+# (all verified byte-identical to origin/main).
 REVERTED_FILES_UPSTREAM_BLOBS = (
-    ("agent/checkpoints/manager.py", "b921c059db78c19e3016e1b1ab83d25f92367a2b"),
-    ("hermes_cli/terminal_notify.py", "1c801d8b5072fe91d1da68aca8d660171b4545b6"),
+    ("agent/checkpoints/manager.py", "d013cb6ba7bb08163cb5681fe8d0f0e743ae0320"),
+    ("hermes_cli/terminal_notify.py", "83c9430096682233376e2a6d29a1418174695a6d"),
     ("agent/turn_tool_round.py", "80d9c117b67061ea00f782e600ce44056cb07593"),
     ("agent/turn_tool_validation.py", "17644e898e52aba27bb63b6c2394b2992d74e3cd"),
-    ("cron/scheduler_script.py", "82ca6447ae718fc96ec47b4e867906f070577a21"),
-    ("agent/display.py", "0a129b056c2da0bc42a189dad1ce4e5e2505a3ce"),
-    ("agent/tool_dispatch_helpers.py", "9d774b4e0ddc2c757a7217190ad8771fc4f7b199"),
-    ("agent/agent_runtime_helpers.py", "7b79d3eb770f087de6071d735b752607326d6109"),
+    ("cron/scheduler_script.py", "b593b08a2042e38c50bcd363e244385548975514"),
+    ("agent/display.py", "a470b1cdd7fecbcee5ed65bec7e0b2e1919d372f"),
+    ("agent/tool_dispatch_helpers.py", "c0ca87e8e24b9f9e14912b7da01b606e0934ad5c"),
+    ("agent/agent_runtime_helpers.py", "92943d1185cc1c97ebfde3b1848b54895e3acc71"),
 )
 
 

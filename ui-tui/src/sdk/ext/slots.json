@@ -59,7 +59,7 @@
     },
     "statusRule": {
       "file": "ui-tui/src/components/appChrome.tsx",
-      "host": ["ink", "react", "app/delegationStore", "app/interfaces", "app/overlayStore", "app/turnStore", "config/env", "content/faces", "content/verbs", "domain/messages", "domain/viewport", "i18n/runtime", "lib/subagentTree", "lib/viewportStore", "appTheme", "types", "components/overlayPrimitives", "shared/format", "shared/gateway-events", "pkg/@nanostores/react", "pkg/unicode-animations"],
+      "host": ["ink", "react", "app/delegationStore", "app/interfaces", "app/overlayStore", "app/turnStore", "config/env", "content/faces", "content/verbs", "domain/messages", "domain/usage", "domain/viewport", "i18n/runtime", "lib/subagentTree", "lib/viewportStore", "appTheme", "types", "components/overlayPrimitives", "shared/format", "shared/gateway-events", "pkg/@nanostores/react", "pkg/unicode-animations"],
       "kind": "component",
       "props": 1,
       "summary": "The status bar rule (fork: medium effort shown, plugin segments, stash count)",
@@ -83,7 +83,7 @@
     },
     "submission": {
       "file": "ui-tui/src/app/useSubmission.ts",
-      "host": ["ink", "react", "pkg/@nanostores/react", "config/timing", "domain/attachments", "gatewayClient", "hooks/useQueue", "i18n/runtime", "lib/rpc", "types", "app/backtrackStore", "app/createSlashHandler", "app/interfaces", "app/pasteStore", "app/queueSlash", "app/slash/registry", "app/submissionCore", "app/submissionDestination", "app/turnController", "app/uiStore", "app/userMessages", "shared/gateway-types", "shared/interpolation", "shared/slash", "shared/slash-input"],
+      "host": ["ink", "react", "pkg/@nanostores/react", "config/timing", "domain/attachments", "gatewayClient", "hooks/useQueue", "i18n/runtime", "lib/rpc", "types", "app/backtrackStore", "app/createSlashHandler", "app/interfaces", "app/pasteStore", "app/queueSlash", "app/slash/registry", "app/slashCatalog", "app/slashOffer", "app/submissionCore", "app/submissionDestination", "app/turnController", "app/uiStore", "app/userMessages", "shared/gateway-types", "shared/interpolation", "shared/slash", "shared/slash-input"],
       "kind": "hook",
       "props": 1,
       "summary": "The submission hook (fork: completion apply with the caret end)",

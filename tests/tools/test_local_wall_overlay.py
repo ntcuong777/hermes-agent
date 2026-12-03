@@ -5,7 +5,7 @@ missing backend fails closed."""
 import pytest
 
 from tools import local_wall_overlay as overlay
-from tools.terminal_tool_backends import _build_local_env
+from terminal_backends.backends import _build_local_env
 
 
 class _FakeProvider:
@@ -123,7 +123,7 @@ def test_non_local_backends_never_consult_the_overlay():
     a docker host, which a test must not require."""
     import inspect
 
-    from tools.terminal_tool_backends import _build_docker_env, _build_local_env
+    from terminal_backends.backends import _build_docker_env, _build_local_env
 
     assert "walled_local_environment" in inspect.getsource(_build_local_env)
     assert "walled_local_environment" not in inspect.getsource(_build_docker_env)

@@ -9,8 +9,8 @@ from types import SimpleNamespace
 import pytest
 
 from gateway.session_pending_controls import PendingControls
-from tools import approval
-from tools.approval_gateway_wait import _await_gateway_decision
+from approval import gate as approval
+from approval.gateway_wait import _await_gateway_decision
 
 
 class _Events:

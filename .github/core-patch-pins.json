@@ -64,41 +64,41 @@
       "ast_sha": "cd429b500ca99b5cc063926cf2b259bc8c7aa273e1d6ee5afc9b669851aa4eaa",
       "kind": "replace",
       "plugin": "approval-card",
-      "reason": "re-recorded at the final core-surface-all commit (070a34d55ef) to clear fork_dirty",
-      "target": "tools.approval:_plugin_rule_mcp_context",
-      "target_file": "tools/approval.py",
-      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
-      "upstream_release": "0.23.2"
+      "reason": "upstream moved tools.approval -> approval.gate (90f5ed2c426); seam transplanted unchanged",
+      "target": "approval.gate:_plugin_rule_mcp_context",
+      "target_file": "approval/gate.py",
+      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
+      "upstream_release": "0.23.4"
     },
     "approval-idle/idle-delivery": {
       "ast_sha": "805107a1650599b63bd09ddcd608e125e3e4ac62fdb5b80e5f41373a5a36f5d5",
       "kind": "replace",
       "plugin": "approval-idle",
-      "reason": "re-recorded at the final core-surface-all commit (070a34d55ef) to clear fork_dirty",
-      "target": "tools.approval:_gateway_idle_delivery",
-      "target_file": "tools/approval.py",
-      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
-      "upstream_release": "0.23.2"
+      "reason": "upstream moved tools.approval -> approval.gate (90f5ed2c426); seam transplanted unchanged",
+      "target": "approval.gate:_gateway_idle_delivery",
+      "target_file": "approval/gate.py",
+      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
+      "upstream_release": "0.23.4"
     },
     "approval-idle/idle-turn-lane": {
-      "ast_sha": "a0bcdf1a88542e40093b5d830715be6f68d855962c37a646dbf144a8db59860c",
+      "ast_sha": "7b5edd924a6ead5d7f673e037542475d16af7ee28fba2dee58d77cfb146852ea",
       "kind": "wrap",
       "plugin": "approval-idle",
-      "reason": "review: the patch name is now listed in the plugin manifest",
+      "reason": "reviewed upstream diff (90f5ed2c426): moved approval/clarify imports only; wrap unchanged",
       "target": "gateway.run_turn_runner:TurnRunner._run_conversation_with_approval",
       "target_file": "gateway/run_turn_runner.py",
-      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
-      "upstream_release": "0.23.2"
+      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
+      "upstream_release": "0.23.4"
     },
     "chat-workspaces/cwd-help": {
-      "ast_sha": "382de1c8527252af535006380950dd861c057b700cf6aa5a88426875d941c357",
+      "ast_sha": "3a66fd7adb0007f6284aaa2d62f004c59546a25d33a904f46609279a23d26895",
       "kind": "wrap",
       "plugin": "chat-workspaces",
-      "reason": "A gateway /help or /commands listing keeps the /cwd line the pre-B9 core printed (spec 08b fix F1: /cwd left core)",
+      "reason": "reviewed upstream diff (90f5ed2c426): folded permission hints; wrap appends lines unchanged",
       "target": "hermes_cli.commands:gateway_help_lines",
       "target_file": "hermes_cli/commands.py",
-      "upstream_commit": "67e4d22d83b242ecfb2807ed39e9696ba1b1b0d5",
-      "upstream_release": "0.22.5"
+      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
+      "upstream_release": "0.23.4"
     },
     "chat-workspaces/workspace-slash": {
       "ast_sha": "b6e48dcacb5f131e37c9ab9c3a6710d9d5822769a75de43c01f4fabd1d372966",
@@ -131,14 +131,14 @@
       "upstream_release": "0.23.2"
     },
     "config-seams/fallback-notice": {
-      "ast_sha": "5633b9d7bf576fe623583fbf2f9173128735a1b935073e559ba83fadf2374a09",
+      "ast_sha": "d6fbdc2760a88de74d5562bd72b5b717f281938993702a8977a29d5cc0818e64",
       "kind": "replace",
       "plugin": "config-seams",
-      "reason": "re-recorded after the final cluster commit to clear fork_dirty",
-      "target": "agent.chat_completion_helpers:_fallback_chain_exhausted",
-      "target_file": "agent/chat_completion_helpers.py",
-      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
-      "upstream_release": "0.23.2"
+      "reason": "upstream moved _fallback_chain_exhausted to agent.fallback_cooldown and switched to hermes_time.deadline_clock() (90f5ed2c426); adapted copy",
+      "target": "agent.fallback_cooldown:_fallback_chain_exhausted",
+      "target_file": "agent/fallback_cooldown.py",
+      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
+      "upstream_release": "0.23.4"
     },
     "config-seams/memory-budget": {
       "ast_sha": "1afd3aaac807e544fea75960f4982ed9be5b334e11a64a53055272401fdc4545",
@@ -251,24 +251,24 @@
       "upstream_release": "0.23.4"
     },
     "core-fixes/deferred-tool-hint-text": {
-      "ast_sha": "207bbdd9b49c1d67a4771f6fd75599dc061a96944b8e2f8353d898d7b73d9760",
+      "ast_sha": "d3c5544c6d001a23aa83f05ab0f29a450abea0958aa6c225d3a015f9194cd97c",
       "kind": "wrap",
       "plugin": "core-fixes",
-      "reason": "A call to a deferred tool by its own name is told to use tool_call instead of the does-not-exist error (fork 5e94a2c2fd1, P16).",
+      "reason": "reviewed upstream diff (90f5ed2c426): added withheld-session + did-you-mean hints; wrap short-circuits only reachable deferred tools",
       "target": "agent.conversation_loop:_invalid_tool_name_error_content",
       "target_file": "agent/conversation_loop.py",
-      "upstream_commit": "67e4d22d83b242ecfb2807ed39e9696ba1b1b0d5",
-      "upstream_release": "0.22.5"
+      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
+      "upstream_release": "0.23.4"
     },
     "core-fixes/edit-diff-host-backend": {
-      "ast_sha": "de2d8bcb51cb5a1d4133c23e6dd0ac4a5e74776b8afdf5a688dd5c39155c6134",
+      "ast_sha": "9ff1e76e0b2fb71b9dfa6d3d0cd1a4f0311c1baad60c09758309c33ee8bd82ac",
       "kind": "wrap",
       "plugin": "core-fixes",
-      "reason": "The inline edit diff shows for a host plugin backend that declares is_remote=False, such as nono (fork e6f7bfe0989, P12).",
+      "reason": "reviewed upstream diff (90f5ed2c426): moved file_tools_paths -> terminal_backends.workspace_paths; plugin import updated",
       "target": "agent.display:_resolve_local_edit_paths",
       "target_file": "agent/display.py",
-      "upstream_commit": "67e4d22d83b242ecfb2807ed39e9696ba1b1b0d5",
-      "upstream_release": "0.22.5"
+      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
+      "upstream_release": "0.23.4"
     },
     "core-fixes/edit-diff-text-patch": {
       "ast_sha": "7dd0389f4e634d30ad2d9c9a492c0c8ff8f7368f600700fee2dc9e8aa25125db",
@@ -334,11 +334,11 @@
       "ast_sha": "d89193358e09b62cfdd3995351434d6543e650dd435568b05eb1bce406b3d588",
       "kind": "replace",
       "plugin": "core-fixes",
-      "reason": "The session schema uses the configured sandbox tool set",
-      "target": "model_tools:_rewrite_execute_code",
-      "target_file": "model_tools.py",
-      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
-      "upstream_release": "0.23.2"
+      "reason": "upstream moved _rewrite_execute_code to tools.schemas (90f5ed2c426); plugin import and target updated",
+      "target": "tools.schemas:_rewrite_execute_code",
+      "target_file": "tools/schemas.py",
+      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
+      "upstream_release": "0.23.4"
     },
     "core-fixes/exec-schema": {
       "ast_sha": "3808153f9cd7f9aa3858d2bf61c5daed32dd85f513885b720870f6f00ac52466",
@@ -361,34 +361,24 @@
       "upstream_release": "0.23.2"
     },
     "core-fixes/help-lists-plugins": {
-      "ast_sha": "382de1c8527252af535006380950dd861c057b700cf6aa5a88426875d941c357",
+      "ast_sha": "3a66fd7adb0007f6284aaa2d62f004c59546a25d33a904f46609279a23d26895",
       "kind": "wrap",
       "plugin": "core-fixes",
-      "reason": "help-lists-plugins: append the plugin commands to the gateway_help_lines catalog (Telegram and Slack lists include plugins; /help and /commands did not)",
+      "reason": "reviewed upstream diff (90f5ed2c426): folded permission hints; wrap appends plugin commands unchanged",
       "target": "hermes_cli.commands:gateway_help_lines",
       "target_file": "hermes_cli/commands.py",
-      "upstream_commit": "ab7e19a761e0ef52ef0d1c5f0417c5784c653446",
+      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
       "upstream_release": "0.23.4"
     },
-    "core-fixes/patch-mode-targets": {
-      "ast_sha": "edf9c54fcfe3f3de12545787d73b2c34c708609107bb246685425749761ae7d6",
-      "kind": "wrap",
-      "plugin": "core-fixes",
-      "reason": "A patch call with mode patch and no V4A body targets its path instead of an empty parallel-write scope (fork fd118ea2512, P14).",
-      "target": "agent.tool_dispatch_helpers:_extract_file_mutation_targets",
-      "target_file": "agent/tool_dispatch_helpers.py",
-      "upstream_commit": "67e4d22d83b242ecfb2807ed39e9696ba1b1b0d5",
-      "upstream_release": "0.22.5"
-    },
     "core-fixes/sandbox-deferred-tools": {
-      "ast_sha": "97207370ba83ac1aabba63d292bdbcb69b24e05796ed74a64a6931240a3e8793",
+      "ast_sha": "b7a66480e4e1b187f2d832e7efdc972cd078ea84c6c4e4e762f5389cfd81b240",
       "kind": "wrap",
       "plugin": "core-fixes",
-      "reason": "execute_code hermes_tools offers the deferred tools the session can reach through tool_call, so from hermes_tools import web_extract works (fork a2ac9e421c8, P9).",
-      "target": "model_tools:handle_function_call",
-      "target_file": "model_tools.py",
-      "upstream_commit": "67e4d22d83b242ecfb2807ed39e9696ba1b1b0d5",
-      "upstream_release": "0.22.5"
+      "reason": "upstream moved handle_function_call and _LEGACY_TOOL_ALIASES to tools.calls (90f5ed2c426); target and alias lookup updated",
+      "target": "tools.calls:handle_function_call",
+      "target_file": "tools/calls.py",
+      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
+      "upstream_release": "0.23.4"
     },
     "core-fixes/tmux-notify-passthrough": {
       "ast_sha": "2e7938bce95211493252d66e02289bba0dc3039f0e515e50024cb2e94b5604e6",
@@ -444,11 +434,11 @@
       "ast_sha": "c5372bde65ceccf44e3aa2ffe50b253f7d02a299a44d54da4d8834ade2897f37",
       "kind": "replace",
       "plugin": "execute-preview",
-      "reason": "re-recorded at the final core-surface-all commit (070a34d55ef) to clear fork_dirty",
-      "target": "tools.approval:_execute_code_command",
-      "target_file": "tools/approval.py",
-      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
-      "upstream_release": "0.23.2"
+      "reason": "upstream moved tools.approval -> approval.gate (90f5ed2c426); seam transplanted unchanged",
+      "target": "approval.gate:_execute_code_command",
+      "target_file": "approval/gate.py",
+      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
+      "upstream_release": "0.23.4"
     },
     "external-supervisor/supervisor-declared": {
       "ast_sha": "5479e3ca3fae3ce5e59fd905c0ef288201a4f799cabdd717fa85b3c27961ec0c",
@@ -500,25 +490,15 @@
       "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
       "upstream_release": "0.23.2"
     },
-    "lane-mirror/forward-list-titled": {
-      "ast_sha": "3a407cd28c63c8e755d77b58c728215db8b4cb34662803b3358c81bd875d33db",
-      "kind": "replace",
-      "plugin": "lane-mirror",
-      "reason": "An admin's /resume <id> --all lists titled sessions without the platform filter, so the mirror can bind a machine-local session (lane forward)",
-      "target": "gateway.slash_commands_session:GatewaySessionCommandsMixin._list_titled_sessions",
-      "target_file": "gateway/slash_commands_session.py",
-      "upstream_commit": "67e4d22d83b242ecfb2807ed39e9696ba1b1b0d5",
-      "upstream_release": "0.22.5"
-    },
     "lane-mirror/forward-submit": {
-      "ast_sha": "791efbaec2840917db1021f692b2f055b1cf7d896d2dcbaa067b1edf918d18c9",
+      "ast_sha": "10ec14c6996fe122560423b1ffe8ee99dfeb5ed75a2fbb7a17906ee49b9d1ea1",
       "kind": "wrap",
       "plugin": "lane-mirror",
-      "reason": "A prompt.submit to a session a Discord thread owns is relayed into the thread as the mirror admin instead of refused (lane forward)",
+      "reason": "reviewed upstream diff (90f5ed2c426): added continue_if_inbox before submit; lane pre-relay wrap unchanged",
       "target": "gateway.session_controls:AuthorityConnection.submit",
       "target_file": "gateway/session_controls.py",
-      "upstream_commit": "67e4d22d83b242ecfb2807ed39e9696ba1b1b0d5",
-      "upstream_release": "0.22.5"
+      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
+      "upstream_release": "0.23.4"
     },
     "lane-mirror/gates-attach": {
       "ast_sha": "64799edcc6148d0d541b2fca67c5490570853f283bf1154720c33a0d9445e941",
@@ -551,14 +531,14 @@
       "upstream_release": "0.22.5"
     },
     "lane-mirror/gates-shell": {
-      "ast_sha": "ee5cd8dbf8f95d9a917f7a9fa665087c7b608adc2285c98d6b5a345a77d0ca9e",
+      "ast_sha": "a3afe1ad3522f5f579c33cdcec08c2596d19b3c1d654348e7426a0eb2272b53e",
       "kind": "wrap",
       "plugin": "lane-mirror",
-      "reason": "A !cmd typed in the TUI on a lane-bound session runs in the folder the session recorded, for the subscribed operator only (lane takeover, gates)",
+      "reason": "reviewed upstream diff (90f5ed2c426): moved approval_detection -> approval.detection.patterns only; wrap unchanged",
       "target": "gateway.session_shell:shell_exec",
       "target_file": "gateway/session_shell.py",
-      "upstream_commit": "67e4d22d83b242ecfb2807ed39e9696ba1b1b0d5",
-      "upstream_release": "0.22.5"
+      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
+      "upstream_release": "0.23.4"
     },
     "lane-mirror/gates-side": {
       "ast_sha": "9e2d0e5aab862590d6cd281fe6f883f4d3388cd339ae5cd7db0c70d1530a8de3",
@@ -601,14 +581,14 @@
       "upstream_release": "0.22.5"
     },
     "lane-mirror/model-route-info": {
-      "ast_sha": "9a9cbdf25392157c50e739d46a6c49d5413be072eb3e78496ed75c7dd248ef64",
+      "ast_sha": "67d6984589721ef778018bd5ffd658734931ec24c194f7a33fd0ceff661de493",
       "kind": "wrap",
       "plugin": "lane-mirror",
-      "reason": "A handed-off local chat shows the route it keeps in the model and effort pills (lane model carry)",
+      "reason": "reviewed upstream diff (90f5ed2c426): added resolved provider key; wrap merges lane fields cleanly",
       "target": "gateway.session_messaging_picks:messaging_route_info",
       "target_file": "gateway/session_messaging_picks.py",
-      "upstream_commit": "67e4d22d83b242ecfb2807ed39e9696ba1b1b0d5",
-      "upstream_release": "0.22.5"
+      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
+      "upstream_release": "0.23.4"
     },
     "lane-mirror/model-set-reasoning": {
       "ast_sha": "71eba9c65dafed38593bdb2a4aa059093ee456d95ba8db938c425d9e31e45afd",
@@ -621,14 +601,14 @@
       "upstream_release": "0.22.5"
     },
     "lane-mirror/repaint-goal": {
-      "ast_sha": "723da958f25a2bae72f869d32486d37153905d6a42432d0aab293f00e2dc7fd2",
+      "ast_sha": "7e7fcac513b0cc10c52f20aa16ea6f0d9500cf35c2af876cccd764c15a1a38f1",
       "kind": "wrap",
       "plugin": "lane-mirror",
-      "reason": "A /goal command run in a Discord thread bound to a TUI session repaints the viewer's goal and loop bars (lane viewer repaint)",
+      "reason": "reviewed upstream diff (90f5ed2c426): folded subgoal permission check into /goal; repaint wrap unchanged",
       "target": "gateway.slash_commands_goals:GatewayGoalCommandsMixin._handle_goal_command",
       "target_file": "gateway/slash_commands_goals.py",
-      "upstream_commit": "67e4d22d83b242ecfb2807ed39e9696ba1b1b0d5",
-      "upstream_release": "0.22.5"
+      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
+      "upstream_release": "0.23.4"
     },
     "lane-mirror/repaint-handler-table": {
       "ast_sha": "e8312cc6efd74ec3cbec315057d839db737107740cc8b97e56dff07823632bf4",
@@ -640,25 +620,15 @@
       "upstream_commit": "67e4d22d83b242ecfb2807ed39e9696ba1b1b0d5",
       "upstream_release": "0.22.5"
     },
-    "lane-mirror/repaint-heartbeat": {
-      "ast_sha": "90015d162704f29ba509d6f3b33d31dc021d60c57275edc8399ac18574075c55",
-      "kind": "wrap",
-      "plugin": "lane-mirror",
-      "reason": "A /heartbeat command run in a Discord thread bound to a TUI session repaints the viewer's goal and loop bars (lane viewer repaint)",
-      "target": "gateway.slash_commands_goals:GatewayGoalCommandsMixin._handle_heartbeat_command",
-      "target_file": "gateway/slash_commands_goals.py",
-      "upstream_commit": "67e4d22d83b242ecfb2807ed39e9696ba1b1b0d5",
-      "upstream_release": "0.22.5"
-    },
     "lane-mirror/repaint-loop": {
-      "ast_sha": "cb34578c477cabf903ae32e5a2acd48cc266255f9c4eb63b932c711f18e3c422",
+      "ast_sha": "c7869deba12f80ef47ec8feb08001288a5e8da0ff33c3af4583fda6318f6763e",
       "kind": "wrap",
       "plugin": "lane-mirror",
-      "reason": "A /loop command run in a Discord thread bound to a TUI session repaints the viewer's goal and loop bars (lane viewer repaint)",
+      "reason": "reviewed upstream diff (90f5ed2c426): folded heartbeat manager into /loop; repaint wrap unchanged",
       "target": "gateway.slash_commands_goals:GatewayGoalCommandsMixin._handle_loop_command",
       "target_file": "gateway/slash_commands_goals.py",
-      "upstream_commit": "67e4d22d83b242ecfb2807ed39e9696ba1b1b0d5",
-      "upstream_release": "0.22.5"
+      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
+      "upstream_release": "0.23.4"
     },
     "lane-mirror/repaint-refine": {
       "ast_sha": "8ad4f72136866ee64787e3eed6cf0c43c1febea37c0ebbfff803857258be65d1",
@@ -671,24 +641,14 @@
       "upstream_release": "0.22.5"
     },
     "lane-mirror/repaint-review": {
-      "ast_sha": "b9bac5bd999e36a2e418ae541136379cfffcb195f04f15601eaa598b58a3b1d9",
+      "ast_sha": "82d7358201a89d351f3af00e9254256968cc602e7c8e2bb998af1917d9073f6c",
       "kind": "wrap",
       "plugin": "lane-mirror",
-      "reason": "A /review command run in a Discord thread bound to a TUI session repaints the viewer's goal and loop bars (lane viewer repaint)",
+      "reason": "reviewed upstream diff (90f5ed2c426): moved approval_context -> approval.context only; repaint wrap unchanged",
       "target": "gateway.slash_commands_goals:GatewayGoalCommandsMixin._handle_review_command",
       "target_file": "gateway/slash_commands_goals.py",
-      "upstream_commit": "67e4d22d83b242ecfb2807ed39e9696ba1b1b0d5",
-      "upstream_release": "0.22.5"
-    },
-    "lane-mirror/repaint-subgoal": {
-      "ast_sha": "0653f5e280896f74f8148cf2c44742010032a99f1a97569d7c602e7505c3a1d7",
-      "kind": "wrap",
-      "plugin": "lane-mirror",
-      "reason": "A /subgoal command run in a Discord thread bound to a TUI session repaints the viewer's goal and loop bars (lane viewer repaint)",
-      "target": "gateway.slash_commands_goals:GatewayGoalCommandsMixin._handle_subgoal_command",
-      "target_file": "gateway/slash_commands_goals.py",
-      "upstream_commit": "67e4d22d83b242ecfb2807ed39e9696ba1b1b0d5",
-      "upstream_release": "0.22.5"
+      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
+      "upstream_release": "0.23.4"
     },
     "lane-mirror/rescue-policy": {
       "ast_sha": "df82964b4ae03ada1ba890de07f400df22f33d8f959c30a1d5893b3d00d6e35a",
@@ -711,14 +671,14 @@
       "upstream_release": "0.22.5"
     },
     "lane-mirror/residue-pick-stamp": {
-      "ast_sha": "d242459f01578b4454dbfffc19f2044ed3a3e0db43f37113f5bc596be71743bb",
+      "ast_sha": "bff97801fce866c4e963682485039c68f072e50dc72a699acb82f6fe57fa3208",
       "kind": "replace",
       "plugin": "lane-mirror",
-      "reason": "A model or effort pick on a messaging chat repaints the bound viewer's pills with the owner stamp (authority_epoch, execution_generation) its lifecycle fence needs (lane residue; 38-line copy)",
+      "reason": "reviewed upstream diff (90f5ed2c426): switched to publish_local_session_info; wrap unchanged",
       "target": "gateway.session_messaging_picks:apply_chat_pick",
       "target_file": "gateway/session_messaging_picks.py",
-      "upstream_commit": "67e4d22d83b242ecfb2807ed39e9696ba1b1b0d5",
-      "upstream_release": "0.22.5"
+      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
+      "upstream_release": "0.23.4"
     },
     "lane-mirror/residue-publish-control": {
       "ast_sha": "49eed5949be6d2d24662cce72e7bd8b36ec5e2ce6d87922076df04343bc07c54",
@@ -781,14 +741,14 @@
       "upstream_release": "0.23.2"
     },
     "lane-mirror/viewer-title": {
-      "ast_sha": "421019f648c32063d42fc5a5d369e571d0eee749dcd069582e675258b0fad0aa",
+      "ast_sha": "12c782f9190736b5e0d7c2ce82ba2b98caadb44656661116363fa3c76356dd6b",
       "kind": "wrap",
       "plugin": "lane-mirror",
-      "reason": "lane viewer events: a lane turn publishes the additive local-viewer events",
+      "reason": "reviewed upstream diff (90f5ed2c426): scheduled publish_local_session_info on owner loop; wrap_viewer_method unchanged",
       "target": "gateway.run_turn_progress:GatewayTurnProgressMixin._attach_session_title_callback",
       "target_file": "gateway/run_turn_progress.py",
-      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
-      "upstream_release": "0.23.2"
+      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
+      "upstream_release": "0.23.4"
     },
     "lane-mirror/viewer-tool-complete": {
       "ast_sha": "33ac5c17192389ea2f55d9b3c571b8a1ef276ae0f96ce249805cd491ec9cfad4",
@@ -901,14 +861,14 @@
       "upstream_release": "0.23.2"
     },
     "redaction-hardening/header-tail": {
-      "ast_sha": "cc01f386eac64a7ac6246fdaf77a128fcb2e7aa99b71a0fb3102a0040fb7dba2",
+      "ast_sha": "24b8768000c9baf4f5da34b9444e63600dc894266030678edd0942725e20d744",
       "kind": "wrap",
       "plugin": "redaction-hardening",
-      "reason": "redaction hardening: moved from fork commit 5dfa03c5573 (see PROVENANCE.md)",
+      "reason": "reviewed upstream diff (90f5ed2c426): added is_reference_value early return; wrap only masks leading-marker tails so refs stay intact",
       "target": "agent.redact_headers:_redact_header_line_value",
       "target_file": "agent/redact_headers.py",
-      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
-      "upstream_release": "0.23.2"
+      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
+      "upstream_release": "0.23.4"
     },
     "redaction-hardening/mask-token": {
       "ast_sha": "2267fc382a71800810b48e2af47acc7c3cdfea2e06fbc648815865173273007a",
@@ -921,24 +881,24 @@
       "upstream_release": "0.23.2"
     },
     "redaction-hardening/redact-before-truncate": {
-      "ast_sha": "44dc6d985fa45cf6e263aa6b683557c0fa21c9ecabc3bdb1835d562ec6eabfe3",
+      "ast_sha": "cc96282c7db8bf971dce361b9db634d2287022984702668e3f1dcc6a62fdc031",
       "kind": "wrap",
       "plugin": "redaction-hardening",
-      "reason": "redaction hardening: moved from fork commit 5dfa03c5573 (see PROVENANCE.md)",
+      "reason": "reviewed upstream diff (90f5ed2c426): moved truncation helpers to tools.results only; wrap unchanged",
       "target": "tools.terminal_tool_result:_truncate_head_tail",
       "target_file": "tools/terminal_tool_result.py",
-      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
-      "upstream_release": "0.23.2"
+      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
+      "upstream_release": "0.23.4"
     },
     "redaction-hardening/stash-command": {
-      "ast_sha": "936518e93753b15b5bfb8028eedbef3289a554682fd500e4f33bb821837b4c25",
+      "ast_sha": "1bac1ad363d469a3240513a64a15805b557646447254041ecbc4331ae66b56b7",
       "kind": "wrap",
       "plugin": "redaction-hardening",
-      "reason": "redaction hardening: moved from fork commit 5dfa03c5573 (see PROVENANCE.md)",
+      "reason": "reviewed upstream diff (90f5ed2c426): passed raw_signals to _sudo_annotations and moved strip_ansi to utils.text; wrap unchanged",
       "target": "tools.terminal_tool_result:finalize_foreground_result",
       "target_file": "tools/terminal_tool_result.py",
-      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
-      "upstream_release": "0.23.2"
+      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
+      "upstream_release": "0.23.4"
     },
     "request-messages/request-messages": {
       "ast_sha": "92e6616435f6c13a3144c97ab9a0f78c56b0dd22a901cfd03dba68e78644c7b8",
@@ -981,14 +941,14 @@
       "upstream_release": "0.23.2"
     },
     "scoped-delegation/scope-resolve": {
-      "ast_sha": "a572f894073c177a91de89b00c376c4076aa807fbeb1c918d5a868ba58d47669",
+      "ast_sha": "fc4775df43e2fa53033e92db710c42e41d24bbff6816fa8a5de1010b2a0593d1",
       "kind": "replace",
       "plugin": "scoped-delegation",
-      "reason": "re-recorded after the final cluster commit to clear fork_dirty",
+      "reason": "tools/scope_seam.py followed delegate_tool_routes -> agent.subagents.routes (90f5ed2c426)",
       "target": "tools.scope_seam:resolve_task_routes",
       "target_file": "tools/scope_seam.py",
-      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
-      "upstream_release": "0.23.2"
+      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
+      "upstream_release": "0.23.4"
     },
     "scoped-delegation/scope-stamp": {
       "ast_sha": "e7f5932941fef02ff10cf68f8f8ce025d0f71fbe0dd8d79c8af54095e334ffe5",

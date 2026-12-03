@@ -134,12 +134,12 @@ def _ensure_full_tool_surface(agent) -> None:
     plugin tools the prompts name (``request_permission``, ``env_names``) were deferred and unreachable.
     The runtime declared ``full_tool_schemas`` for this reason; this keeps that true after a switch.
     """
-    from tools.tool_search import is_bridge_tool
+    from tools.deferral import is_bridge_tool
 
     names = getattr(agent, "valid_tool_names", None) or set()
     if not any(is_bridge_tool(name) for name in names):
         return
-    from tools.mcp_tool_agent import refresh_agent_mcp_tools
+    from agent.tool_snapshot import refresh_agent_mcp_tools
 
     refresh_agent_mcp_tools(agent, preserve_prefix=False)
     if any(is_bridge_tool(name) for name in agent.valid_tool_names or ()):

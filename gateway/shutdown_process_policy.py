@@ -83,7 +83,7 @@ def persisted_spawn_log(session_id: str) -> Optional[str]:
     behavior is untouched when no plugin is loaded."""
     if not _keep_asked_for():
         return None
-    from tools.process_registry_output_log import make_session_log
+    from terminal_backends.process_registry_output_log import make_session_log
     return make_session_log(session_id)
 
 

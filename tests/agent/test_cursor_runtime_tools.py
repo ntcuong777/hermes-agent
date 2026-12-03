@@ -148,26 +148,26 @@ def test_a_bridged_tool_list_from_a_provider_switch_is_rebuilt_before_the_turn()
 
 
 def test_a_refresh_asks_for_the_full_schemas_on_a_runtime_that_wants_them():
-    import model_tools
-    from tools.mcp_tool_agent import refresh_agent_mcp_tools
+    import tools.schemas as schemas_mod
+    from agent.tool_snapshot import refresh_agent_mcp_tools
 
     agent = _agent(["todo"])
     seen = {}
-    real = model_tools.get_tool_definitions
+    real = schemas_mod.get_tool_definitions
 
     def spy(*args, **kwargs):
         seen.update(kwargs)
         return real(*args, **kwargs)
 
-    with patch("model_tools.get_tool_definitions", spy):
+    with patch("tools.schemas.get_tool_definitions", spy):
         refresh_agent_mcp_tools(agent)
     assert seen.get("skip_tool_search_assembly") is True
 
 
 def _manual_approvals(monkeypatch, answer, asked):
     """Real approval gate in manual mode; the CLI-style per-thread callback answers and records."""
-    from tools import approval as approval_mod
-    from tools import approval_context
+    from approval import gate as approval_mod
+    from approval import context as approval_context
     from tools.terminal_tool import set_approval_callback
 
     for name in ("HERMES_YOLO_MODE", "HERMES_CRON_SESSION", "HERMES_GATEWAY_SESSION"):

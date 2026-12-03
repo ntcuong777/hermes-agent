@@ -478,12 +478,12 @@ def test_timeout_continue_waits_for_worker_close_and_resource_cleanup(monkeypatc
 @pytest.mark.parametrize("confirmed, asks", [(True, False), (False, True), (None, True)],
                          ids=["approved-before", "not-approved-before", "legacy-record"])
 def test_a_restart_rebuild_asks_only_when_the_original_launch_was_not_approved(confirmed, asks):
-    from tools.delegate_tool_continue import _durable_spec
-    from tools.delegate_tool_routes import TaskRoute
+    from agent.subagents.continuation import _durable_spec
+    from agent.subagents.routes import TaskRoute
 
     record = {"goal": "g", "session_id": "s", "route_request": {"option": "x"}, "endpoint": ["a", "b"],
               **({} if confirmed is None else {"route_confirmed": confirmed})}
-    with patch("tools.delegate_tool_routes.resolve_task_routes",
+    with patch("tools.scope_seam.resolve_task_routes",
                return_value=([TaskRoute({}, {})], None)) as resolve:
         spec, err = _durable_spec("sa-1", record, _parent())
     assert err is None and spec["route"] is not None
@@ -491,8 +491,8 @@ def test_a_restart_rebuild_asks_only_when_the_original_launch_was_not_approved(c
 
 
 def test_the_durable_record_says_whether_a_human_approved_the_launch():
-    from tools.delegate_tool_resumable import _spec
-    from tools.delegate_tool_routes import TaskRoute
+    from agent.subagents.resumable import _spec
+    from agent.subagents.routes import TaskRoute
 
     def child(confirm):
         c = MagicMock()
@@ -505,8 +505,8 @@ def test_the_durable_record_says_whether_a_human_approved_the_launch():
 
 
 def test_a_child_that_ran_with_no_tools_is_not_continued_with_the_parents():
-    from tools.delegate_tool import delegate_task
-    from tools.delegate_tool_registry import _recent_subagents
+    from agent.subagents.registry import _recent_subagents
+    from agent.subagents.spawn import delegate_task
 
     parent = _parent()
     _finished("sa-cont-notools", owner=parent.session_id)
