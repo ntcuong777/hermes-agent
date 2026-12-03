@@ -38,6 +38,7 @@ import { Separator } from "@nous-research/ui/ui/components/separator";
 import { Tabs, TabsList, TabsTrigger } from "@nous-research/ui/ui/components/tabs";
 import { useI18n } from "@/i18n";
 import { clearPluginSlots, registerSlot, PluginSlot } from "./slots";
+import { clearMarkdownFences, registerMarkdownFence } from "@/fork/markdown-fence"; // fork: markdownFence seam (C244)
 
 // ---------------------------------------------------------------------------
 // Plugin registry — plugins call register() to add their component.
@@ -74,6 +75,7 @@ export function selectPluginProfile(profile: string): void {
   _registered.clear();
   _loadErrors.clear();
   clearPluginSlots();
+  clearMarkdownFences();
   queueMicrotask(_notify);
 }
 
@@ -132,7 +134,7 @@ export function getRegisteredCount(): number {
  * Exposed at runtime as ``window.__HERMES_PLUGIN_SDK__.sdkVersion`` so a
  * plugin (or a future host-side compatibility gate) can read it.
  */
-export const SDK_CONTRACT_VERSION = "1.1.0";
+export const SDK_CONTRACT_VERSION = "1.2.0";
 
 // Window globals for the plugin SDK are declared in ``plugins/sdk.d.ts`` —
 // the single source of truth for the public contract. Don't redeclare them
@@ -143,6 +145,10 @@ export function exposePluginSDK() {
     register: registerPlugin,
     registerSlot: (plugin, slot, component) => {
       if (!_fromOtherProfile()) registerSlot(plugin, slot, component);
+    },
+    // fork (C244): draw a fenced markdown block of the given languages; see fork/markdown-fence.ts
+    registerMarkdownFence: (plugin, langs, render) => {
+      if (!_fromOtherProfile()) registerMarkdownFence(plugin, langs, render);
     },
   };
 

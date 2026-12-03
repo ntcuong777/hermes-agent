@@ -29,6 +29,7 @@ import { PanelRight, RotateCcw, X } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate, useSearchParams } from "react-router";
+import { attachChatPrefill } from "@/fork/chat-prefill"; // fork: chat prefill carrier (C244)
 
 import { ChatSidebar } from "@/components/ChatSidebar";
 import { ChatSessionList } from "@/components/ChatSessionList";
@@ -494,6 +495,25 @@ export default function ChatPage({ isActive = true }: { isActive?: boolean }) {
       onCopyReset: () => setCopyState("idle"),
     });
   };
+
+  // fork: a plugin asks to fill the composer (never sends); see fork/chat-prefill.ts (C244)
+  useEffect(
+    () =>
+      attachChatPrefill({
+        live: () => {
+          const ws = wsRef.current;
+          const term = termRef.current;
+          const ready =
+            ws?.readyState === WebSocket.OPEN &&
+            !shouldBlockPtyInput(ptyStateRef.current);
+          return term && ready ? term : null;
+        },
+        show: () => {
+          if (!isActiveRef.current) navigate("/chat");
+        },
+      }),
+    [navigate],
+  );
 
   useEffect(() => {
     // Don't spawn the chat PTY (and the TUI/agent bootstrap it triggers)

@@ -87,6 +87,24 @@ export interface PluginRegistry {
   register(name: string, component: ComponentType<Record<string, never>>): void;
   /** Register a component into a named host slot. */
   registerSlot(slot: string, name: string, component: ComponentType): void;
+  /**
+   * Draw fenced markdown blocks of the given languages yourself (SDK 1.2.0).
+   * `render` gets `{ lang, body, open, streaming }` and returns a React node,
+   * or null to leave the stock code block. First non-null answer wins; a throw
+   * counts as null; a node that throws while rendering falls back to the stock
+   * block for that fence only. `open` is true while the closing fence has not
+   * arrived (offered only while the reply streams).
+   */
+  registerMarkdownFence(
+    plugin: string,
+    langs: readonly string[] | string,
+    render: (ctx: {
+      lang: string;
+      body: string;
+      open: boolean;
+      streaming: boolean;
+    }) => import("react").ReactNode | null,
+  ): void;
 }
 
 // ---------------------------------------------------------------------------

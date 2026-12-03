@@ -1,4 +1,5 @@
 import { useMemo, type ReactNode } from "react";
+import { ForkFence } from "@/fork/ForkFence"; // fork: markdownFence seam (C244)
 
 /**
  * Lightweight markdown renderer for LLM output.
@@ -29,6 +30,7 @@ export function Markdown({
           block={block}
           highlightTerms={highlightTerms}
           caret={caret && i === blocks.length - 1 ? caret : null}
+          streaming={!!streaming && i === blocks.length - 1} // fork: markdownFence seam
         />
       ))}
       {blocks.length === 0 && caret}
@@ -50,7 +52,7 @@ function StreamingCaret() {
 /* ------------------------------------------------------------------ */
 
 type BlockNode =
-  | { type: "code"; lang: string; content: string }
+  | { type: "code"; lang: string; content: string; open: boolean }
   | { type: "heading"; level: number; content: string }
   | { type: "hr" }
   | { type: "list"; ordered: boolean; items: string[] }
@@ -69,7 +71,7 @@ function parseBlocks(text: string): BlockNode[] {
     const line = lines[i];
 
     // Fenced code block
-    const fenceMatch = line.match(/^```(\w*)/);
+    const fenceMatch = line.match(/^```([\w-]*)/); // fork: `-` so `crow-widget` is one word
     if (fenceMatch) {
       const lang = fenceMatch[1] || "";
       const codeLines: string[] = [];
@@ -78,8 +80,9 @@ function parseBlocks(text: string): BlockNode[] {
         codeLines.push(lines[i]);
         i++;
       }
+      const open = i >= lines.length; // fork: no closing fence yet (markdownFence seam)
       i++; // skip closing ```
-      blocks.push({ type: "code", lang, content: codeLines.join("\n") });
+      blocks.push({ type: "code", lang, content: codeLines.join("\n"), open });
       continue;
     }
 
@@ -160,20 +163,30 @@ function Block({
   block,
   highlightTerms,
   caret,
+  streaming,
 }: {
   block: BlockNode;
   highlightTerms?: string[];
   caret?: ReactNode;
+  streaming?: boolean;
 }) {
   switch (block.type) {
     case "code":
       return (
-        <pre className="bg-secondary/60 border border-border px-3 py-2.5 text-xs font-mono leading-relaxed overflow-x-auto">
-          <code>
-            {block.content}
-            {caret}
-          </code>
-        </pre>
+        <ForkFence
+          lang={block.lang}
+          body={block.content}
+          open={block.open}
+          streaming={!!streaming}
+          stock={
+            <pre className="bg-secondary/60 border border-border px-3 py-2.5 text-xs font-mono leading-relaxed overflow-x-auto">
+              <code>
+                {block.content}
+                {caret}
+              </code>
+            </pre>
+          }
+        />
       );
 
     case "heading": {
