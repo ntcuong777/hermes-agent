@@ -39,6 +39,9 @@ _NON_MIRROR_DIRS = {
     "fakes", "fixtures", "install", "integration", "manual",
     "monitoring", "perf_guards", "scripts", "secret_sources",
     "security", "skills", "verify", "website", "computer_use",
+    # Fork-owned seam suites: each covers one seam across several source packages (core patches, fork hooks,
+    # the session-lane call sites, TUI slots), so there is no single package to mirror.
+    "core_patches", "fork_hooks", "session_lane_seam", "tui_slots",
 }
 
 # Root-level modules whose tests sit directly in tests/ (no package to mirror).

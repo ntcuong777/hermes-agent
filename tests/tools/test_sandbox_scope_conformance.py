@@ -382,6 +382,9 @@ def test_media_is_never_read_on_host_with_a_host_backend_configured(provider, mo
     assert not touched, f"media resolution touched the host: {touched}"
 
 
+# Fork: building a local environment reads `terminal.local_wall` from the bound scope's config, and the symbolic
+# "default" home below is a relative path: keep that read out of the checkout.
+@pytest.mark.usefixtures("authority_cwd_in_tmp")
 def test_local_scopes_build_byte_identical_environments(monkeypatch):
     """Unscoped and with the local scope bound, the subprocess environment map and the built-in
     backends' constructor arguments are byte-identical to the same calls with the hosted-scope

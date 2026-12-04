@@ -42,7 +42,9 @@ def _install(home, directory, dashboard_name, *, yaml_name=None):
     dashboard.mkdir(parents=True)
     if yaml_name is not None:
         (plugin / "plugin.yaml").write_text(f"name: {yaml_name}\nversion: 1.0.0\n")
-    (dashboard / "manifest.json").write_text(json.dumps({"name": dashboard_name, "api": "plugin_api.py"}))
+    # `entry` names the bundle written below: the fork's bundle gate lists a tab only when that file exists.
+    (dashboard / "manifest.json").write_text(json.dumps(
+        {"name": dashboard_name, "api": "plugin_api.py", "entry": "index.js"}))
     (dashboard / "plugin_api.py").write_text(_PLUGIN_API)
     (dashboard / "index.js").write_text("export {}\n")
     return dashboard / "IMPORTED"

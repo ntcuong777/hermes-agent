@@ -69,6 +69,10 @@ ALLOWED_RAW_SPAWN_ENV_FILES = {
     # needing their real HOME for ~/.ssh and ~/.docker. Same as inheriting (``None``) plus the
     # forwarded values; what crosses into the sandbox is the backend's forward/passthrough policy.
     "tools/environments/remote_common.py",
+    # Fork: the core-patch drift check runs a read-only `git show` of a pinned upstream blob. It needs the
+    # user's own HOME/git config plus three git guards (no lazy fetch, no prompt, no askpass) and never runs
+    # agent code or sees a profile's secrets.
+    "hermes_cli/core_patches_ast.py",
     # Needing provider keys is not a reason to be here: such a child uses
     # hermes_subprocess_env(inherit_credentials=True), which still drops bot/relay tokens.
 }

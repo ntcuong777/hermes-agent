@@ -1193,7 +1193,9 @@ def _apply_command_transform_hook(command: str, env_type: str) -> str:
     every allowlist/deny match) is the agent's own text, never a plugin's prelude. Fail-open; first
     non-empty string wins."""
     try:
-        from hermes_cli.lifecycle import invoke_hook
+        from hermes_cli.lifecycle import has_hook, invoke_hook
+        if not has_hook("transform_terminal_command"):  # no consumer: the command runs as the agent wrote it
+            return command
         results = invoke_hook("transform_terminal_command", command=command, env_type=env_type)
     except Exception:
         logger.debug("transform_terminal_command hook failed", exc_info=True)

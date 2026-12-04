@@ -30,7 +30,7 @@ import subprocess
 import sys
 import time
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timezone, UTC
 from pathlib import Path
 from typing import Any, Iterator, Mapping, Optional, Sequence
 
@@ -228,7 +228,7 @@ def lock_version(plugin_dir: Path) -> int:
 
 
 def _utc_now() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def _sha256(text: str) -> str:
@@ -345,7 +345,9 @@ def _committed_text(source_root: Optional[Path], commit: str, rel: str) -> Optio
         return None
     try:
         run_ = subprocess.run(["git", "-C", str(root), "show", f"{commit}:{rel}"], capture_output=True, text=True,
+                              encoding="utf-8", errors="replace",
                               timeout=GIT_TIMEOUT_S, check=False, stdin=subprocess.DEVNULL,
+                              # detached-spawn: ok — awaited git read under GIT_TIMEOUT_S; its own group keeps a hung credential helper off the terminal
                               start_new_session=True,
                               env={**os.environ, "GIT_NO_LAZY_FETCH": "1", "GIT_TERMINAL_PROMPT": "0",
                                    "GIT_ASKPASS": "true"})
@@ -386,7 +388,7 @@ def write_lock_entry(plugin_dir: Path, name: str, target: str, source_root: Opti
         patches = _migrated(plugin_dir, read_lock(plugin_dir))
         now = _utc_now()
         entry = dict(patches.get(name, {}))
-        entry.update(target=target, ast_sha=current.sha, python="%d.%d.%d" % sys.version_info[:3],
+        entry.update(target=target, ast_sha=current.sha, python="{}.{}.{}".format(*sys.version_info[:3]),
                      target_file=target_file_rel(current, source_root), snapshot=snapshot_rel(name),
                      snapshot_sha256=_sha256(snapshot), snapshot_source=snapshot_source, recorded_at=now)
         entry.setdefault("authored_at", now)
@@ -600,7 +602,8 @@ _HEADER = ("| patch | target | state | recorded | current | upstream commit | re
 
 def _git(root: Path, *args: str) -> str:
     try:
-        run_ = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, timeout=30, check=False)
+        run_ = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, encoding="utf-8",
+                              errors="replace", timeout=30, check=False)
         return run_.stdout.strip() if run_.returncode == 0 else ""
     except (OSError, subprocess.SubprocessError):
         return ""

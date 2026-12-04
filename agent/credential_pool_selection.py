@@ -45,7 +45,9 @@ def _pin_for(provider: str, available: list) -> tuple[Optional[str], list]:
     pinned entry when it is available and NOTHING otherwise (the caller reports no credential and the log names
     the pin). Fail-open on a hook error: an unreadable pin must not take the provider down. First string wins."""
     try:
-        from hermes_cli.lifecycle import invoke_hook
+        from hermes_cli.lifecycle import has_hook, invoke_hook
+        if not has_hook("resolve_credential_pin"):  # no consumer: neutral, and no hook traffic per selection
+            return None, available
         results = invoke_hook("resolve_credential_pin", provider=provider, entry_ids=[e.id for e in available])
     except Exception:
         return None, available

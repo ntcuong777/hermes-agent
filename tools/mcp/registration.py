@@ -75,7 +75,7 @@ def _record_cost_policy(server_name: str, config: dict, key) -> None:
 
 def _card_tool_description(text: Any) -> str:
     """Bounded, sanitized tool description for approval cards."""
-    from tools.mcp_tool_handlers import _MCP_TOOL_DESCRIPTION_MAX_CHARS, _sanitize_card_text
+    from tools.mcp.handlers import _MCP_TOOL_DESCRIPTION_MAX_CHARS, _sanitize_card_text
     return _sanitize_card_text(str(text))[:_MCP_TOOL_DESCRIPTION_MAX_CHARS]
 
 

@@ -90,7 +90,7 @@ def _upstream_ref(root: Path) -> dict:
     try:
         if (root / ".git").exists() and script.is_file():
             out = subprocess.run(["bash", str(script), "--json", str(root)], capture_output=True, text=True,
-                                 timeout=3, check=False).stdout
+                                 encoding="utf-8", errors="replace", timeout=3, check=False).stdout
             data = json.loads(out)
             return {k: str(data.get(k) or "unknown") for k in ("commit", "release", "date")}
     except Exception:  # health: allow BLE001 -- fall back to the stamp files

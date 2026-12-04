@@ -499,6 +499,9 @@ _E2E_LANES: dict[str, tuple[str, ...]] = {
         # changes the table.
         "hermes_agent/__init__.py",
         "hermes_agent/compat/",
+        # Fork: the TUI build (scripts/build/tui.mjs, run by the update) imports the slot-region modules.
+        "ui-tui/src/sdk/ext/slotHashes.mjs",
+        "ui-tui/src/sdk/ext/slotRegion.mjs",
         "hermes_cli/main_install",
         # The old-backend notice (hermes_cli/update_backend_notice.py) reads the backend-migration marker.
         "hermes_cli/backend_migration_marker.py",
@@ -558,6 +561,9 @@ _E2E_LANES: dict[str, tuple[str, ...]] = {
         # Imported by the Desktop build's scripts (scripts/build/desktop.mjs closure).
         "apps/desktop/product-identity.cjs",
         "scripts/msix-shared.mjs",
+        # Fork: the TUI build step of scripts/build/desktop.mjs imports the slot-region modules.
+        "ui-tui/src/sdk/ext/slotHashes.mjs",
+        "ui-tui/src/sdk/ext/slotRegion.mjs",
         # The launchers the Desktop relaunches through reach the launch-time repair first.
         "hermes_cli/_launchers.py",
         # The backend's /api/health `commit`, which the Desktop compares to the checkout

@@ -51,6 +51,10 @@ def completion(tmp_path, monkeypatch):
                         ignore=shutil.ignore_patterns("__pycache__", "web_dist", "tui_dist"))
     shutil.copytree(ROOT / "scripts/build", source / "scripts/build",
                     ignore=shutil.ignore_patterns("__pycache__"))
+    # Fork: scripts/build/tui.mjs imports the slot-hash plugin (and its region hasher) from the ui-tui source tree.
+    (source / "ui-tui/src/sdk/ext").mkdir(parents=True)
+    for module in ("slotHashes.mjs", "slotRegion.mjs"):
+        shutil.copy2(ROOT / "ui-tui/src/sdk/ext" / module, source / "ui-tui/src/sdk/ext" / module)
     _put(source, "pyproject.toml", '[project]\nname="takeover-fixture"\nversion="2.0"\n')
     # Successful completion stamps the selected checkout's own git identity.
     git_env = {**os.environ, "GIT_AUTHOR_NAME": "fixture", "GIT_AUTHOR_EMAIL": "fixture@example.invalid",

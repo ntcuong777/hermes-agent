@@ -2765,6 +2765,6 @@ class TestPreToolCallYoloExempt:
             seen.update({k: v for k, v in kw.items() if k == "yolo_exempt"})
             return {"approved": True, "message": None}
 
-        monkeypatch.setattr("tools.approval.request_tool_approval", _gate)
+        monkeypatch.setattr("approval.gate.request_tool_approval", _gate)
         assert resolve_pre_tool_block("terminal", {}) is None
         assert seen == kwargs

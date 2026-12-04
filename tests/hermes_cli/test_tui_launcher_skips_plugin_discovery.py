@@ -78,4 +78,6 @@ def test_plain_chat_leaves_plugin_discovery_to_the_gateway(monkeypatch):
 def test_plugin_discovery_runs_for_acp(monkeypatch):
     calls = _install_discover_spy(monkeypatch)
     main_mod._prepare_agent_startup(_args(tui=False, command="acp"))
-    assert calls == ["discover"]
+    # Fork: the core-patch registry apply that follows also asks for discovery (it needs the loaded plugins'
+    # grants), so the launcher discovers at least once rather than exactly once.
+    assert calls and set(calls) == {"discover"}
