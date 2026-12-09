@@ -29,15 +29,15 @@
     },
     "gateway.event": {
       "plugin": "tui-lane",
-      "reason": "reviewed upstream SYSTEM_LINE_EVENTS refactor (90f5ed2c426); command.output hook unchanged",
-      "sha": "0063421bd997532fbeecce865ad60ce9fbb9d575b247c6001a34a9533a1aa783",
-      "snapshot_commit": "fc3959ba3357617a90857290ebc86cb8bf7d3890",
+      "reason": "reviewed: upstream only prefixed void on the three newSession() calls (oxlint no-floating-promises); the lane-relay extension does not touch them",
+      "sha": "378fa060d854193b479760329f4b4c9da5a8a5b7159ae7040af6e6455c392cdb",
+      "snapshot_commit": "8ad82fc2ed14ff983b125f74d58cfe8a63880bf2",
       "snapshot_kind": "fork-core",
       "symbols": [
         "createGatewayEventHandler"
       ],
       "target_file": "ui-tui/src/app/createGatewayEventHandler.ts",
-      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760"
+      "upstream_commit": "84447581ed38b4d56e388ec1ce6783aac09ab88c"
     },
     "inputHandlers": {
       "plugin": "tui-input",

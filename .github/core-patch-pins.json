@@ -241,13 +241,13 @@
       "upstream_release": "0.22.5"
     },
     "core-fixes/deferred-tool-hint-scope": {
-      "ast_sha": "6ee6f38c460fce9a112d39d89d93c520a747a7faac6cd609c6230fe372a00b0c",
+      "ast_sha": "d7b66079f481112b73e4604d96866f7a3bd1255b6403a6eeba2d65980df83b56",
       "kind": "wrap",
       "plugin": "core-fixes",
-      "reason": "0.23.4 prunes native tool blocks of dropped calls in run_tool_round; the wrapper wraps the whole round, so only the fingerprint moved",
+      "reason": "reviewed: upstream added tool-call-id uniquify inside run_tool_round; the wrapper only sets a contextvar around it",
       "target": "agent.turn_tool_round:run_tool_round",
       "target_file": "agent/turn_tool_round.py",
-      "upstream_commit": "45e9584556a97f50a3cb6394a6e7f6afa97bb66a",
+      "upstream_commit": "84447581ed38b4d56e388ec1ce6783aac09ab88c",
       "upstream_release": "0.23.4"
     },
     "core-fixes/deferred-tool-hint-text": {
@@ -341,14 +341,14 @@
       "upstream_release": "0.23.4"
     },
     "core-fixes/exec-schema": {
-      "ast_sha": "3808153f9cd7f9aa3858d2bf61c5daed32dd85f513885b720870f6f00ac52466",
+      "ast_sha": "f7ca293acb4f3d18510e9bfc0b50965d9ead32da18c2d1fe475a6b46822ae762",
       "kind": "replace",
       "plugin": "core-fixes",
-      "reason": "review dd840e740df restored the sandbox_allowed_tools() call sites; the recorded fingerprint follows",
+      "reason": "reviewed: upstream only widened the type annotation and routed the default through the fork sandbox_allowed_tools seam; copy already uses it",
       "target": "tools.code_execution_tool:build_execute_code_schema",
       "target_file": "tools/code_execution_tool.py",
-      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
-      "upstream_release": "0.23.2"
+      "upstream_commit": "84447581ed38b4d56e388ec1ce6783aac09ab88c",
+      "upstream_release": "0.23.4"
     },
     "core-fixes/exec-tools-for": {
       "ast_sha": "21653d0b7f2d38aa9d2a4cdbe20a8781961c9ab4810a28a8ee2cdde4828d895c",
@@ -371,13 +371,13 @@
       "upstream_release": "0.23.4"
     },
     "core-fixes/sandbox-deferred-tools": {
-      "ast_sha": "b7a66480e4e1b187f2d832e7efdc972cd078ea84c6c4e4e762f5389cfd81b240",
+      "ast_sha": "3c05f7485c7b1a1e515eb26d377f4fc0ae5a729cf8dbc9dfab76b71fbe1876e9",
       "kind": "wrap",
       "plugin": "core-fixes",
-      "reason": "upstream moved handle_function_call and _LEGACY_TOOL_ALIASES to tools.calls (90f5ed2c426); target and alias lookup updated",
+      "reason": "reviewed: upstream added on_tool_start emit and validate-after-revival inside handle_function_call; the wrap only rewrites enabled_tools for execute_code",
       "target": "tools.calls:handle_function_call",
       "target_file": "tools/calls.py",
-      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
+      "upstream_commit": "84447581ed38b4d56e388ec1ce6783aac09ab88c",
       "upstream_release": "0.23.4"
     },
     "core-fixes/tmux-notify-passthrough": {
@@ -389,6 +389,16 @@
       "target_file": "hermes_cli/terminal_notify.py",
       "upstream_commit": "67e4d22d83b242ecfb2807ed39e9696ba1b1b0d5",
       "upstream_release": "0.22.5"
+    },
+    "digest-dive/dive-command": {
+      "ast_sha": "b6e48dcacb5f131e37c9ab9c3a6710d9d5822769a75de43c01f4fabd1d372966",
+      "kind": "wrap",
+      "plugin": "digest-dive",
+      "reason": "register_command has no argument completion; /dive must be on the tree before core fills it to the cap",
+      "target": "plugins.platforms.discord.adapter:DiscordAdapter._register_slash_commands",
+      "target_file": "plugins/platforms/discord/adapter.py",
+      "upstream_commit": "4ca1d3b7596d75d325c14b031b00f17092dfce23",
+      "upstream_release": "0.23.4"
     },
     "discord-approval-wait/discord-approval-wait": {
       "ast_sha": "0d8be575a705be61183665ecc33aab6dd52f31be10158c9f631c2052aea7475d",
@@ -429,6 +439,26 @@
       "target_file": "plugins/platforms/discord/adapter.py",
       "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
       "upstream_release": "0.23.2"
+    },
+    "discord-live-adapter/import-retry": {
+      "ast_sha": "80185dd5628d34d974af772b64dd503e4cd58fd80bf37d1d71cc88cee585efe1",
+      "kind": "wrap",
+      "plugin": "discord-live-adapter",
+      "reason": "a Discord import aborted as a deadlock left patches skipped-error for the process",
+      "target": "hermes_cli.core_patches:_probe",
+      "target_file": "hermes_cli/core_patches.py",
+      "upstream_commit": "4ca1d3b7596d75d325c14b031b00f17092dfce23",
+      "upstream_release": "0.23.4"
+    },
+    "discord-live-adapter/live-adapter": {
+      "ast_sha": "140c466e98cf736ff227b5c0a859a4ba11171a309fb41227f32c5fc8c55956cb",
+      "kind": "wrap",
+      "plugin": "discord-live-adapter",
+      "reason": "the gateway built its Discord adapter from the loader's copy, so patches on DiscordAdapter never ran",
+      "target": "gateway.platform_registry:PlatformRegistry.register",
+      "target_file": "gateway/platform_registry.py",
+      "upstream_commit": "4ca1d3b7596d75d325c14b031b00f17092dfce23",
+      "upstream_release": "0.23.4"
     },
     "execute-preview/execute-preview": {
       "ast_sha": "c5372bde65ceccf44e3aa2ffe50b253f7d02a299a44d54da4d8834ade2897f37",
@@ -491,24 +521,24 @@
       "upstream_release": "0.23.2"
     },
     "lane-mirror/forward-submit": {
-      "ast_sha": "10ec14c6996fe122560423b1ffe8ee99dfeb5ed75a2fbb7a17906ee49b9d1ea1",
+      "ast_sha": "7148accf9ddcb3c0fae09b2840f4f85bd744169440115f74d46973dbe72b77fe",
       "kind": "wrap",
       "plugin": "lane-mirror",
-      "reason": "reviewed upstream diff (90f5ed2c426): added continue_if_inbox before submit; lane pre-relay wrap unchanged",
+      "reason": "reviewed: upstream added staged-image replay and resumes_hold inside submit; a lane-bound prompt is still relayed before core submit, other sessions run it untouched",
       "target": "gateway.session_controls:AuthorityConnection.submit",
       "target_file": "gateway/session_controls.py",
-      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
+      "upstream_commit": "84447581ed38b4d56e388ec1ce6783aac09ab88c",
       "upstream_release": "0.23.4"
     },
     "lane-mirror/gates-attach": {
-      "ast_sha": "64799edcc6148d0d541b2fca67c5490570853f283bf1154720c33a0d9445e941",
+      "ast_sha": "65b22804c30f032c8d1b23e18c6942f0b502b11d93275740e3e1b6c7e35da040",
       "kind": "wrap",
       "plugin": "lane-mirror",
-      "reason": "A file dropped in the TUI on a lane-bound session is staged in the folder the session recorded, under its viewer policy (lane takeover, gates)",
+      "reason": "reviewed: upstream added SUBSCRIPTION_REQUIRED detail to the subscription refusal, raised before authorize; the wrap only rescues a viewer-policy miss (watch.hit) so it re-raises it untouched",
       "target": "gateway.session_ancillary:attach_file",
       "target_file": "gateway/session_ancillary.py",
-      "upstream_commit": "67e4d22d83b242ecfb2807ed39e9696ba1b1b0d5",
-      "upstream_release": "0.22.5"
+      "upstream_commit": "84447581ed38b4d56e388ec1ce6783aac09ab88c",
+      "upstream_release": "0.23.4"
     },
     "lane-mirror/gates-local-source": {
       "ast_sha": "ffb861abf42680adee48fdac8774d3591cb628286285ce44d60a23d35ae60d35",
@@ -541,24 +571,24 @@
       "upstream_release": "0.23.4"
     },
     "lane-mirror/gates-side": {
-      "ast_sha": "9e2d0e5aab862590d6cd281fe6f883f4d3388cd339ae5cd7db0c70d1530a8de3",
+      "ast_sha": "87b1ed47e49d0685de3e4f8aba27736af588a41af02ab6927fb2b28f743d6730",
       "kind": "wrap",
       "plugin": "lane-mirror",
-      "reason": "/bg and /btw on a lane-bound session are lane_owned: the thread runs the side agent, never a second writer here (lane takeover, gates)",
+      "reason": "reviewed: same SUBSCRIPTION_REQUIRED detail on the subscription refusal; the wrap rescues only a viewer-policy miss for /bg and /btw",
       "target": "gateway.session_tui_side:_admit",
       "target_file": "gateway/session_tui_side.py",
-      "upstream_commit": "67e4d22d83b242ecfb2807ed39e9696ba1b1b0d5",
-      "upstream_release": "0.22.5"
+      "upstream_commit": "84447581ed38b4d56e388ec1ce6783aac09ab88c",
+      "upstream_release": "0.23.4"
     },
     "lane-mirror/model-adopt-rehydrate": {
-      "ast_sha": "5d40b8b2bb2eaf6fe6978f5ef24f3d486c6bd59cd5ff910244c158115cee2e14",
+      "ast_sha": "1e2f81cd5cc6675b0f23409db3e37b61d882924fa3b32111c2af4567d4697dc5",
       "kind": "wrap",
       "plugin": "lane-mirror",
-      "reason": "A local conversation a messaging lane took over adopts the route it ran as the lane chat's /model pick, once (lane model carry)",
+      "reason": "reviewed: upstream moved the runtime-kwargs resolver import inside the original; the wrap only adopts the carried model before calling it",
       "target": "gateway.run_agent_cache:GatewayAgentCacheMixin._rehydrate_session_model_override",
       "target_file": "gateway/run_agent_cache.py",
-      "upstream_commit": "67e4d22d83b242ecfb2807ed39e9696ba1b1b0d5",
-      "upstream_release": "0.22.5"
+      "upstream_commit": "84447581ed38b4d56e388ec1ce6783aac09ab88c",
+      "upstream_release": "0.23.4"
     },
     "lane-mirror/model-resolve-reasoning": {
       "ast_sha": "c8d57e4858503f95ad069d43c534ac316d56dd8f08ba6580cae44aeb27b2493c",
@@ -838,6 +868,36 @@
       "target": "tools.registry:ToolRegistry.get_definitions",
       "target_file": "tools/registry.py",
       "upstream_commit": "45e9584556a97f50a3cb6394a6e7f6afa97bb66a",
+      "upstream_release": "0.23.4"
+    },
+    "nono-sandbox/background-wall": {
+      "ast_sha": "bb826a9d5f0f95735a60809058aca929179441071c5bc1803844b18093ea833b",
+      "kind": "wrap",
+      "plugin": "nono-sandbox",
+      "reason": "background commands run inside the sandbox",
+      "target": "terminal_backends.process_registry:ProcessRegistry._scope_argv",
+      "target_file": "terminal_backends/process_registry.py",
+      "upstream_commit": "4ca1d3b7596d75d325c14b031b00f17092dfce23",
+      "upstream_release": "0.23.4"
+    },
+    "nono-sandbox/code-kernel-task": {
+      "ast_sha": "0dbbf9a5c442e9dc4a73548052b92db9e192cd976d874ccee0634cd2a27e91a9",
+      "kind": "wrap",
+      "plugin": "nono-sandbox",
+      "reason": "the code kernel knows which task's sandbox it belongs to",
+      "target": "tools.code_kernel:_spawn",
+      "target_file": "tools/code_kernel.py",
+      "upstream_commit": "4ca1d3b7596d75d325c14b031b00f17092dfce23",
+      "upstream_release": "0.23.4"
+    },
+    "nono-sandbox/code-kernel-wall": {
+      "ast_sha": "6af3bebeda7cfd7a3b8107b74892e895969d277f04e273afb88b70d62d465071",
+      "kind": "wrap",
+      "plugin": "nono-sandbox",
+      "reason": "the execute_code kernel runs inside the sandbox",
+      "target": "hermes_cli.process_identity:spawn_owned",
+      "target_file": "hermes_cli/process_identity.py",
+      "upstream_commit": "4ca1d3b7596d75d325c14b031b00f17092dfce23",
       "upstream_release": "0.23.4"
     },
     "prompt-cap/prompt-cap": {
