@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /** fork: the approval-card MCP context carrier and its parser (fork/approval-mcp.ts), plus the
  *  `approval.pending` replay path through the approval store. Moved out of upstream's
  *  store/prompts.test.ts, which stays upstream's own. */
@@ -11,6 +12,7 @@ import {
   sessionApprovalRequests,
   setApprovalRequest
 } from '@/store/prompts'
+import { setActiveSessionId } from '@/store/session'
 
 describe('parseApprovalMcp', () => {
   it('parses the structured MCP context; missing server or tool drops it', () => {
@@ -25,6 +27,8 @@ describe('parseApprovalMcp', () => {
 
 describe('the approval store carries the parsed MCP context', () => {
   beforeEach(() => {
+    // The exported $approvalRequest view is scoped to the active session.
+    setActiveSessionId('s1')
     clearApprovalRequest('s1')
   })
 

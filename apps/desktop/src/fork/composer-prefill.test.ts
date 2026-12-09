@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /** fork: composer prefill routing (fork/composer-prefill.ts) at the draft-bus level. Moved out
  *  of upstream's focus.test.ts, which stays upstream's own. The legacy store write is pinned by
  *  upstream's own use-prompt-actions tests; this file pins the bus semantics. */
