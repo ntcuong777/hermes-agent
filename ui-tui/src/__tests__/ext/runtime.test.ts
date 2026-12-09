@@ -14,6 +14,7 @@ const LISTING: ExtensionListing = {
   rpc: [],
   root: '/p',
   sdk: 1,
+  slots: [],
   sha256: 'a'.repeat(64),
   title: 'a'
 }

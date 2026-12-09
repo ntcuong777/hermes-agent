@@ -40,6 +40,7 @@ const plugin = (source: string, over: Partial<ExtensionListing> = {}, name = 'a'
     root,
     sdk: 1,
     sha256: sha(source),
+    slots: [],
     title: name,
     ...over
   }

@@ -9,12 +9,14 @@ import { EVENTS_MAX_BYTES, fileStatusSink, NOTIFY_WINDOW_MS } from '../../sdk/ex
 
 const row: SlotRow = {
   detail: 'upstream changed',
+  drifted: true,
   extId: 'p/x',
   failures: 0,
   id: 'sessionSwitcher',
   kind: 'component',
   props: 1,
   reason: 'why',
+  snapshotKind: 'upstream',
   status: 'skipped-drift',
   upstreamCommit: 'abcdef0123'
 }
@@ -42,12 +44,14 @@ describe('fileStatusSink', () => {
       slots: [
         {
           detail: 'upstream changed',
+          drifted: true,
           extension: 'p/x',
           failures: 0,
           id: 'sessionSwitcher',
           kind: 'component',
           props: 1,
           reason: 'why',
+          snapshot_kind: 'upstream',
           status: 'skipped-drift',
           upstream_commit: 'abcdef0123'
         }

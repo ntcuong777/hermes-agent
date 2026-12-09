@@ -149,6 +149,7 @@ const layoutProps: AppLayoutProps = {
     setStickyPrompt: () => {}
   },
   composer: {
+    caretRef: { current: null },
     cols: 120,
     compIdx: 0,
     completions: [],
