@@ -1,0 +1,6 @@
+# Local only (excluded in .git/info/exclude): the personal branch is the fork's own line and its pushes
+# are whole upstream merges (thousands of files), where the changed-files checks (ruff, oxlint, tsrs, repo
+# guards) re-run upstream's CI on code this fork did not write. Other branches keep the hook.
+pre-push:
+  skip:
+    - ref: personal
