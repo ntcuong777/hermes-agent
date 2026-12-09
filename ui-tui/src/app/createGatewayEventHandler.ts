@@ -1139,7 +1139,7 @@ export function createGatewayEventHandler(ctx: GatewayEventHandlerContext): (ev:
       .then(cfg => {
         if (!cfg?.config?.display?.tui_auto_resume_recent) {
           patchUiState({ status: t('gatewayMsg.status.forgingSession') })
-          newSession()
+          void newSession()
           scheduleStartupPrompt()
 
           return
@@ -1157,13 +1157,13 @@ export function createGatewayEventHandler(ctx: GatewayEventHandlerContext): (ev:
           }
 
           patchUiState({ status: t('gatewayMsg.status.forgingSession') })
-          newSession()
+          void newSession()
           scheduleStartupPrompt()
         })
       })
       .catch(() => {
         patchUiState({ status: t('gatewayMsg.status.forgingSession') })
-        newSession()
+        void newSession()
         scheduleStartupPrompt()
       })
   }

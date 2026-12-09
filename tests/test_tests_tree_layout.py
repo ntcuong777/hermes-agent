@@ -38,7 +38,7 @@ _NON_MIRROR_DIRS = {
     "ci", "conformance", "dashboard", "desktop", "docker", "e2e", "evals",
     "fakes", "fixtures", "install", "integration", "manual",
     "monitoring", "perf_guards", "scripts", "secret_sources",
-    "security", "skills", "verify", "website", "computer_use",
+    "security", "skills", "verify", "docs_site", "computer_use",
     # Fork-owned seam suites: each covers one seam across several source packages (core patches, fork hooks,
     # the session-lane call sites, TUI slots), so there is no single package to mirror.
     "core_patches", "fork_hooks", "session_lane_seam", "tui_slots",
