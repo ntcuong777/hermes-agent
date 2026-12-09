@@ -1,5 +1,6 @@
 """Ink ``!cmd`` runs for its own local session, in that session's directory (dokterdok N22)."""
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -73,4 +74,49 @@ async def test_shell_exec_refusal_names_a_sandboxed_terminal_backend(tmp_path, m
                                             'field': 'terminal.backend', 'detail': backend}, refused
         terminal['TERMINAL_ENV'] = 'local'
         ran = await call()
+        assert ran.get('result', {}).get('stdout', '').strip() == 'ran', ran
+
+
+@pytest.mark.platforms("posix")
+@pytest.mark.asyncio
+@pytest.mark.parametrize('multiplex', [False, True])
+async def test_shell_exec_refuses_a_command_the_operator_denied(tmp_path, monkeypatch, multiplex):
+    """``approvals.deny`` is never bypassable, so ``!cmd`` honours it too: a matching command (a
+    quoting trick included) is refused before it runs, one no rule matches still runs, and under
+    multiplex the rules are the owning profile's. Monkeypatched: the policy and local-source checks."""
+    from types import SimpleNamespace
+
+    from gateway import session_local, session_policy
+    from gateway.session_authority import LiveSession, SessionAuthority
+    from gateway.session_controls import AuthorityConnection
+    from persistence_assembly import open_persistence, profile_scope
+    from tests.fixtures.storage_seed import seed_session
+
+    work, home = tmp_path / 'work', tmp_path / 'home'
+    work.mkdir()
+    home.mkdir()
+    rules_home = home if multiplex else Path(os.environ['HERMES_HOME'])
+    (rules_home / 'config.yaml').write_text("approvals:\n  deny:\n    - 'touch *'\n")
+    monkeypatch.setattr(session_local, 'authorize_local_source', lambda runner, source: True)
+    monkeypatch.setattr(session_policy, 'policy_for_source', lambda runner, source: SimpleNamespace(
+        cwd=str(work), terminal_json='{}'))
+    runner = SimpleNamespace(_draining=False, config=SimpleNamespace(multiplex_profiles=multiplex))
+    with open_persistence(profile_scope(home=tmp_path)) as db:
+        seed_session(db, 's', 'test')
+        epoch = db.runtime.begin_epoch(instance_id='current')
+        authority = SessionAuthority(runner, profile_id=str(home), instance_id='current',
+                                     persistence=storage_handle(db.scope.profile_dir), epoch=epoch)
+        authority.sessions['s'] = LiveSession(None, 'route')
+        connection = AuthorityConnection(authority, object(), {'user_id': 'owner'})
+
+        async def call(command):
+            return await connection.dispatch({'id': 1, 'method': 'shell.exec',
+                                              'params': {'session_id': 's', 'command': command}})
+
+        for command in ('touch marker', 'to""uch marker'):
+            refused = await call(command)
+            assert refused.get('error', {}).get('data') == {'reason': 'dangerous_command',
+                                                           'field': 'approvals.deny'}, refused
+        assert not (work / 'marker').exists()
+        ran = await call('echo ran')
         assert ran.get('result', {}).get('stdout', '').strip() == 'ran', ran

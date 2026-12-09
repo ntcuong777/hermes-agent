@@ -1998,6 +1998,11 @@ def _(rid, params: dict) -> dict:
         is_dangerous, _, desc = approval.detect_dangerous_command(cmd)
         if is_dangerous:
             return _err(rid, 4005, f"blocked: {desc}. Use the agent for dangerous commands.")
+        # The operator's never-bypassable approvals.deny rules, read from the request's own profile.
+        # Only this read is scoped: the child below keeps the environment it has always had.
+        denied = _profile_scoped(lambda _rid, _params: _tools_mod("approval.gate")._user_deny_block(cmd))(rid, params)
+        if denied:
+            return _err(rid, 4005, denied["message"])
     except ImportError:
         return _err(rid, 5001, "shell.exec unavailable: approval safety module not importable")
 
