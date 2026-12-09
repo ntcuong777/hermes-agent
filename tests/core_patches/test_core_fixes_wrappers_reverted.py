@@ -28,7 +28,8 @@ TOOL_EXECUTOR_UPSTREAM_LINE = "        return budget_for_context_window(int(ctx)
 # 2026-11-18 upstream sync to 0.22.5 (reason: upstream sync to 0.22.5); was 20f057249ce3c28af48f4da6298f62d500fa9f38.
 # 2026-11-27 upstream sync to 0.23.4 (reason: upstream sync to 0.23.4); was 55cbaae263b4297a8b3676b546f35919155fcb5f.
 # 2026-12-03 upstream sync to 90f5ed2c426; was bcc8a4b1906739f0a2903a960c886e2171cb5dfe.
-TOOL_EXECUTOR_UPSTREAM_BLOB = "e4bf7a4a88e1a65fd3ae3f8ce2bba706f8ec5ae7"  # git rev-parse refs/heads/main:agent/tool_executor.py
+# 2026-12-09 upstream sync to 84447581ed3; was e4bf7a4a88e1a65fd3ae3f8ce2bba706f8ec5ae7.
+TOOL_EXECUTOR_UPSTREAM_BLOB = "e94cc397f6688253036b3d2935c7e59bc5f405b1"  # git rev-parse refs/heads/main:agent/tool_executor.py
 
 
 def _module(name: str):
@@ -91,15 +92,16 @@ def test_tool_executor_is_upstream_except_the_spec_04_hook():
 # 2026-12-03 upstream sync to 90f5ed2c426: manager.py, terminal_notify.py, scheduler_script.py,
 # display.py, tool_dispatch_helpers.py, and agent_runtime_helpers.py updated to origin/main blobs
 # (all verified byte-identical to origin/main).
+# 2026-12-09 upstream sync to 84447581ed3: the six reverted files below re-pinned to main's blobs (byte-identical).
 REVERTED_FILES_UPSTREAM_BLOBS = (
     ("agent/checkpoints/manager.py", "d013cb6ba7bb08163cb5681fe8d0f0e743ae0320"),
     ("hermes_cli/terminal_notify.py", "83c9430096682233376e2a6d29a1418174695a6d"),
-    ("agent/turn_tool_round.py", "80d9c117b67061ea00f782e600ce44056cb07593"),
-    ("agent/turn_tool_validation.py", "17644e898e52aba27bb63b6c2394b2992d74e3cd"),
-    ("cron/scheduler_script.py", "b593b08a2042e38c50bcd363e244385548975514"),
-    ("agent/display.py", "a470b1cdd7fecbcee5ed65bec7e0b2e1919d372f"),
-    ("agent/tool_dispatch_helpers.py", "c0ca87e8e24b9f9e14912b7da01b606e0934ad5c"),
-    ("agent/agent_runtime_helpers.py", "54b51b2677b584c8e06467c4c9c5b6eeea8edd90"),
+    ("agent/turn_tool_round.py", "8b41d40710c57e321d41fdf33ff2b51ecf06e02b"),
+    ("agent/turn_tool_validation.py", "dba5fe975da313d76ff49c20f05cbce5bc98081d"),
+    ("cron/scheduler_script.py", "f238f6c0c5bdd9795fb3deb16cecc8e0cf20c780"),
+    ("agent/display.py", "4476767aef008765c9446fc09ba76c4cce9e7de9"),
+    ("agent/tool_dispatch_helpers.py", "c7a5e0dc2ca4878f9b2ab243f532a5ee567da0a4"),
+    ("agent/agent_runtime_helpers.py", "5bea8192c49874f5bc70faee5e91a6c2213358ee"),
 )
 
 

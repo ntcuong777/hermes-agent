@@ -91,7 +91,8 @@ def test_a_parent_that_has_cost_nothing_records_no_snapshot(tmp_path, monkeypatc
         seed_session(db, "parent", "desktop", model="test-model")
         _branch(server, db, "child", "parent", tmp_path)
 
-        assert _config(db, "child") == {"_branched_from": "parent"}
+        # upstream also stamps where the branch forked (_fork_after_row_id); no cost snapshot rides along
+        assert _config(db, "child") == {"_branched_from": "parent", "_fork_after_row_id": 1}
 
 
 def test_a_parent_that_cannot_be_read_still_gets_a_branch(tmp_path, monkeypatch):
@@ -107,7 +108,8 @@ def test_a_parent_that_cannot_be_read_still_gets_a_branch(tmp_path, monkeypatch)
         seed_session(db, "parent", "desktop", model="test-model")
         _branch(server, db, "child", "parent", tmp_path)
 
-        assert _config(db, "child") == {"_branched_from": "parent"}
+        # upstream also stamps where the branch forked (_fork_after_row_id); no cost snapshot rides along
+        assert _config(db, "child") == {"_branched_from": "parent", "_fork_after_row_id": 1}
 
 
 def test_a_resumed_branch_carries_the_parents_cost_at_the_fork_then_counts_on(

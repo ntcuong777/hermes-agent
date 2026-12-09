@@ -28,6 +28,8 @@ def _authority(*, viewers, running=False, generation=7, monkeypatch=None):
     handle = SimpleNamespace(execution_generation=generation, execution_state="running" if running else "idle")
     stub = SimpleNamespace(sessions={SID: live}, profile_id="p", _handle=lambda ref: handle)
     stub.check_approval_generation = lambda session_id, gen: SessionAuthority.check_approval_generation(stub, session_id, gen)
+    stub.executing = {}
+    stub.with_running_generation_async = lambda sid, gen, apply: SessionAuthority.with_running_generation_async(stub, sid, gen, apply)
     from gateway.session_idle_approval import authority_register_idle_approval
     stub.register_idle_approval = lambda *a, **k: authority_register_idle_approval(stub, *a, **k)
     from gateway.session_idle_approval import authority_has_viewer

@@ -17,7 +17,7 @@ def _function(name, qualname):
 
 
 def test_resume_asks_the_seam_for_the_attach_pills():
-    assert _function("session_controls.py", "resume").count(".attach_info(self.authority, snapshot.handle.ref)") == 1
+    assert _function("session_controls.py", "_resume_local_info").count("attach_info(self.authority, ref)") == 1
 
 
 def test_local_session_info_hands_the_info_to_the_seam():
