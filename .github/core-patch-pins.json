@@ -721,10 +721,10 @@
       "upstream_release": "0.22.5"
     },
     "lane-mirror/settle-register": {
-      "ast_sha": "05fa7f57c49d05fb47748d2705d7c67c602606cd19eb87d2ca880e09b13e4c43",
+      "ast_sha": "425644112c735939ca26e304563b2fb2845019221cbf27e0f64e58a5405cdd22",
       "kind": "wrap",
       "plugin": "lane-mirror",
-      "reason": "recorded on the committed fork (d36e9bad0af)",
+      "reason": "re-recorded after the suggested-choice seam added a validated suggested field to the approval.request prompt (fork 2839fda48b8); wrap unchanged",
       "target": "gateway.session_pending_controls:PendingControls.register",
       "target_file": "gateway/session_pending_controls.py",
       "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
