@@ -59,6 +59,25 @@ export function approvalRows(req: ApprovalReq): readonly ApprovalChoice[] {
   return opts.includes('deny') ? [...opts, 'tell'] : opts
 }
 
+const SUGGESTABLE = ['once', 'session', 'always'] as const
+
+/**
+ * The choice a plugin suggests, kept only when it is one of once, session or always AND the card really offers
+ * it. Anything else gives undefined, so the card is exactly as it is without the field. Never `deny`.
+ */
+export function approvalSuggested(req: ApprovalReq): ApprovalChoice | undefined {
+  const offered = approvalOptions(req)
+
+  return SUGGESTABLE.find(choice => choice === req.suggested && offered.includes(choice))
+}
+
+/** The row the selection starts on: the suggested choice, else the first row. Numbering and order never change. */
+export function approvalStart(req: ApprovalReq): number {
+  const suggested = approvalSuggested(req)
+
+  return suggested ? Math.max(0, approvalRows(req).indexOf(suggested)) : 0
+}
+
 type ApprovalKey = {
   downArrow?: boolean
   escape?: boolean
@@ -67,7 +86,11 @@ type ApprovalKey = {
 }
 
 type ApprovalAction =
-  { kind: 'choose'; choice: ApprovalChoice } | { kind: 'move'; delta: -1 | 1 } | { kind: 'noop' } | { kind: 'page' }
+  | { kind: 'arm' }
+  | { kind: 'choose'; choice: ApprovalChoice }
+  | { kind: 'move'; delta: -1 | 1 }
+  | { kind: 'noop' }
+  | { kind: 'page' }
 
 /**
  * Pure key-dispatch for the approval prompt — exported so the regression
@@ -80,12 +103,16 @@ type ApprovalAction =
  * for approvals).  Numbers 1..opts.length pick the labelled choice.  Enter
  * confirms the current selection.  ↑/↓ moves the selection within bounds.
  * `v` pages a long command (a no-op when it fits on one page).
+ * `guarded` names a choice that Enter does not grant at once: the first Enter on it only arms
+ * (`armed` is then true), the second grants. Number keys and Esc ignore the guard.
  */
 export function approvalAction(
   ch: string,
   key: ApprovalKey,
   sel: number,
-  opts: readonly ApprovalChoice[] = APPROVAL_OPTS
+  opts: readonly ApprovalChoice[] = APPROVAL_OPTS,
+  guarded?: ApprovalChoice,
+  armed = false
 ): ApprovalAction {
   if (key.escape) {
     return { kind: 'choose', choice: 'deny' }
@@ -98,7 +125,9 @@ export function approvalAction(
   }
 
   if (key.return) {
-    return { kind: 'choose', choice: opts[sel]! }
+    const choice = opts[sel]!
+
+    return choice === guarded && !armed ? { kind: 'arm' } : { kind: 'choose', choice }
   }
 
   if (ch === 'v' || ch === 'V') {
@@ -118,11 +147,16 @@ export function approvalAction(
 
 export function ApprovalPrompt({ cols = 80, onChoice, onTell, req, t }: ApprovalPromptProps) {
   const T = useT()
-  const [sel, setSel] = useState(0)
+  const [sel, setSel] = useState(() => approvalStart(req))
+  // The request id the first Enter armed: a new request is never armed.
+  const [armedFor, setArmedFor] = useState<null | string>(null)
   const [page, setPage] = useState(0)
   const [telling, setTelling] = useState(false)
   const [instruction, setInstruction] = useState('')
   const opts = approvalRows(req)
+  // A suggested "always" is a standing grant: Enter must be pressed twice for it.
+  const guarded = approvalSuggested(req) === 'always' ? 'always' : undefined
+  const armed = armedFor === req.requestId
 
   useEffect(() => setPage(0), [req])
 
@@ -136,14 +170,17 @@ export function ApprovalPrompt({ cols = 80, onChoice, onTell, req, t }: Approval
       return
     }
 
-    const action = approvalAction(ch, key, sel, opts)
+    const action = approvalAction(ch, key, sel, opts, guarded, armed)
 
-    if (action.kind === 'choose' && action.choice === 'tell') {
+    if (action.kind === 'arm') {
+      setArmedFor(req.requestId)
+    } else if (action.kind === 'choose' && action.choice === 'tell') {
       setSel(opts.indexOf('tell'))
       setTelling(true)
     } else if (action.kind === 'choose') {
       onChoice(action.choice)
     } else if (action.kind === 'move') {
+      setArmedFor(null)
       setSel(s => s + action.delta)
     } else if (action.kind === 'page') {
       setPage(p => p + 1)
@@ -189,6 +226,8 @@ export function ApprovalPrompt({ cols = 80, onChoice, onTell, req, t }: Approval
           </Text>
         </Text>
       ))}
+
+      {armed && !telling ? <Text color={t.color.warn}>{'  Enter again to grant always (Esc to cancel)'}</Text> : null}
 
       {telling ? (
         <Box paddingLeft={2}>

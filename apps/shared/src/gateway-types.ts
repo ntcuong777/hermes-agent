@@ -1,5 +1,6 @@
 /** Typed results and events of the gateway's JSON-RPC methods, as a client reads them. */
 import type { UsageModelData } from './billing-types.js'
+import type { ApprovalSuggestedChoice } from './gateway-contract.generated.js'
 import type {
   ConnectionRequestPayload,
   GatewayEvent,
@@ -59,6 +60,8 @@ export interface CanonicalApprovalPrompt extends CanonicalSharedPrompt {
    *  approval is one; mirrors the generated contract's `ApprovalMcpContext`. */
   mcp?: null | Record<string, unknown>
   smart_denied?: boolean
+  /** A plugin's suggested choice (`approval/suggested.py`), a sibling of `choices`; present only when the card offers it. */
+  suggested?: ApprovalSuggestedChoice | null
 }
 
 export interface CanonicalClarifyPrompt extends CanonicalSharedPrompt {

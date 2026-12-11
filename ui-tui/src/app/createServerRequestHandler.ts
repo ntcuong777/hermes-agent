@@ -1,6 +1,7 @@
 import type { ServerRequest } from '@hermes/shared/json-rpc-channel'
 
 import { t } from '../i18n/runtime.js'
+import { suggestedField } from '../lib/approvalSuggested.js'
 import { filterValue } from '../sdk/ext/filters.js' // fork: tui extension host
 import type { ClarifyQuestion } from '../types.js'
 
@@ -117,7 +118,8 @@ export function createServerRequestHandler(ctx: ServerRequestHandlerContext): (r
               command: str(p.command),
               description: str(p.description) || t('session.request.dangerousCommand'),
               requestId: request.id,
-              smartDenied: p.smart_denied === true
+              smartDenied: p.smart_denied === true,
+              ...suggestedField(p.suggested)
             },
             { frame: p }
           )

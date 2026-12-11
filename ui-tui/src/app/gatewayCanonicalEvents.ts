@@ -3,6 +3,7 @@ import type {
   SessionInfo
 } from '@hermes/shared/gateway-types'
 
+import { suggestedField } from '../lib/approvalSuggested.js'
 import { filterValue } from '../sdk/ext/filters.js' // fork: tui extension host
 
 import { patchOverlayState } from './overlayStore.js'
@@ -157,7 +158,8 @@ export function openCanonicalApproval(
         description: String(shared.description ?? 'dangerous command'),
         requestId: shared.prompt_id,
         sharedControl,
-        smartDenied: shared.smart_denied === true
+        smartDenied: shared.smart_denied === true,
+        ...suggestedField(shared.suggested)
       },
       { frame: shared }
     )

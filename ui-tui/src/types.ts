@@ -107,6 +107,8 @@ export interface ApprovalReq {
   /** Server→client request id; the answer is the response frame for it. */
   requestId: string
   smartDenied?: boolean
+  /** A plugin's suggested choice: a highlight only (see `approvalSuggested`, which re-checks it against the offered rows). */
+  suggested?: 'always' | 'once' | 'session'
 }
 
 export interface ConfirmReq {
