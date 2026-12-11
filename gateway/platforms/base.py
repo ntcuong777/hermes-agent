@@ -19,6 +19,7 @@ import uuid
 import weakref
 from abc import ABC, abstractmethod
 from hermes_dir_acl import make_user_dir, unusable_dir_remedy
+from approval.suggested import card_suggestion, valid_suggested  # fork: suggested approval choice
 from gateway.platforms.base_log_safety import _log_safe_path, describe_proxy_error, env_proxy_for_redaction, safe_proxy_url_for_log, safe_url_for_log
 from gateway.platforms.base_image_sniff import _looks_like_image
 from gateway.platforms.base_media_flags import pad_inline_flags
@@ -1554,6 +1555,9 @@ class ExecApprovalPrompt:
     # Structured MCP tool-call context (server/tool/tool_description/arguments); ``text`` already
     # renders it, so this is for adapters that build a richer native card.
     mcp: Optional[dict[str, Any]] = None
+    # The answer a plugin suggested and this card offers (``approval.suggested``): already styled ``primary`` in
+    # ``actions``; adapters that draw their own highlight read it here. Never an answer.
+    suggested: Optional[str] = None
 
     @property
     def choices(self) -> list[str]:
@@ -2713,17 +2717,23 @@ class BasePlatformAdapter(_SessionModelSettingsMixin, ABC):
         return ea_action_labels()
 
     def _exec_approval_actions(
-            self, *, allow_permanent: bool, allow_session: bool, smart_denied: bool) -> list[tuple[str, str, str]]:
+            self, *, allow_permanent: bool, allow_session: bool, smart_denied: bool,
+            suggested: Optional[str] = None) -> list[tuple[str, str, str]]:
         """``(label, choice, style)`` rows for the approval buttons. A smart deny is an owner
         override for one operation only, so it offers neither the session nor the permanent tier;
-        the permanent tier is never offered without the session tier."""
+        the permanent tier is never offered without the session tier. ``suggested`` (a plugin's, see
+        ``approval.suggested``): when it is an offered once/session/always, the ``primary`` style moves to it;
+        otherwise the rows are as without it. Order and labels never change."""
         choices = ["once"]
         if not smart_denied and allow_session:
             choices.append("session")
             if allow_permanent:
                 choices.append("always")
         choices.append("deny")
-        return [(self._EA_ACTION_LABELS[c], c, self._EA_ACTION_STYLES.get(c, "")) for c in choices]
+        styles = dict(self._EA_ACTION_STYLES)
+        if (pick := valid_suggested(suggested, choices)) is not None:
+            styles = {**{c: ("" if style == "primary" else style) for c, style in styles.items()}, pick: "primary"}
+        return [(self._EA_ACTION_LABELS[c], c, styles.get(c, "")) for c in choices]
 
     @classmethod
     def supports_exec_approval_buttons(cls) -> bool:
@@ -2735,7 +2745,7 @@ class BasePlatformAdapter(_SessionModelSettingsMixin, ABC):
         self, chat_id: str, command: str, session_key: str, description: Optional[str] = None,
         metadata: Optional[dict[str, Any]] = None, allow_permanent: bool = True, allow_session: bool = True,
         smart_denied: bool = False, request_id: Optional[str] = None,
-        mcp: Optional[dict[str, Any]] = None,
+        mcp: Optional[dict[str, Any]] = None, suggested: Optional[str] = None,
     ) -> SendResult:
         """Interactive exec-approval prompt; a press resolves via ``approval.gate.resolve_gateway_approval``.
         Text and choice set are shared; adapters render them natively in ``_send_exec_approval_prompt``.
@@ -2745,7 +2755,8 @@ class BasePlatformAdapter(_SessionModelSettingsMixin, ABC):
         description = ea_default_reason_text() if description is None else description
         command = str(command or "")
         actions = self._exec_approval_actions(
-            allow_permanent=allow_permanent, allow_session=allow_session, smart_denied=smart_denied)
+            allow_permanent=allow_permanent, allow_session=allow_session, smart_denied=smart_denied,
+            suggested=suggested)
         text, truncated = render_exec_approval(self, command, description, smart_denied, True, mcp=mcp)
         # The request was created Deny-only; Approve goes live once the card or the full command shows it whole.
         # What must be readable before Approve goes live: the command AND the detail lines (the URL, path,
@@ -2759,10 +2770,14 @@ class BasePlatformAdapter(_SessionModelSettingsMixin, ABC):
             actions = [row for row in actions if row[1] == "deny"]
         # Adapters that render from the prompt's own fields (Teams) must show what the preview was cut from:
         # the body (detail lines + command, or the MCP block) and the one-line reason, as the card text does.
-        return await self._send_exec_approval_prompt(ExecApprovalPrompt(
-            chat_id=chat_id, session_key=session_key, metadata=metadata, command=whole,
-            description=approval_card_parts(command, description, mcp)[1],
-            smart_denied=smart_denied, request_id=request_id, mcp=mcp, text=text, actions=actions))
+        # The suggestion is what survives the Deny-only cut above: a card that offers one answer highlights none.
+        shown = valid_suggested(suggested, [choice for _, choice, _ in actions])
+        with card_suggestion(shown):  # fixed-button cards (Discord) read it while they are built
+            return await self._send_exec_approval_prompt(ExecApprovalPrompt(
+                chat_id=chat_id, session_key=session_key, metadata=metadata, command=whole,
+                description=approval_card_parts(command, description, mcp)[1],
+                smart_denied=smart_denied, request_id=request_id, mcp=mcp, text=text, actions=actions,
+                suggested=shown))
 
     async def _send_exec_approval_prompt(self, prompt: ExecApprovalPrompt) -> SendResult:
         """Render ``prompt`` with the platform's native buttons; the default has none."""

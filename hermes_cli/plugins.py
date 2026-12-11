@@ -1305,6 +1305,8 @@ class _PreToolCallDirective:
     modified_args: Optional[dict[str, Any]] = None
     # An ``approve`` a plugin marked as an exception yolo must not soften (``yolo_exempt``).
     yolo_exempt: bool = False
+    # The answer a plugin suggests for this ask: once, session or always, else None (``approval.suggested``).
+    suggested: Optional[str] = None
 
 
 def _is_yolo_exempt(result: dict[str, Any]) -> bool:
@@ -1348,7 +1350,8 @@ def _get_pre_tool_call_directive_details(
 ) -> _PreToolCallDirective:
     """Check ``pre_tool_call`` hooks for ``{"action": "block", "message"}`` (veto; message becomes
     the tool result) or ``{"action": "approve", "message", "rule_key"?}`` (escalate ANY tool to the
-    human-approval gate; ``rule_key`` picks the ``[a]lways`` allowlist grain; ``yolo_exempt``
+    human-approval gate; ``rule_key`` picks the ``[a]lways`` allowlist grain; ``suggested`` (once, session or
+    always) names the answer the card highlights, never an answer itself; ``yolo_exempt``
     marks an exception that must reach a human even under ``--yolo`` / ``/yolo``). Precedence is
     ``block`` > ``approve`` > none, not registration order: any plugin's valid veto wins over an
     earlier plugin's request for human confirmation (#87420); among approves the first
@@ -1358,6 +1361,7 @@ def _get_pre_tool_call_directive_details(
     if allowed is not None and tool_name not in allowed:
         fmt = getattr(_thread_tool_whitelist, "fmt", "Tool '{tool_name}' denied")
         return _PreToolCallDirective(action="block", message=fmt.format(tool_name=tool_name))
+    from approval.suggested import SUGGESTABLE, valid_suggested
     from hermes_cli.lifecycle import invoke_hook as invoke_lifecycle_hook
     hook_results = invoke_lifecycle_hook(
         "pre_tool_call", tool_name=tool_name, args=args if isinstance(args, dict) else {},
@@ -1366,6 +1370,7 @@ def _get_pre_tool_call_directive_details(
     )
     modified_args: Optional[dict[str, Any]] = None
     first_approve: Optional[tuple[Optional[str], Optional[str], bool]] = None  # (message, rule_key, exempt)
+    first_suggested: Optional[str] = None  # the held approve's suggestion; kept apart so ``_prefer_approve`` keeps its shape
     for result in hook_results:
         if not isinstance(result, dict):
             continue
@@ -1394,10 +1399,13 @@ def _get_pre_tool_call_directive_details(
         rule_key = result.get("rule_key")
         candidate = (message, (rule_key.strip() or None) if isinstance(rule_key, str) else None, exempt)
         chosen = _prefer_approve(first_approve, *candidate)
+        if first_approve is None or chosen != first_approve:  # this approve is the one held from now on
+            first_suggested = valid_suggested(result.get("suggested"), SUGGESTABLE)
         first_approve = candidate if first_approve is None else chosen
     if first_approve is not None:
         return _PreToolCallDirective(action="approve", message=first_approve[0], rule_key=first_approve[1],
-                                     modified_args=modified_args, yolo_exempt=first_approve[2])
+                                     modified_args=modified_args, yolo_exempt=first_approve[2],
+                                     suggested=first_suggested)
     return _PreToolCallDirective(modified_args=modified_args)
 
 
@@ -1449,8 +1457,10 @@ def _resolve_block_from_details(
             # bare "<mcp__server__tool> (plugin approval rule)" label.
             # Passed only when set, so a gate stub (or older signature) without the kwarg keeps working.
             exempt_kwargs = {"yolo_exempt": True} if details.yolo_exempt else {}
+            # Same for the plugin's suggested answer: a highlight for the card, never an answer.
+            suggested_kwargs = {"suggested": details.suggested} if details.suggested else {}
             result = request_tool_approval(tool_name, details.message or "", rule_key=details.rule_key or tool_name,
-                                           args=args, **exempt_kwargs)
+                                           args=args, **exempt_kwargs, **suggested_kwargs)
         finally:
             if approval_tokens is not None:
                 with suppress(Exception):

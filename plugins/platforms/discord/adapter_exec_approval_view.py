@@ -8,6 +8,7 @@ import logging
 from typing import Optional
 
 from agent.i18n import t
+from approval.suggested import current_card_suggestion, valid_suggested
 from plugins.platforms.discord.adapter_config_readers import _read_exec_approval_view_timeout
 
 logger = logging.getLogger(__name__)
@@ -50,6 +51,21 @@ def build_exec_approval_view(discord, base, *, unauthorized):
                 self.remove_item(self.allow_always)
             if not allow_once:  # Deny-only card: the command could not be shown in full
                 self.remove_item(self.allow_once)
+            offered = [name for name, shown in (("once", allow_once), ("session", allow_session and not smart_denied),
+                                                ("always", allow_session and allow_permanent and not smart_denied))
+                       if shown]
+            self._highlight_suggested(valid_suggested(current_card_suggestion(), offered))
+
+        def _highlight_suggested(self, pick: Optional[str]) -> None:
+            """A plugin's suggested answer (``approval.suggested``) takes Allow Once's green; Allow Once then goes
+            grey. Styles only: the buttons keep their order and their labels, and nothing is answered. Items that are
+            not real buttons (stubbed discord) are left alone, like ``_localize_buttons``."""
+            if pick in (None, "once"):
+                return
+            buttons = {name: getattr(self, name, None) for name in ("allow_once", "allow_session", "allow_always")}
+            chosen = buttons["allow_" + pick]
+            if all(hasattr(button, "style") for button in (chosen, buttons["allow_once"])):
+                chosen.style, buttons["allow_once"].style = buttons["allow_once"].style, discord.ButtonStyle.grey
 
         def _check_auth(self, interaction: discord.Interaction) -> bool:
             """Base admission always required; with ``require_admin`` the clicker must

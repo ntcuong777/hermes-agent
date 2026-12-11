@@ -41,6 +41,9 @@ class PendingControls:
             from tools.approval_context_seam import mcp_deny_only
             if isinstance(data.get('mcp'), dict) and mcp_deny_only(data['mcp']):
                 prompt['choices'] = ['deny']  # the arguments were cut: nobody approves a call they could not read
+            from approval.suggested import valid_suggested  # a highlight, kept only when this card offers it
+            if (pick := valid_suggested(data.get('suggested'), prompt['choices'])) is not None:
+                prompt['suggested'] = pick
             if timeout_s is not None:
                 prompt['timeout_s'] = timeout_s
             self.pending[prompt_id] = (route, prompt)

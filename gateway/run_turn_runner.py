@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING, Any, Dict, List, Optional
 from agent.i18n import t
 from agent.interrupt_compat import _accepts_keyword
 from agent.replay_cleanup import canonicalize_replay_history
+from approval.suggested import SUGGESTABLE, valid_suggested  # fork: suggested approval choice
 from gateway.config import Platform
 from gateway.media_repair import repair_explicit_computer_use_media_paths
 from gateway.platforms.base import BasePlatformAdapter
@@ -873,6 +874,10 @@ class TurnRunner(GatewayTurnProgressMixin, GatewaySessionAgentMixin):
         desc = _redact_approval_command(approval_data.get("description")) or ea_default_reason_text()
         mcp = approval_data.get("mcp") if isinstance(approval_data.get("mcp"), dict) else None
         flags = {k: approval_data.get(k, d) for k, d in (("allow_permanent", True), ("allow_session", True), ("smart_denied", False))}
+        # A plugin's suggested answer reaches the adapter only when it is a choice word, so an adapter that predates it
+        # is called exactly as before; the card validates it again against what it offers (approval.suggested).
+        suggested = valid_suggested(approval_data.get("suggested"), SUGGESTABLE)
+        card_flags = {**flags, "suggested": suggested} if suggested is not None else flags  # the text prompt keeps ``flags``
         # Check the *class*, not the instance — MagicMock auto-creates attributes in tests.
         if _renders_exec_approval_buttons(type(adapter)):
             try:
@@ -880,7 +885,7 @@ class TurnRunner(GatewayTurnProgressMixin, GatewaySessionAgentMixin):
                     adapter.send_exec_approval(
                         chat_id=ctx._status_chat_id, command=cmd, session_key=ctx.session_key or "",
                         description=desc, metadata=ctx._status_thread_metadata,
-                        request_id=approval_data.get("request_id"), mcp=mcp, **flags,
+                        request_id=approval_data.get("request_id"), mcp=mcp, **card_flags,
                     ),
                     "send_exec_approval scheduling error",
                 )

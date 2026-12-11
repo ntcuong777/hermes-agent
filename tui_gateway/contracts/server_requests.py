@@ -14,6 +14,7 @@ from pydantic import Field, model_validator
 from tools.tour_presets import TourPreset
 
 from .base import JsonValue, Params, Payload, Result, WireEnum
+from .common import ApprovalSuggestedChoice
 from .registry import event, server_request
 
 
@@ -215,6 +216,8 @@ class ApprovalRequestParams(ServerRequestParams):
     command: str = ""
     description: str = ""
     choices: list[ApprovalChoice] = Field(default_factory=list)
+    # A plugin's suggested answer, sent only when ``choices`` offers it: the card highlights it, nothing answers.
+    suggested: ApprovalSuggestedChoice | None = None
     allow_permanent: bool | None = None
     allow_session: bool | None = None
     smart_denied: bool | None = None

@@ -5667,6 +5667,17 @@
             "title": "Choices",
             "type": "array"
           },
+          "suggested": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApprovalSuggestedChoice"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "allow_permanent": {
             "anyOf": [
               {
@@ -5942,6 +5953,16 @@
         ],
         "title": "ApprovalResult",
         "type": "object"
+      },
+      "ApprovalSuggestedChoice": {
+        "description": "The answer a plugin suggests for one approval ask (``approval/suggested.py``): a highlight, never an\nanswer, and never ``deny``. Sent only when the card offers it.",
+        "enum": [
+          "once",
+          "session",
+          "always"
+        ],
+        "title": "ApprovalSuggestedChoice",
+        "type": "string"
       },
       "ArgumentMode": {
         "enum": [
@@ -28355,6 +28376,17 @@
             ],
             "default": null,
             "title": "Choices"
+          },
+          "suggested": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApprovalSuggestedChoice"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           },
           "tool_name": {
             "anyOf": [

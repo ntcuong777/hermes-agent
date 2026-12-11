@@ -3226,9 +3226,12 @@ export interface PendingApproval {
   allow_session?: boolean | null
   smart_denied?: boolean | null
   choices?: string[] | null
+  suggested?: ApprovalSuggestedChoice | null
   tool_name?: string | null
   [key: string]: unknown
 }
+/** The answer a plugin suggests for one approval ask (``approval/suggested.py``): a highlight, never an answer, and never ``deny``. Sent only when the card offers it. */
+export type ApprovalSuggestedChoice = 'once' | 'session' | 'always'
 export interface ApprovalReceivedParams {
   session_id: string
   profile?: string | null
@@ -6029,6 +6032,7 @@ export interface ApprovalRequestParams {
   command?: string
   description?: string
   choices?: ApprovalChoice[]
+  suggested?: ApprovalSuggestedChoice | null
   allow_permanent?: boolean | null
   allow_session?: boolean | null
   smart_denied?: boolean | null

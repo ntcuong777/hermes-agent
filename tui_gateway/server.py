@@ -652,6 +652,10 @@ def _approval_request_payload(data: dict | None) -> dict:
             if payload.get("allow_permanent") is not False:
                 choices.append("always")
         payload["choices"] = choices + ["deny"]
+    from approval.suggested import valid_suggested  # a highlight only: kept when this card offers it
+    pick = valid_suggested(payload.pop("suggested", None), payload["choices"])
+    if pick is not None:
+        payload["suggested"] = pick
     from gateway.run import _redact_approval_command  # description too: consent prompts carry MCP/vault text
     payload.update({k: _redact_approval_command(payload[k]) for k in ("command", "description", "path", "host", "label", "risk") if k in payload})
     return payload

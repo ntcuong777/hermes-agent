@@ -42,6 +42,7 @@ from approval.gateway_wait import _await_gateway_decision
 from approval.provenance import allowlisted_result, preapproved_result
 from approval.prompt import _present_with_selected_transport, _transport_choice, prompt_dangerous_approval
 from approval.smart import _smart_verdict
+from approval.suggested import valid_suggested
 
 logger = logging.getLogger(__name__)
 
@@ -1118,7 +1119,7 @@ def _ask_human(spec: _GateSpec, *, command: str, description: str,
                pattern_key: str, pattern_keys: list[str],
                session_key: str, approval_callback, is_cli: bool, is_gateway: bool,
                is_ask: bool, smart: bool = False, pending_body=None,
-               mcp_context: Optional[dict] = None) -> dict:
+               mcp_context: Optional[dict] = None, suggested: Optional[str] = None) -> dict:
     """Ask a human (after the optional guardian-LLM step) and turn the answer into the gate result.
 
     ``pattern_keys`` are what :func:`_persist_choice` stores on session/always; a smart-DENY
@@ -1128,6 +1129,9 @@ def _ask_human(spec: _GateSpec, *, command: str, description: str,
     A key in ``SMART_MANUAL_ONLY_DESCRIPTIONS`` (osascript that can discard the operator's unsaved
     work) skips the guardian: its APPROVE is not the consent of the person who owns that work
     (#141346). The human answer then covers this one command; session/always are not offered.
+
+    ``suggested`` (``approval.suggested``) rides in the gateway approval data when it is one of the choices this
+    ask offers. It is a highlight for the card: the answer still comes only from the person.
     """
     from agent.redact import redact_approval_display
 
@@ -1208,6 +1212,8 @@ def _ask_human(spec: _GateSpec, *, command: str, description: str,
             }
             if smart_denied:
                 data["smart_denied"] = True
+            if (pick := valid_suggested(suggested, ("once",) if one_shot else ("once", "session", "always"))):
+                data["suggested"] = pick
             if idle_lane:
                 data["idle"] = True
             if mcp_context:
@@ -1323,6 +1329,7 @@ def _run_approval_gate(
     cron_deny_message: str = "", single_query_deny_message: str = "", unattended_deny_message: str = "",
     autoapprove_log_prefix: str, fail_closed_when_no_human: bool = False, no_human_block_message: str = "",
     pattern_keys: list[str] | None = None, mcp_context: Optional[dict] = None, yolo_exempt: bool = False,
+    suggested: Optional[str] = None,
 ) -> dict:
     """Shared human-approval gate for a flagged action (tool call or write): decision core for
     :func:`request_tool_approval` and the file-tool write gates.
@@ -1338,7 +1345,8 @@ def _run_approval_gate(
     an explicit ``*_deny_message`` (the file-tool write gates word their own). ``pattern_keys``
     (default ``[pattern_key]``) are what a session/always answer persists. ``yolo_exempt``: skip
     only the yolo bypass (``_yolo_active``) for an action its source marked as an exception yolo
-    must still ask about; ``approvals.mode: off`` and every later step are unchanged.
+    must still ask about; ``approvals.mode: off`` and every later step are unchanged. ``suggested``: a plugin's
+    suggested answer, handed on to the ask (``approval.suggested``); it changes no step of the gate.
     """
     # Hardline blocks are the caller's job BEFORE this gate, so yolo here only skips the recoverable approval layer.
     if plugin_hook_yolo_exempt(yolo_exempt) or approval_context._get_approval_mode() == "off":
@@ -1389,7 +1397,7 @@ def _run_approval_gate(
         _ACTION_GATE, command=display_target, description=description, pattern_key=pattern_key,
         pattern_keys=pattern_keys or [pattern_key], session_key=session_key,
         approval_callback=approval_callback, is_cli=is_cli, is_gateway=is_gateway, is_ask=is_ask,
-        mcp_context=mcp_context,
+        mcp_context=mcp_context, **({"suggested": suggested} if suggested is not None else {}),
     )
 
 
@@ -1459,7 +1467,8 @@ def check_dangerous_command(command: str, env_type: str,
 
 
 def request_tool_approval(tool_name: str, reason: str, *, rule_key: str = "", approval_callback=None,
-                          args: Optional[dict] = None, yolo_exempt: bool = False) -> dict:
+                          args: Optional[dict] = None, yolo_exempt: bool = False,
+                          suggested: Optional[str] = None) -> dict:
     """Escalate an arbitrary tool call to the human-approval gate.
 
     Entry point for a plugin ``pre_tool_call`` hook returning ``{"action": "approve", ...}``:
@@ -1473,7 +1482,10 @@ def request_tool_approval(tool_name: str, reason: str, *, rule_key: str = "", ap
     MCP call is never blind. ``yolo_exempt``: the plugin marked this approve as an exception
     (``"yolo_exempt": True`` on the verdict) — process ``--yolo``, session ``/yolo`` and the
     unattended-turn bypass do not skip it; it goes to the normal human gate (and fails closed
-    where no human is present). Returns the ``check_dangerous_command`` result shape.
+    where no human is present). ``suggested``: the plugin's suggested answer (``"suggested"`` on the verdict),
+    once, session or always; the card highlights it when it is one of the offered choices
+    (``approval.suggested.valid_suggested``) and it never answers for the person.
+    Returns the ``check_dangerous_command`` result shape.
     """
     description = reason or f"Plugin requires approval for {tool_name}"
     if not rule_key:
@@ -1500,7 +1512,7 @@ def request_tool_approval(tool_name: str, reason: str, *, rule_key: str = "", ap
         fail_closed_when_no_human=True,
         no_human_block_message=(f"BLOCKED: {subject} but no interactive user or gateway is present "
                                 "to approve it. A plugin flagged this action for human confirmation."),
-        mcp_context=_plugin_rule_mcp_context(tool_name, args), yolo_exempt=yolo_exempt,
+        mcp_context=_plugin_rule_mcp_context(tool_name, args), yolo_exempt=yolo_exempt, suggested=suggested,
     )
 
 

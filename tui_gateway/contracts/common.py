@@ -219,6 +219,15 @@ TERMINAL_SUBAGENT_STATUSES = frozenset({
 })
 
 
+class ApprovalSuggestedChoice(WireEnum):
+    """The answer a plugin suggests for one approval ask (``approval/suggested.py``): a highlight, never an
+    answer, and never ``deny``. Sent only when the card offers it."""
+
+    once = "once"
+    session = "session"
+    always = "always"
+
+
 class PendingApproval(OpenModel):
     """One unresolved ``approval/gate.py`` gateway queue entry as ``server._approval_request_payload``
     renders it (command redacted; ``choices`` precomputed). The key set is owned by the approval tool."""
@@ -232,6 +241,7 @@ class PendingApproval(OpenModel):
     allow_session: bool | None = None
     smart_denied: bool | None = None
     choices: list[str] | None = None
+    suggested: ApprovalSuggestedChoice | None = None
     tool_name: str | None = None
 
 
