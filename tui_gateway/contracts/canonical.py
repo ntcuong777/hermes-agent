@@ -16,6 +16,7 @@ from pydantic import Field
 from .base import JsonValue, Params, Result
 from .common import McpServerStatus, OpenModel, PlanGauge, ProfileParams, ProjectRef, StatusField, Usage
 from .events import SkinPayload
+from .extensions import Extensions
 from .groups_bot_relay import (
     GroupsPeerInviteResult, GroupsPeerRegisterResult, GroupsPeerRevokeResult, RoomParams, RoomTaskReceipt,
 )
@@ -183,6 +184,8 @@ class SessionInventoryFields(Result):
     unknown_toolsets: list[str] | None = None  # main's "Unknown toolsets" warning, judged by the gateway
     # The resident agent's status-bar usage (``gateway/session_usage.py::snapshot_usage``); absent agentless.
     usage: Usage | None = None
+    # Plugin facts, one object per plugin id, bounded (``tui_gateway/contracts/extensions.py``); absent when no plugin answers.
+    extensions: Extensions | None = None
 
 
 class CanonicalClientLabel(Result):

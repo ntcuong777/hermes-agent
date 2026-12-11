@@ -10970,6 +10970,22 @@
             ],
             "default": null
           },
+          "extensions": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Extensions"
+          },
           "source": {
             "title": "Source",
             "type": "string"
@@ -11892,6 +11908,22 @@
               }
             ],
             "default": null
+          },
+          "extensions": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Extensions"
           },
           "desktop_protocol": {
             "const": "hermes-gateway-v1",
