@@ -390,6 +390,26 @@
       "upstream_commit": "67e4d22d83b242ecfb2807ed39e9696ba1b1b0d5",
       "upstream_release": "0.22.5"
     },
+    "crow-watch/live-tag": {
+      "ast_sha": "40df6705eebdccea00cae644ad484850b9a24beac1490200beed0b100e20a4ce",
+      "kind": "wrap",
+      "plugin": "crow-watch",
+      "reason": "tag a foreground output collector with a sink for the Watch live view (crow-watch)",
+      "target": "terminal_backends.environment_output:_new_output_collector",
+      "target_file": "terminal_backends/environment_output.py",
+      "upstream_commit": "84447581ed38b4d56e388ec1ce6783aac09ab88c",
+      "upstream_release": "1.0.0"
+    },
+    "crow-watch/live-tap": {
+      "ast_sha": "02ecf1dbcc8aa679c7b78bd26931ec50d0ecb8e9a8b0a6981b745f8d5a4f08e2",
+      "kind": "wrap",
+      "plugin": "crow-watch",
+      "reason": "hand each stored chunk of a foreground command to the Watch live view sink (crow-watch)",
+      "target": "terminal_backends.environment_output:_BoundedOutputCollector._store_locked",
+      "target_file": "terminal_backends/environment_output.py",
+      "upstream_commit": "84447581ed38b4d56e388ec1ce6783aac09ab88c",
+      "upstream_release": "1.0.0"
+    },
     "digest-dive/dive-command": {
       "ast_sha": "b6e48dcacb5f131e37c9ab9c3a6710d9d5822769a75de43c01f4fabd1d372966",
       "kind": "wrap",
