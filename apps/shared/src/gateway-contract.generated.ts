@@ -5174,6 +5174,7 @@ export interface SessionStats {
   provider: string
   fallback_model?: string | null
   plan_gauge?: PlanGauge | null
+  status_fields?: StatusField[] | null
   prompt_cache_warm_until?: number | null
 }
 export interface SessionAccountUsageParams {

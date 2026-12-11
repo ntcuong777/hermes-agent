@@ -43120,6 +43120,21 @@
             ],
             "default": null
           },
+          "status_fields": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/StatusField"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Status Fields"
+          },
           "prompt_cache_warm_until": {
             "anyOf": [
               {

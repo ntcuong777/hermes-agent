@@ -14,7 +14,7 @@ from typing import Literal
 from pydantic import Field
 
 from .base import JsonValue, Params, Result
-from .common import McpServerStatus, OpenModel, PlanGauge, ProfileParams, ProjectRef, Usage
+from .common import McpServerStatus, OpenModel, PlanGauge, ProfileParams, ProjectRef, StatusField, Usage
 from .events import SkinPayload
 from .groups_bot_relay import (
     GroupsPeerInviteResult, GroupsPeerRegisterResult, GroupsPeerRevokeResult, RoomParams, RoomTaskReceipt,
@@ -265,6 +265,8 @@ class SessionStats(Result):
     provider: str
     fallback_model: str | None = None
     plan_gauge: PlanGauge | None = None
+    # ``tui_gateway/status_bar_fields.py::status_bar_fields``: plugin status-bar segments (hook ``transform_status_bar_fields``), as ``Usage`` types them.
+    status_fields: list[StatusField] | None = None
     # ``agent/prompt_cache_clock.py::prompt_cache_warm_until``: epoch seconds; absent = unknown.
     prompt_cache_warm_until: float | None = None
 
