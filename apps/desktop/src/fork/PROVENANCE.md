@@ -21,6 +21,10 @@ Contents:
   `app/session/hooks/use-message-stream/gateway-event/approval-request.ts` (the `approval` server request; it
   sat in `server-requests.ts` until upstream moved the handler in the 0.23.4 sync) and in `store/prompts.ts`
   (the type field, the raw field, and the restore of a pending approval).
+- `approval-suggested.ts`: reads an approval's `suggested` choice (once, session or always, only when the card offers it) and
+  gives the card its highlight. Carriers: one `suggestedField(...)` line in `approval-request.ts` and in `store/prompts.ts` (plus
+  its type, raw field and import lines), pinned in `CARRIERS`. The core `approval.tsx` carries the card change, so the lock records
+  the fork's own core text (`snapshot_kind: fork-core`).
 - `composer-prefill.ts`: composer prefill routing, carried by `requestComposerPrefill(...)` lines in
   `app/session/hooks/use-prompt-actions/slash.ts` and `slash-session-commands.ts`.
 - `markdown-fence.ts`, `markdown-fence-slot.tsx` (C243): the `markdown.fences` contribution area. A plugin claims a
