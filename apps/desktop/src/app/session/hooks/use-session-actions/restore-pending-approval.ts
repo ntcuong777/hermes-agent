@@ -1,3 +1,4 @@
+import { suggestedField } from '@/fork/approval-suggested' // fork: suggested approval choice carrier
 import { $gateway } from '@/store/gateway'
 import { approvalKindFields, isCommandApproval, receiveApprovalRequest, replayPendingApproval } from '@/store/prompts'
 import type { SessionResumeResult } from '@/types/hermes'
@@ -25,6 +26,7 @@ export function restorePendingApproval(response: SessionResumeResult, sessionId:
     requestId: typeof pending.request_id === 'string' ? pending.request_id : undefined,
     sessionId,
     smartDenied: pending.smart_denied === true,
+    ...suggestedField(pending.suggested), // fork: suggested approval choice carrier
     ...kindFields
   })
   void replayPendingApproval($gateway.get(), sessionId).catch(() => undefined)

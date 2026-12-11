@@ -916,6 +916,8 @@ export interface SessionResumeResult {
     description?: string
     request_id?: string
     smart_denied?: boolean
+    /** A plugin's suggested choice (`ApprovalSuggestedChoice`); the store keeps it only when valid. */
+    suggested?: string | null
   }
   // Server→client requests still unanswered for this session (clarify, sudo,
   // vault prompts, …). The shared channel re-delivers them to the request

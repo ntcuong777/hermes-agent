@@ -74,3 +74,48 @@ describe('restorePendingApproval', () => {
     ])
   })
 })
+
+describe('restorePendingApproval suggested', () => {
+  const base = { command: 'git push', description: 'push', request_id: 'apr-9' }
+
+  it('absent_changes_nothing: no suggested key on the restored card', () => {
+    restorePendingApproval(resumed(base), 's1')
+
+    expect(sessionApprovalRequests('s1').get()[0]).not.toHaveProperty('suggested')
+  })
+
+  it('restores a valid suggestion and drops an invalid one', () => {
+    restorePendingApproval(resumed({ ...base, suggested: 'session' }), 's1')
+    expect(sessionApprovalRequests('s1').get()[0]).toMatchObject({ suggested: 'session' })
+
+    clearAllPrompts()
+    restorePendingApproval(resumed({ ...base, suggested: 'forever' }), 's1')
+    expect(sessionApprovalRequests('s1').get()[0]).not.toHaveProperty('suggested')
+  })
+})
+
+describe('approval.pending replay suggested', () => {
+  it('keeps a valid suggestion on a card the sender lists, drops an invalid one', async () => {
+    $gateway.set({
+      request: async (method: string) =>
+        method === 'approval.pending'
+          ? {
+              approvals: [
+                { command: 'a', request_id: 'list-1', suggested: 'always' },
+                { command: 'b', request_id: 'list-2', suggested: 'deny' },
+                { command: 'c', request_id: 'list-3' }
+              ]
+            }
+          : {}
+    } as never)
+
+    restorePendingApproval(resumed({ command: 'z', description: 'z', request_id: 'snap-1' }), 's1')
+
+    await vi.waitFor(() => expect(sessionApprovalRequests('s1').get().length).toBeGreaterThanOrEqual(3))
+    const byId = Object.fromEntries(sessionApprovalRequests('s1').get().map(r => [r.requestId, r]))
+
+    expect(byId['list-1']).toMatchObject({ suggested: 'always' })
+    expect(byId['list-2']).not.toHaveProperty('suggested')
+    expect(byId['list-3']).not.toHaveProperty('suggested')
+  })
+})

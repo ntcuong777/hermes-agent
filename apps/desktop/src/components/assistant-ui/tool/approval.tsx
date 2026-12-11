@@ -31,6 +31,7 @@ import {
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { Tip } from '@/components/ui/tooltip'
+import { suggestedApprovalChoice } from '@/fork/approval-suggested' // fork: suggested approval choice
 import { useI18n } from '@/i18n'
 import { triggerHaptic } from '@/lib/haptics'
 import { ChevronDown, Loader2 } from '@/lib/icons'
@@ -395,6 +396,8 @@ const AccessApprovalCard: FC<ApprovalCardProps> = ({ request, total, position, s
   const present = stack.active
   const busy = submitting !== null || !present || stack.busy
   const allowAlways = request.choices ? request.choices.includes('always') : request.allowPermanent !== false
+  // A plugin may suggest once or always: only the highlight moves (the primary variant), never the order or the dialog.
+  const suggested = suggestedApprovalChoice(request, allowAlways ? ['once', 'always'] : ['once'])
 
   // The reason field closes with focus in it: hand focus back to where the user
   // was before Deny, else to Deny itself.
@@ -453,14 +456,26 @@ const AccessApprovalCard: FC<ApprovalCardProps> = ({ request, total, position, s
             {copy.deny}
           </Button>
           {allowAlways && (
-            <Button disabled={busy} onClick={() => setConfirmAlways(true)} size="sm" variant="secondary">
+            <Button
+              data-suggested={suggested === 'always' ? suggested : undefined}
+              disabled={busy}
+              onClick={() => setConfirmAlways(true)}
+              size="sm"
+              variant={suggested === 'always' ? 'default' : 'secondary'}
+            >
               {copy.alwaysAllowMenu}
             </Button>
           )}
           {/* No Enter shortcut here: this card can outlive its turn, and an Enter meant for something else must
               not allow a folder or a site. Enter on the focused button still presses it. */}
           <Tip label={copy.allowHint}>
-            <Button disabled={busy} onClick={() => void respond('once')} size="sm">
+            <Button
+              data-suggested={suggested === 'once' ? suggested : undefined}
+              disabled={busy}
+              onClick={() => void respond('once')}
+              size="sm"
+              variant={suggested === 'always' ? 'secondary' : 'default'}
+            >
               {submitting === 'once' ? <Loader2 className="size-3 animate-spin" /> : copy.allow}
             </Button>
           </Tip>
@@ -578,6 +593,15 @@ const CommandApprovalCard: FC<ApprovalCardProps> = ({ request, total, position, 
   const allowSession = choices ? choices.includes('session') : true
   const allowAlways = choices ? choices.includes('always') : allowPermanent
   const hasMoreOptions = allowSession || allowAlways
+  // A plugin may suggest session or always: that choice becomes the primary button (a highlight, never an answer),
+  // Run moves into the menu, and Always still opens its confirm dialog. Absent or not offered: Run, as before.
+  const suggested = suggestedApprovalChoice(request, [
+    'once',
+    ...(allowSession ? (['session'] as const) : []),
+    ...(allowAlways ? (['always'] as const) : [])
+  ])
+
+  const primary = suggested ?? 'once'
   const hasCommand = request.command.trim().length > 0
   // A plugin `approve` rule escalates through the same gate with a synthetic
   // display target (`<tool> (plugin approval rule)`) while the real command /
@@ -622,15 +646,18 @@ const CommandApprovalCard: FC<ApprovalCardProps> = ({ request, total, position, 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button aria-label={copy.moreOptions} disabled={busy} size="sm" variant="secondary">
-                {copy.alwaysAllowMenu}
+                {primary === 'once' ? copy.alwaysAllowMenu : null}
                 <ChevronDown className="size-3" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-44">
-              {allowSession && (
+              {primary !== 'once' && (
+                <DropdownMenuItem onSelect={() => void respond('once')}>{copy.run}</DropdownMenuItem>
+              )}
+              {allowSession && primary !== 'session' && (
                 <DropdownMenuItem onSelect={() => void respond('session')}>{copy.allowSession}</DropdownMenuItem>
               )}
-              {allowAlways && (
+              {allowAlways && primary !== 'always' && (
                 <DropdownMenuItem
                   onSelect={() => {
                     // Defer one tick so the menu fully unmounts before the dialog
@@ -648,8 +675,22 @@ const CommandApprovalCard: FC<ApprovalCardProps> = ({ request, total, position, 
             </DropdownMenuContent>
           </DropdownMenu>
         )}
-        <Button data-approval-run="" disabled={busy} onClick={() => void respond('once')} size="sm">
-          {submitting === 'once' ? <Loader2 className="size-3 animate-spin" /> : copy.run}
+        <Button
+          data-approval-run=""
+          data-suggested={suggested}
+          disabled={busy}
+          onClick={() => (primary === 'always' ? setConfirmAlways(true) : void respond(primary))}
+          size="sm"
+        >
+          {submitting === primary ? (
+            <Loader2 className="size-3 animate-spin" />
+          ) : primary === 'session' ? (
+            copy.allowSession
+          ) : primary === 'always' ? (
+            copy.alwaysAllowMenu
+          ) : (
+            copy.run
+          )}
           <span className="opacity-60">↵</span>
         </Button>
       </div>

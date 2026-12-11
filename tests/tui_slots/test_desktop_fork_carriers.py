@@ -29,6 +29,9 @@ CARRIERS = (
      "f4b2f48bb457773d5112acf118848b659d2dc0da", (
          ("", "import { parseApprovalMcp } from '@/fork/approval-mcp' // fork: approvalCard MCP context carrier\n"),
          ("", "    mcp: parseApprovalMcp(p.mcp),\n"),
+         # suggested approval choice: a fork module reads it, one carrier line each (store/prompts.ts too).
+         ("", "import { suggestedField } from '@/fork/approval-suggested' // fork: suggested approval choice carrier\n"),
+         ("", "    ...suggestedField(p.suggested), // fork: suggested approval choice carrier\n"),
      )),
     # The handler lived here before upstream moved it: nothing of the fork may remain.
     ("app/session/hooks/use-message-stream/gateway-event/server-requests.ts",
@@ -61,6 +64,12 @@ CARRIERS = (
          ("", "  mcp?: ApprovalMcpContext // fork: approvalCard MCP context (parsed in fork/approval-mcp)\n"),
          ("", "  mcp?: unknown // fork: approvalCard MCP context carrier (parseApprovalMcp)\n"),
          ("", "        mcp: parseApprovalMcp(pending.mcp), // fork: approvalCard MCP context carrier\n"),
+         ("", "import { type ApprovalSuggestedChoice, suggestedField } from '@/fork/approval-suggested'"
+              " // fork: suggested approval choice carrier\n"),
+         ("", "  suggested?: ApprovalSuggestedChoice // fork: a plugin's suggested choice, a highlight only"
+              " (fork/approval-suggested)\n"),
+         ("", "  suggested?: unknown // fork: suggested approval choice carrier (suggestedField)\n"),
+         ("", "        ...suggestedField(pending.suggested), // fork: suggested approval choice carrier\n"),
      )),
     # markdown.fences seam (C243): a plugin draws a claimed fence language; the stock block is the child.
     ("components/assistant-ui/markdown-text.tsx",

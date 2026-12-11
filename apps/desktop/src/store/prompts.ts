@@ -1,6 +1,7 @@
 import { atom, computed, type ReadableAtom } from 'nanostores'
 
 import { parseApprovalMcp, type ApprovalMcpContext } from '@/fork/approval-mcp' // fork: approvalCard MCP context carrier
+import { type ApprovalSuggestedChoice, suggestedField } from '@/fork/approval-suggested' // fork: suggested approval choice carrier
 
 import { $clarifyRequest, $clarifyRequests } from './clarify'
 import { isSessionGone, isSessionGoneForBackgroundPolling, markSessionGone } from './runtime-gone'
@@ -98,6 +99,7 @@ export interface ApprovalRequest extends KeyedPrompt {
   risk?: string
   serverRequestId?: string
   smartDenied?: boolean
+  suggested?: ApprovalSuggestedChoice // fork: a plugin's suggested choice, a highlight only (fork/approval-suggested)
   /** The folder (`access`) or site (`network`) the card names. */
   target?: ApprovalTarget
 }
@@ -228,6 +230,7 @@ interface PendingApprovalPayload {
   request_id?: unknown
   risk?: unknown
   smart_denied?: boolean
+  suggested?: unknown // fork: suggested approval choice carrier (suggestedField)
 }
 
 export interface SudoRequest extends KeyedPrompt {
@@ -483,6 +486,7 @@ export async function replayPendingApproval(gateway: ApprovalGateway | null, ses
         requestId: pending.request_id,
         sessionId,
         smartDenied: pending.smart_denied === true,
+        ...suggestedField(pending.suggested), // fork: suggested approval choice carrier
         ...approvalKindFields(pending as Record<string, unknown>)
       })
     })

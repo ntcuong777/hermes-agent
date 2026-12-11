@@ -14,6 +14,7 @@ import {
 } from '@/store/prompts'
 import { rememberServerRequest } from '@/store/server-requests'
 import { parseApprovalMcp } from '@/fork/approval-mcp' // fork: approvalCard MCP context carrier
+import { suggestedField } from '@/fork/approval-suggested' // fork: suggested approval choice carrier
 
 import { declineIfSessionStopped, type Handler, markNeedsInput, str } from './server-request-context'
 
@@ -55,6 +56,7 @@ export const approval: Handler = ctx => {
     serverRequestId: request.id,
     sessionId: sessionId || null,
     smartDenied: p.smart_denied === true,
+    ...suggestedField(p.suggested), // fork: suggested approval choice carrier
     ...kindFields
   }
 
