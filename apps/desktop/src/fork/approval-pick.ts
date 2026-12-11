@@ -7,6 +7,6 @@ export const PendingApprovalStack = forkSlot(
   'approvalCard',
   StockPendingApprovalStack,
   ForkPendingApprovalStack,
-  '49b77eba0a4861d9a3b292808210a0173b3b300f7137eceae4d9ca226125622c',
+  'cf7e59eb8fd22da1cf444f20704a19641a0809bdf45a5f89f5e208d7e5d73b36',
   'skip' // rule 6.9: the approval card never runs a copy written against a changed upstream card
 )

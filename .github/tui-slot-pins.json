@@ -2,11 +2,13 @@
   "slots": {
     "approvalPrompt": {
       "plugin": "tui-approval",
-      "reason": "expand/scroll, description title and the structured MCP body on the approval panel (rule 6.9)",
-      "sha": "ab0fd7fa7721cb224ddf85360929f4a7bd62041f86ec3c74e78c40af7a4edc36",
+      "reason": "suggested approval choice: preselect a valid offered suggestion, Enter twice for suggested always; the core prompt carries the same change, so the snapshot is the fork's core text",
+      "sha": "9ea6f0a3db45acf1f06de4020dc0db91fc102518f0e1769bd53a77e16746c730",
+      "snapshot_commit": "54ecf5e841d773a3500e22a799ed273d6cd27358",
+      "snapshot_kind": "fork-core",
       "symbols": [],
       "target_file": "ui-tui/src/components/prompts.tsx",
-      "upstream_commit": "67e4d22d83b242ecfb2807ed39e9696ba1b1b0d5"
+      "upstream_commit": "84447581ed38b4d56e388ec1ce6783aac09ab88c"
     },
     "canonical.mutate": {
       "plugin": "tui-lane",
