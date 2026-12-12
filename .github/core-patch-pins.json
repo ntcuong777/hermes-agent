@@ -480,6 +480,16 @@
       "upstream_commit": "4ca1d3b7596d75d325c14b031b00f17092dfce23",
       "upstream_release": "0.23.4"
     },
+    "empty-monitor-skip/empty-monitor-output-skips-agent": {
+      "ast_sha": "ae77c463ce1d91c6b714742f81f3f44df34e35174af4e129475c4b6e79577a86",
+      "kind": "wrap",
+      "plugin": "empty-monitor-skip",
+      "reason": "a monitor script that printed nothing wakes no model",
+      "target": "cron.monitor:check_monitor",
+      "target_file": "cron/monitor.py",
+      "upstream_commit": "84447581ed38b4d56e388ec1ce6783aac09ab88c",
+      "upstream_release": "1.0.0"
+    },
     "execute-preview/execute-preview": {
       "ast_sha": "c5372bde65ceccf44e3aa2ffe50b253f7d02a299a44d54da4d8834ade2897f37",
       "kind": "replace",
