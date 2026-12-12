@@ -1040,6 +1040,16 @@
       "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
       "upstream_release": "0.23.2"
     },
+    "section-split/section-aware-chunking": {
+      "ast_sha": "45a9b77f065fd3e4835d9d5eba979b2cf3e3ecfd8ef598f7367b001bcbef5be0",
+      "kind": "wrap",
+      "plugin": "section-split",
+      "reason": "cut long digests between items and labelled parts, repeating the item title; other text unchanged",
+      "target": "gateway.platforms.base_chunking:chunk_markdown_message",
+      "target_file": "gateway/platforms/base_chunking.py",
+      "upstream_commit": "84447581ed38b4d56e388ec1ce6783aac09ab88c",
+      "upstream_release": "1.0.0"
+    },
     "skills-staging/replay-apply-pending": {
       "ast_sha": "a036a1fc7df52a19ec3a619daa42f96f6bdf29b5098f6127277a52eaab3d2e92",
       "kind": "replace",
