@@ -577,11 +577,13 @@ class CredentialPoolSelectionMixin:
         from agent.credential_pool import credential_pool_entry_serves_endpoint
         with self._lock:  # the current entry, else the first available; with ``model``: the current one if available
             current = self._current_unlocked()
-            if current is not None and model is None and (
+            pinned = _pin_for(self.provider, self._entries)[0]
+            if current is not None and model is None and pinned in (None, current.id) and (
                 endpoint_url is None or credential_pool_entry_serves_endpoint(current, endpoint_url)
             ):
                 return current
             available = _serving(self._available_entries(model=model)[0], endpoint_url)
+            available = _pin_for(self.provider, available)[1]
             return next((e for e in available if current and e.id == current.id), next(iter(available), None))
 
     def reclaim(self, credential_id: str, *, model: Optional[str] = None) -> Optional[PooledCredential]:

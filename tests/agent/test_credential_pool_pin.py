@@ -83,3 +83,14 @@ def test_without_a_consumer_leases_and_reclaims_are_unchanged():
         assert pool.reclaim("a").id == "a"
         assert pool.acquire_lease("b") == "b"
         assert pool.acquire_lease() == "a"
+
+
+def test_peek_never_answers_with_another_account():
+    pool = _pool("a", "b")
+    assert pool.peek().id == "a"
+    with hook(["b"]):
+        assert pool.peek().id == "b"
+    with hook(["gone"]):
+        assert pool.peek() is None
+    with patch("hermes_cli.lifecycle.has_hook", return_value=False):
+        assert pool.peek().id == "a"
