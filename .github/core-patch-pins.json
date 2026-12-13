@@ -70,6 +70,26 @@
       "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
       "upstream_release": "0.23.4"
     },
+    "approval-idle/held-orphan": {
+      "ast_sha": "f4dd9f5bebaf05aa956cd7fc9060b1e7c65859567af2043d318823f847fb7079",
+      "kind": "wrap",
+      "plugin": "approval-idle",
+      "reason": "a session with a parked card or a running child is not ended when its screen drops",
+      "target": "gateway.session_viewer_close:_fire_orphan_close",
+      "target_file": "gateway/session_viewer_close.py",
+      "upstream_commit": "1b023c483be5048c91d793397149ea4b42361aa0",
+      "upstream_release": "1.0.3"
+    },
+    "approval-idle/held-retire": {
+      "ast_sha": "3143916dc2b0667228fabe7a52bfd979bc07de7d6d0207f8bf5356f492123e4e",
+      "kind": "wrap",
+      "plugin": "approval-idle",
+      "reason": "a session with a parked card or a running child is not retired from memory",
+      "target": "gateway.session_retirement:_pinned",
+      "target_file": "gateway/session_retirement.py",
+      "upstream_commit": "1b023c483be5048c91d793397149ea4b42361aa0",
+      "upstream_release": "1.0.3"
+    },
     "approval-idle/idle-delivery": {
       "ast_sha": "805107a1650599b63bd09ddcd608e125e3e4ac62fdb5b80e5f41373a5a36f5d5",
       "kind": "replace",
@@ -89,6 +109,36 @@
       "target_file": "gateway/run_turn_runner.py",
       "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
       "upstream_release": "0.23.4"
+    },
+    "approval-idle/kept-process": {
+      "ast_sha": "2a623a811aa04cac6d995c5feaf14479abc860621495275ec76d489e0dc30ca9",
+      "kind": "wrap",
+      "plugin": "approval-idle",
+      "reason": "a child's persist_on_release process is not listed as terminated",
+      "target": "agent.subagents.child_run:_ChildRun.account_background_processes",
+      "target_file": "agent/subagents/child_run.py",
+      "upstream_commit": "1b023c483be5048c91d793397149ea4b42361aa0",
+      "upstream_release": "1.0.3"
+    },
+    "approval-idle/kept-process-notice": {
+      "ast_sha": "335a9b379d08f44b662eede9a0e56e4f10af5a9147d0df6e25dfb3a13861cbde",
+      "kind": "wrap",
+      "plugin": "approval-idle",
+      "reason": "say a kept child process still runs and is not handed off",
+      "target": "agent.completion_notices.rendering:_process_accounting_lines",
+      "target_file": "agent/completion_notices/rendering.py",
+      "upstream_commit": "1b023c483be5048c91d793397149ea4b42361aa0",
+      "upstream_release": "1.0.3"
+    },
+    "approval-idle/parked-lane": {
+      "ast_sha": "d642f26a08d2697f899af636b73ab5d5ce46c26f52409e28015954b5f36b3db0",
+      "kind": "wrap",
+      "plugin": "approval-idle",
+      "reason": "a background child's ask on a local session is parked for a screen instead of refused",
+      "target": "approval.notify_lease:acquire",
+      "target_file": "approval/notify_lease.py",
+      "upstream_commit": "1b023c483be5048c91d793397149ea4b42361aa0",
+      "upstream_release": "1.0.3"
     },
     "chat-workspaces/cwd-help": {
       "ast_sha": "3a66fd7adb0007f6284aaa2d62f004c59546a25d33a904f46609279a23d26895",
