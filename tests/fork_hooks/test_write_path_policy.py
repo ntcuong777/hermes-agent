@@ -12,7 +12,7 @@ import time
 import pytest
 
 from agent.file_safety import deny_key
-from tools import file_tools_write_guards as guards
+from tools.builtin.files import guards
 from tools import write_path_policy as wpp
 
 
@@ -116,7 +116,7 @@ def test_the_callback_sees_the_documented_fields(register, world):
 
 
 def test_write_file_reaches_the_other_guards_once_a_path_is_allowed(register, world):
-    from tools.file_tools import write_file_tool
+    from tools.builtin.files.tool import write_file_tool
 
     register(wpp.HOOK, _allow_under(world.repo.resolve()))
     result = json.loads(write_file_tool(str(world.repo / "scripts" / "daily.sh"), "#!/bin/sh\necho hi\n"))

@@ -5,7 +5,7 @@ One hook, called (without arguments beyond ``context_length``) where the limits 
 * ``agent/tool_executor.py::_budget_for_agent``: :func:`apply_budget_limits` on upstream's
   ``budget_for_context_window`` result (``result_size_chars``, ``turn_budget_chars``,
   ``preview_size_chars``);
-* ``tools/tool_result_storage.py::cleanup_spillover_cache``: :func:`spill_age_hours`
+* ``tools/results.py::cleanup_spillover_cache``: :func:`spill_age_hours`
   (``spillover_max_age_hours``);
 * ``tools/terminal_tool_result.py::_redact_spill_file``: :func:`redact_spill` (``redact_spill``).
 

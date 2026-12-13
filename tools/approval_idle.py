@@ -10,11 +10,11 @@ the parent's viewers (TUI, Desktop) anyway:
 * a caller that wants the lane wraps its ask in ``idle_ask()``. Every other approval, in or out of a
   turn, keeps today's behaviour. Inside the context, the lane is the delivery path when no turn
   notifier is registered; when one is, the ask still rides the turn notifier but is flagged ``idle``
-  so the turn-end sweep (``tools.approval.unregister_gateway_notify``) leaves it waiting — a child
+  so the turn-end sweep (``approval.gate.unregister_gateway_notify``) leaves it waiting — a child
   that asked mid-turn outlives that turn.
 
 An entry that rides this lane is flagged ``idle`` so the turn-end sweep
-(``tools.approval.unregister_gateway_notify``) leaves it waiting for its answer.
+(``approval.gate.unregister_gateway_notify``) leaves it waiting for its answer.
 """
 
 from __future__ import annotations

@@ -22,9 +22,10 @@ def test_only_the_write_policy_fails_closed():
 def test_the_old_fork_code_is_gone_from_core():
     from agent import agent_init, chat_completion_helpers
     from hermes_cli.config_defaults import DEFAULT_CONFIG
-    from tools import file_tools_write_guards, results as budget_config, results as tool_output_limits
+    from tools import results as budget_config, results as tool_output_limits
+    from tools.builtin.files import guards
 
-    assert not hasattr(file_tools_write_guards, "_system_path_allow_roots")
+    assert not hasattr(guards, "_system_path_allow_roots")
     assert not hasattr(budget_config, "configured_budget_int")
     assert not hasattr(tool_output_limits, "redact_spill_enabled")
     assert not hasattr(chat_completion_helpers, "_reply_capped_max_tokens")
@@ -35,12 +36,13 @@ def test_the_old_fork_code_is_gone_from_core():
 
 def test_each_call_site_is_one_line():
     from agent import chat_completion_helpers, tool_executor
-    from tools import file_tools_write_guards, results as tool_result_storage, terminal_tool_result
+    from tools import results as tool_result_storage, terminal_tool_result
+    from tools.builtin.files import guards
 
     def count(module, needle):
         return inspect.getsource(module).count(needle)
 
-    assert count(file_tools_write_guards, "write_path_policy.system_path_denied(") == 1
+    assert count(guards, "write_path_policy.system_path_denied(") == 1
     assert count(tool_executor, "tool_result_limits.apply_budget_limits(") == 1
     assert count(tool_result_storage, "tool_result_limits.spill_age_hours(") == 1
     assert count(terminal_tool_result, "tool_result_limits.redact_spill()") == 1

@@ -93,15 +93,17 @@ def test_tool_executor_is_upstream_except_the_spec_04_hook():
 # display.py, tool_dispatch_helpers.py, and agent_runtime_helpers.py updated to origin/main blobs
 # (all verified byte-identical to origin/main).
 # 2026-12-09 upstream sync to 84447581ed3: the six reverted files below re-pinned to main's blobs (byte-identical).
+# 2026-12-13 upstream sync to 1b023c483b: turn_tool_round.py, display.py, tool_dispatch_helpers.py and
+# agent_runtime_helpers.py re-pinned to origin/main blobs (the fork's files are byte-identical).
 REVERTED_FILES_UPSTREAM_BLOBS = (
     ("agent/checkpoints/manager.py", "d013cb6ba7bb08163cb5681fe8d0f0e743ae0320"),
     ("hermes_cli/terminal_notify.py", "83c9430096682233376e2a6d29a1418174695a6d"),
-    ("agent/turn_tool_round.py", "8b41d40710c57e321d41fdf33ff2b51ecf06e02b"),
+    ("agent/turn_tool_round.py", "81dff12609dc6ae17eb835fa3831f8f9e50bf07a"),
     ("agent/turn_tool_validation.py", "dba5fe975da313d76ff49c20f05cbce5bc98081d"),
     ("cron/scheduler_script.py", "f238f6c0c5bdd9795fb3deb16cecc8e0cf20c780"),
-    ("agent/display.py", "4476767aef008765c9446fc09ba76c4cce9e7de9"),
-    ("agent/tool_dispatch_helpers.py", "c7a5e0dc2ca4878f9b2ab243f532a5ee567da0a4"),
-    ("agent/agent_runtime_helpers.py", "5bea8192c49874f5bc70faee5e91a6c2213358ee"),
+    ("agent/display.py", "ed5a6b44393ed25de2186856f1dd5f59315c3eea"),
+    ("agent/tool_dispatch_helpers.py", "f69192f32ba4f8c65f67c10d2ed55ec579af55e6"),
+    ("agent/agent_runtime_helpers.py", "949e74fe8ee1c389e29bcf400c06f9badee8cd78"),
 )
 
 

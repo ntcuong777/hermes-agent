@@ -18,7 +18,7 @@ environment: upstream behaviour, and the patch is inert for everyone who never s
 the key.
 
 P7 (local-wall overlay). Lives beside ``_build_local_env`` in
-``tools.terminal_tool_backends.py``, which calls :func:`walled_local_environment`
+``terminal_backends/backends.py``, which calls :func:`walled_local_environment`
 before the in-tree builder.
 """
 

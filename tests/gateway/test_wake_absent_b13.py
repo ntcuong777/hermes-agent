@@ -17,13 +17,13 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 
-# git blob ids of the four files at upstream main 84447581ed3 (the sync that moved the upstream base; they were
-# at 4ca1d3b7596 before it, 67e4d22d83b before that). Equal blobs mean equal bytes.
+# git blob ids of the four files at upstream main 1b023c483b (the sync that moved the upstream base; they were
+# at 84447581ed3 before it, 4ca1d3b7596 before that). Equal blobs mean equal bytes.
 UPSTREAM_BLOBS = {
-    "gateway/session_automation.py": "eac3e09a04a80af6f9a978c2269ba78e9a6b44f3",
+    "gateway/session_automation.py": "6eaea8153e01fcaa19eb96949343e2e51c7252da",
     "gateway/session_ingress_context.py": "8380137e437892406f063bd6d3088cdbd235e437",
-    "gateway/session_local_recovery.py": "c55f125b57e54ddc2eaf19612ee9e635df0bad3e",
-    "gateway/run_notifications.py": "223050428dae52ceba18f752923978604bec6bcb",
+    "gateway/session_local_recovery.py": "557115127728269dcf5e81355de27ae4cbd17a90",
+    "gateway/run_notifications.py": "fdde2505c2dc236a64102715fc3f33b44f6790af",
 }
 
 

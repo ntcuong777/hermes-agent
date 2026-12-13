@@ -154,8 +154,10 @@ def _discord_view(monkeypatch, **kwargs):
     items = {name: SimpleNamespace(style=style, label=name, style_name=name)
              for name, style in (("allow_once", "green"), ("allow_session", "grey"), ("allow_always", "blurple"),
                                  ("deny", "red"))}
-    for name, item in items.items():
-        monkeypatch.setattr(ExecApprovalView, name, item, raising=False)
+    # Installed on the instance, before the card's own removals and highlight: a real discord.py View sets one
+    # instance attribute per button, which would hide class attributes (the mocked View sets none).
+    monkeypatch.setattr(ExecApprovalView, "_localize_buttons", lambda self, **_labels: self.__dict__.update(items),
+                        raising=False)
     ExecApprovalView(session_key="s", allowed_user_ids=set(), **kwargs)
     return items, removed
 

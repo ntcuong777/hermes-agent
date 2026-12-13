@@ -1,6 +1,6 @@
 """``resolve_write_policy``: plugins vote on the paths write_file / patch would write (fork-owned).
 
-Called once per write check from ``tools/file_tools_write_guards.py::_check_sensitive_path`` in place
+Called once per write check from ``tools/builtin/files/guards.py::_check_sensitive_path`` in place
 of upstream's system-prefix test. Each candidate path of the write (its resolved realpath and its
 normalized expansion, the two upstream checks) goes to every ``resolve_write_policy`` callback with
 ``path``, ``requested_path`` (as the tool was given it), ``op`` (``"write"``), ``task_id`` and
