@@ -6,7 +6,7 @@ from agent.credential_pool_admin import CredentialPoolAdminMixin
 from agent.credential_pool_model_cooldowns import CredentialPoolModelCooldownMixin, model_cooldown_until
 from agent.credential_pool_errors import (
     COOLDOWN_KIND_TRANSIENT, _normalize_error_context, bench_fields, redact_error_text, transient_bench_seconds)
-from agent.credential_pool_selection import CredentialPoolSelectionMixin, _endpoint_scope, _serving, borrowed_pool_root, persisted_row, seen_in_store
+from agent.credential_pool_selection import CredentialPoolSelectionMixin, _endpoint_scope, _pin_for, _serving, borrowed_pool_root, persisted_row, seen_in_store
 from agent.credential_pool_timestamps import _parse_absolute_timestamp, singleton_predates_entry
 from agent.custom_entry_pool import bare_custom_owns_keyed_pool
 
@@ -2162,11 +2162,16 @@ class CredentialPool(CredentialPoolSelectionMixin, CredentialPoolAdminMixin, Cre
     ) -> tuple[Optional[str], list[PooledCredential]]:
         with self._lock:
             if credential_id:
+                entry = self._find(lambda e: e.id == credential_id)
+                pinned = _pin_for(self.provider, [entry] if entry else [])[0]  # fork: resolve_credential_pin hook
+                if pinned and pinned != credential_id:
+                    return None, []
                 self._active_leases[credential_id] = self._active_leases.get(credential_id, 0) + 1
                 self._current_id = credential_id
                 return credential_id, []
 
             available, pending_refresh = self._available_entries(clear_expired=True, refresh=True)
+            available = _pin_for(self.provider, available)[1]  # fork: resolve_credential_pin hook
             if not available:
                 return None, pending_refresh
 

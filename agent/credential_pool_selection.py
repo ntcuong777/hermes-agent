@@ -595,6 +595,7 @@ class CredentialPoolSelectionMixin:
             self._refresh_pending_entries([e for e in pending if e.id == credential_id])
         with self._lock, self._store_synced():
             available = self._available_entries(clear_expired=True, refresh=True, model=model)[0]
+            available = _pin_for(self.provider, available)[1]
         return next((e for e in available if e.id == credential_id), None)
 
 

@@ -50,3 +50,36 @@ def test_a_failing_hook_leaves_the_pool_unpinned():
             patch("hermes_cli.lifecycle.invoke_hook", side_effect=RuntimeError("x")):
         pinned, kept = _pin_for("openai-codex", entries("a"))
     assert pinned is None and [e.id for e in kept] == ["a"]
+
+
+def _pool(*ids):
+    from agent.credential_pool import CredentialPool, PooledCredential
+    return CredentialPool("openrouter", [
+        PooledCredential(id=i, provider="openrouter", auth_type="api_key", access_token=f"key-{i}", label=i,
+                         source="manual", priority=n)
+        for n, i in enumerate(ids)])
+
+
+def test_a_pinned_session_never_reclaims_another_account():
+    pool = _pool("a", "b")
+    with hook(["b"]):
+        assert pool.reclaim("a") is None
+        assert pool.reclaim("b").id == "b"
+
+
+def test_a_lease_is_the_pinned_entry_or_nothing():
+    pool = _pool("a", "b")
+    with hook(["b"]):
+        assert pool.acquire_lease() == "b"
+        assert pool.acquire_lease("a") is None
+        assert pool.acquire_lease("b") == "b"
+    with hook(["gone"]):
+        assert pool.acquire_lease() is None
+
+
+def test_without_a_consumer_leases_and_reclaims_are_unchanged():
+    pool = _pool("a", "b")
+    with patch("hermes_cli.lifecycle.has_hook", return_value=False):
+        assert pool.reclaim("a").id == "a"
+        assert pool.acquire_lease("b") == "b"
+        assert pool.acquire_lease() == "a"
