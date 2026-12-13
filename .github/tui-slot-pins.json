@@ -31,15 +31,15 @@
     },
     "gateway.event": {
       "plugin": "tui-lane",
-      "reason": "reviewed: upstream only prefixed void on the three newSession() calls (oxlint no-floating-promises); the lane-relay extension does not touch them",
-      "sha": "378fa060d854193b479760329f4b4c9da5a8a5b7159ae7040af6e6455c392cdb",
-      "snapshot_commit": "8ad82fc2ed14ff983b125f74d58cfe8a63880bf2",
+      "reason": "upstream added voice read-aloud and a bell helper in the core handler; the lane-relay extension does not touch them",
+      "sha": "05d226befc577f982587eedae0a23589daf075e9c6f14be4339cbec219d17fba",
+      "snapshot_commit": "8d7f008878a459ee13c0320b6b2e12a1605af479",
       "snapshot_kind": "fork-core",
       "symbols": [
         "createGatewayEventHandler"
       ],
       "target_file": "ui-tui/src/app/createGatewayEventHandler.ts",
-      "upstream_commit": "84447581ed38b4d56e388ec1ce6783aac09ab88c"
+      "upstream_commit": "1b023c483be5048c91d793397149ea4b42361aa0"
     },
     "inputHandlers": {
       "plugin": "tui-input",
