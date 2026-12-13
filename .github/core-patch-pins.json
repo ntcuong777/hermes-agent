@@ -1,5 +1,25 @@
 {
   "pins": {
+    "agent-messages/child-starter": {
+      "ast_sha": "6789d477b0d4eaf54b61cf66be17decf9052536bf7fb1286e9bbe23f3350b3b9",
+      "kind": "wrap",
+      "plugin": "agent-messages",
+      "reason": "a delegated child's system prompt names the chat that started it and how to report back",
+      "target": "agent.subagents.spawn:_build_child_agent",
+      "target_file": "agent/subagents/spawn.py",
+      "upstream_commit": "1b023c483be5048c91d793397149ea4b42361aa0",
+      "upstream_release": "1.0.3"
+    },
+    "approval-card/card-asker": {
+      "ast_sha": "3de434c50fc0b00cdad6659be8dbeb7c36f1fe55aee88afa9fa03bd8e6ae6ca7",
+      "kind": "wrap",
+      "plugin": "approval-card",
+      "reason": "an approval card raised by a subagent says which subagent asks; text only",
+      "target": "approval.gateway_wait:_await_gateway_decision",
+      "target_file": "approval/gateway_wait.py",
+      "upstream_commit": "1b023c483be5048c91d793397149ea4b42361aa0",
+      "upstream_release": "1.0.3"
+    },
     "approval-card/card-body": {
       "ast_sha": "c5189fcba7cd5e5c686aa7bcdf132c67cc2c1fabed74ce056ff529d9065abb29",
       "kind": "replace",
@@ -1169,6 +1189,26 @@
       "target_file": "tools/skills_sync.py",
       "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
       "upstream_release": "0.23.2"
+    },
+    "subagent-gate/subagent-dangerous-command": {
+      "ast_sha": "306832b5ea8d69353b40c553a1454d21d84ba117cb87e57db5690fe717e38973",
+      "kind": "wrap",
+      "plugin": "subagent-gate",
+      "reason": "subagent gate (approved table): row 8 and request_permission in every child",
+      "target": "approval.gate:_human_decision",
+      "target_file": "approval/gate.py",
+      "upstream_commit": "1b023c483be5048c91d793397149ea4b42361aa0",
+      "upstream_release": "1.0.3"
+    },
+    "subagent-gate/subagent-permission-tool": {
+      "ast_sha": "603f512dfa102cd03de40186094093c5d7b254adf2a83a3821bcb8489ff2d763",
+      "kind": "wrap",
+      "plugin": "subagent-gate",
+      "reason": "subagent gate (approved table): row 8 and request_permission in every child",
+      "target": "agent.subagents.toolsets:_resolve_child_toolsets",
+      "target_file": "agent/subagents/toolsets.py",
+      "upstream_commit": "1b023c483be5048c91d793397149ea4b42361aa0",
+      "upstream_release": "1.0.3"
     },
     "tool-names/tool-call-names": {
       "ast_sha": "cb8450459a958aed1e0cc7717396bce3ca19a081448101348fa612c9a4b5af2b",
