@@ -96,6 +96,7 @@ import {
 import { useSessionLifecycle } from './useSessionLifecycle.js'
 import { useSubmission as StockUseSubmission } from './useSubmission.js'
 const useSubmission = slotHook('submission', StockUseSubmission) // fork: tui slot (reuses the stage 5b-2 slotHook import)
+import { $voiceOutput, setVoiceEnabled, setVoiceTts } from './voiceReadAloud.js'
 
 const BRACKET_PASTE_ON = '\x1b[?2004h'
 const BRACKET_PASTE_OFF = '\x1b[?2004l'
@@ -349,8 +350,7 @@ export function useMainApp(gw: GatewayClient) {
 
   const [lastUserMsg, setLastUserMsg] = useState('')
   const [stickyPrompt, setStickyPrompt] = useState('')
-  const [voiceEnabled, setVoiceEnabled] = useState(false)
-  const [voiceTts, setVoiceTts] = useState(false)
+  const { enabled: voiceEnabled, tts: voiceTts } = useStore($voiceOutput)
   const [voiceRecording, setVoiceRecording] = useState(false)
   const [voiceProcessing, setVoiceProcessing] = useState(false)
   const [voiceRecordKey, setVoiceRecordKey] = useState<ParsedVoiceRecordKey>(DEFAULT_VOICE_RECORD_KEY)
@@ -1086,7 +1086,6 @@ export function useMainApp(gw: GatewayClient) {
       session.resetSession,
       session.resumeById,
       setHistoryItems,
-      setVoiceEnabled,
       setVoiceProcessing,
       setVoiceRecording,
       stdout,
