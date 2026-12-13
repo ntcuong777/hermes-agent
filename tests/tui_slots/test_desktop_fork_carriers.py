@@ -35,9 +35,9 @@ CARRIERS = (
      )),
     # The handler lived here before upstream moved it: nothing of the fork may remain.
     ("app/session/hooks/use-message-stream/gateway-event/server-requests.ts",
-     "8234dd6d1842c5c76931012c63b35665c96d4e61", ()),
+     "e34fd249759e28106d47316f05b3dc1f3f663f77", ()),
     ("app/session/hooks/use-prompt-actions/slash.ts",
-     "d40c1b11367b99cff3e3eab70ebdd6bd326fb4ec", (
+     "507bc1b7470e6ae136104947f435e122b73f4a0e", (
          ("", "import { requestComposerPrefill } from '@/fork/composer-prefill' // fork: prefill routing\n"),
          ("import { $composerAttachments, setComposerDraft } from '@/store/composer'\n",
           "import { $composerAttachments } from '@/store/composer'\n"),
@@ -53,7 +53,7 @@ CARRIERS = (
          ("          setComposerDraft(text)\n", "          requestComposerPrefill([out.sessionId], text)\n"),
      )),
     ("components/assistant-ui/thread/list.tsx",
-     "6039b91ddac7a1a8740ac628f902011f445a2a56", (
+     "a8617fa708fe02204cc9876aa3b4d37ef198005e", (
          ("import { PendingApprovalStack } from '../tool/approval'\n",
           "import { PendingApprovalStack } from '@/fork/approval-pick' // fork: approvalCard slot pick (stage 8)\n"),
      )),
@@ -73,7 +73,7 @@ CARRIERS = (
      )),
     # markdown.fences seam (C243): a plugin draws a claimed fence language; the stock block is the child.
     ("components/assistant-ui/markdown-text.tsx",
-     "8a719d800805281364cb92c83fed875ec30c37d7", (
+     "b60b92a8876a396801cd869324d3ca4089aeb8f1", (
          ("", "import { FenceSlot } from '@/fork/markdown-fence-slot' // fork: markdown.fences seam (C243)\n"),
          ("""  return (
     <RichCodeBlock
@@ -98,7 +98,7 @@ CARRIERS = (
     # The same seam needs an unterminated fence to survive the streaming scrub when a closed fence precedes it, and
     # the scan to stay linear: index-based (no tail capture, no split of the tail) instead of O(fences x length).
     ("lib/markdown-preprocess.ts",
-     "7b6446373facde0c79438db94acf22da65d63fa1", (
+     "b781558542f287830af8c7355b81783ec1d5d857", (
          ("""function hasCloseFenceLine(body: string, marker: string): boolean {
   const lines = body.split('\\n')
 
