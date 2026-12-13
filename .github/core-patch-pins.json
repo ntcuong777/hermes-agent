@@ -261,14 +261,14 @@
       "upstream_release": "0.23.4"
     },
     "core-fixes/edit-diff-host-backend": {
-      "ast_sha": "9ff1e76e0b2fb71b9dfa6d3d0cd1a4f0311c1baad60c09758309c33ee8bd82ac",
+      "ast_sha": "50996b545ede47bc65d4aff7579f3e329a7fae3c1afa9efd99bf58b95dae1ced",
       "kind": "wrap",
       "plugin": "core-fixes",
-      "reason": "reviewed upstream diff (90f5ed2c426): moved file_tools_paths -> terminal_backends.workspace_paths; plugin import updated",
+      "reason": "inline edit diff for a host plugin backend (upstream sync 2026-12-13: same guards as upstream edit_runs_on_local_backend)",
       "target": "agent.display:_resolve_local_edit_paths",
       "target_file": "agent/display.py",
-      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
-      "upstream_release": "0.23.4"
+      "upstream_commit": "1b023c483be5048c91d793397149ea4b42361aa0",
+      "upstream_release": "1.0.0"
     },
     "core-fixes/edit-diff-text-patch": {
       "ast_sha": "7dd0389f4e634d30ad2d9c9a492c0c8ff8f7368f600700fee2dc9e8aa25125db",
@@ -371,14 +371,14 @@
       "upstream_release": "0.23.4"
     },
     "core-fixes/sandbox-deferred-tools": {
-      "ast_sha": "3c05f7485c7b1a1e515eb26d377f4fc0ae5a729cf8dbc9dfab76b71fbe1876e9",
+      "ast_sha": "9550fbcc04ede14ef6fc870454d69ddd0dea163af440b227fa0c00dbeff139a4",
       "kind": "wrap",
       "plugin": "core-fixes",
-      "reason": "reviewed: upstream added on_tool_start emit and validate-after-revival inside handle_function_call; the wrap only rewrites enabled_tools for execute_code",
+      "reason": "execute_code offers tools that tool search defers (upstream sync 2026-12-13: target change is an import path only)",
       "target": "tools.calls:handle_function_call",
       "target_file": "tools/calls.py",
-      "upstream_commit": "84447581ed38b4d56e388ec1ce6783aac09ab88c",
-      "upstream_release": "0.23.4"
+      "upstream_commit": "1b023c483be5048c91d793397149ea4b42361aa0",
+      "upstream_release": "1.0.0"
     },
     "core-fixes/tmux-notify-passthrough": {
       "ast_sha": "2e7938bce95211493252d66e02289bba0dc3039f0e515e50024cb2e94b5604e6",
@@ -561,14 +561,14 @@
       "upstream_release": "0.23.4"
     },
     "lane-mirror/gates-attach": {
-      "ast_sha": "65b22804c30f032c8d1b23e18c6942f0b502b11d93275740e3e1b6c7e35da040",
+      "ast_sha": "7a1671fd6ab8f47e7b343d7a4506cd4e86df9ff30961d841502ae1d6b44f379a",
       "kind": "wrap",
       "plugin": "lane-mirror",
-      "reason": "reviewed: upstream added SUBSCRIPTION_REQUIRED detail to the subscription refusal, raised before authorize; the wrap only rescues a viewer-policy miss (watch.hit) so it re-raises it untouched",
+      "reason": "attach_file on a bound session stages under its viewer policy (upstream sync 2026-12-13: new read-permission refusal stays inside the original)",
       "target": "gateway.session_ancillary:attach_file",
       "target_file": "gateway/session_ancillary.py",
-      "upstream_commit": "84447581ed38b4d56e388ec1ce6783aac09ab88c",
-      "upstream_release": "0.23.4"
+      "upstream_commit": "1b023c483be5048c91d793397149ea4b42361aa0",
+      "upstream_release": "1.0.0"
     },
     "lane-mirror/gates-local-source": {
       "ast_sha": "ffb861abf42680adee48fdac8774d3591cb628286285ce44d60a23d35ae60d35",
@@ -721,14 +721,14 @@
       "upstream_release": "0.23.2"
     },
     "lane-mirror/residue-lane-reasoning": {
-      "ast_sha": "d01de9f17026ed86c7dd800ccea1ecd5e444778c330f145f07f0f6d1eda9da5a",
+      "ast_sha": "f79ed1f0cec2ba545bb15e4721043b2a392d181a4b177505a609696e795e5a7a",
       "kind": "wrap",
       "plugin": "lane-mirror",
-      "reason": "A lane's own effort pick follows a non-boundary repoint (a compression tip) onto the new routing entry, like terminal_cwd (lane residue)",
+      "reason": "lane effort pick follows a non-boundary repoint (upstream sync 2026-12-13: switch_session re-checks the CAS around an off-lock adopt; wrapper contract unchanged)",
       "target": "gateway.session:SessionStore.switch_session",
       "target_file": "gateway/session.py",
-      "upstream_commit": "67e4d22d83b242ecfb2807ed39e9696ba1b1b0d5",
-      "upstream_release": "0.22.5"
+      "upstream_commit": "1b023c483be5048c91d793397149ea4b42361aa0",
+      "upstream_release": "1.0.0"
     },
     "lane-mirror/residue-pick-stamp": {
       "ast_sha": "bff97801fce866c4e963682485039c68f072e50dc72a699acb82f6fe57fa3208",
@@ -781,14 +781,14 @@
       "upstream_release": "0.23.2"
     },
     "lane-mirror/viewer-progress": {
-      "ast_sha": "36e4fab8e3ab454430035632f5ed2e9999ee0cf182cad0fa59057173282bec9b",
+      "ast_sha": "7f57238b30d0d82e70bb2faa5cfbd17f26960156b121faf43918ee8de216b698",
       "kind": "wrap",
       "plugin": "lane-mirror",
-      "reason": "lane viewer events: a lane turn publishes the additive local-viewer events (re-recorded after display-redact added tool-arg masking at the top of progress_callback; the wrapper only flips a flag around the original)",
+      "reason": "lane viewer events: an attached TUI gets progress frames on a Discord-bound turn (upstream sync 2026-12-13: args redaction and voice-consult skip stay inside the original)",
       "target": "gateway.run_turn_progress:GatewayTurnProgressMixin.progress_callback",
       "target_file": "gateway/run_turn_progress.py",
-      "upstream_commit": "ab7e19a761e0ef52ef0d1c5f0417c5784c653446",
-      "upstream_release": "0.23.4"
+      "upstream_commit": "1b023c483be5048c91d793397149ea4b42361aa0",
+      "upstream_release": "1.0.0"
     },
     "lane-mirror/viewer-step": {
       "ast_sha": "0c1935901c01767fcd6ee86cbc7d53bf8da9c0b483b7a1472ba50f64d0d1a2a8",
@@ -1081,14 +1081,14 @@
       "upstream_release": "0.23.2"
     },
     "skills-staging/replay-patch-skill": {
-      "ast_sha": "6b5c4f6b515dcf458290423bd06d02e999d2f2cd4404206a58baf0fe00d3f8ee",
+      "ast_sha": "ce89fa2d17575030ff23d5ce685e43b0bef9bda4635eb4154d500d4d37216aa7",
       "kind": "replace",
       "plugin": "skills-staging",
-      "reason": "An approved replay may patch a file that is already over the size cap",
+      "reason": "approval replay may patch a skill already over the size cap (upstream sync 2026-12-13: fuzzy matcher import moved)",
       "target": "tools.skill_manager_tool:_patch_skill",
       "target_file": "tools/skill_manager_tool.py",
-      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
-      "upstream_release": "0.23.2"
+      "upstream_commit": "1b023c483be5048c91d793397149ea4b42361aa0",
+      "upstream_release": "1.0.0"
     },
     "skills-staging/staging-precheck": {
       "ast_sha": "5ef01623898ed8f07fe11be8f32aae6e87c715c7e6522ea70f7f1a59da027ac3",
