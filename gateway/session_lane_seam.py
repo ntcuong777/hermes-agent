@@ -310,8 +310,9 @@ async def mutation_guard(authority: Any, actor: Any, ref: Any, params: Any) -> N
 
     Called by ``session.mutate`` before its admission gate. Rewind, compress, reset and branch on a session whose source
     is not LOCAL and that has no frozen local policy row are refused with ``permission_denied`` unless a plugin answers
-    ``RUN_HERE`` (a session no lane binds). Upstream refused compress, reset and branch there already (the store, with
-    ``runtime_coordination_required``) and let rewind run; this closes rewind and makes the refusal the same for all four
+    ``RUN_HERE`` (a session no lane binds). Upstream refuses reset and branch there already (the store, with
+    ``runtime_coordination_required``), runs compress on the chat's own lane (#144422) and lets rewind run; this closes
+    compress and rewind too and makes the refusal the same for all four
     whether or not a plugin is loaded, healthy, skipped by drift or faulted. A plugin that cannot answer (no plugin, a
     skipped wrap, a raising callback, an unexpected answer) leaves the refusal in place. A deliberate refusal from a plugin
     (an ``AuthorityRefusal`` instance) is raised as given. Returns None when the write may proceed."""

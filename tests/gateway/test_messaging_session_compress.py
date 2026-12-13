@@ -23,6 +23,18 @@ def _home(tmp_path, monkeypatch):
     monkeypatch.setenv('HERMES_HOME', str(tmp_path))
 
 
+@pytest.fixture(autouse=True)
+def _no_lane_binds_the_chat(monkeypatch):
+    """fork: core refuses a viewer compress on a messaging chat unless a plugin answers that no lane binds it
+    (``session_lane_seam.mutation_guard``). These tests are upstream's unbound chats, so answer as that plugin would."""
+    from gateway import session_lane_seam as seam
+
+    async def answer(kind, **_ctx):
+        return seam.RUN_HERE if kind == 'mutation_guard' else None
+
+    monkeypatch.setattr(seam, 'route', answer)
+
+
 def _replace_messages(db, sid, msgs):
     raw_holder(db)._execute_write(lambda conn: conn.execute('DELETE FROM messages WHERE session_id=?', (sid,)))
     seed_messages(db, sid, *msgs)
@@ -358,3 +370,18 @@ async def _noop_coro():
 async def _record_coro(buf):
     buf.append(True)
     return True
+
+
+@pytest.mark.asyncio
+async def test_fork_viewer_compress_is_refused_when_no_plugin_answers(tmp_path, monkeypatch):
+    """fork: fail closed. With no lane plugin the chat may be lane-owned, so the compress never starts."""
+    from gateway import session_lane_seam as seam
+
+    async def no_opinion(kind, **_ctx):
+        return None
+
+    monkeypatch.setattr(seam, 'route', no_opinion)
+    with pytest.raises(Exception) as refused:
+        await seam.mutation_guard(
+            SimpleNamespace(), None, SimpleNamespace(session_id='s'), {'operation': 'compress'})
+    assert getattr(refused.value, 'reason', None) == 'permission_denied'
