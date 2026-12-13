@@ -103,3 +103,14 @@ class TestSummaryPrefixParity:
         # The sanitizer is in-place and list-content parts are shared nested dicts:
         # history must keep its stored bytes.
         assert history == snapshot
+
+
+def test_summary_request_goes_through_the_request_messages_seam(make_agent, monkeypatch):
+    def rewrite(agent, api_messages, *, logger):
+        return [{**m, "content": "masked"} if m.get("role") == "user" else m for m in api_messages]
+
+    monkeypatch.setattr("agent.conversation_loop._apply_transform_request_messages_plugins", rewrite)
+    history = [dict(m) for m in _HISTORY]
+    out = _iteration_summary_api_messages(make_agent("https://api.groq.com/openai/v1", "custom"), history)
+    assert next(m for m in out if m.get("role") == "user")["content"] == "masked"
+    assert history[0]["content"] == "q"

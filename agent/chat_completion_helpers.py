@@ -2101,6 +2101,10 @@ def _iteration_summary_api_messages(agent, messages: list) -> list:
     for idx, pfm in enumerate(agent.prefill_messages or ()):
         api_messages.insert((1 if effective_system else 0) + idx, pfm.copy())
 
+    # The main loop's egress backstop (fork seam): this request is built by hand, so it calls it too.
+    from agent.conversation_loop import _apply_transform_request_messages_plugins
+    api_messages = _apply_transform_request_messages_plugins(agent, api_messages, logger=logger)
+
     # Compression/resume can orphan a tool result whose parent tool_call was summarized away.
     api_messages = agent._sanitize_api_messages(api_messages)
     # Same send-path vision eviction as the main loop (#89296).
