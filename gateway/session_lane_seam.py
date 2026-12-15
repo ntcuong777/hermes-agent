@@ -63,6 +63,9 @@ KINDS = {
     "list_params": "dict: the session.list params with a cwd translated to workspace (ctx: params); AuthorityRefusal: refuse",
     "list_rows": "list: the rows session.list keeps (ctx: rows, params)",
     "list_row": "bool: False drops a live-listing row (ctx: row, workspace)",
+    "resolve_cwd_drift_context": "dict: {cwd_record_key, start_lookup_session_key} for child/cron cwd "
+                                 "put-back and gate start lookup, or None for the chat-session default "
+                                 "(ctx: task_id)",
 }
 
 #: What a ``nonlocal_command`` callback returns to say "run this command here, as for a local session".
@@ -77,7 +80,7 @@ _WARNED: set[str] = set()
 def _warn_once(key: str, message: str, *args: Any) -> None:
     if key not in _WARNED:
         _WARNED.add(key)
-        logger.warning(message, *args, exc_info=True)
+        logger.warning(message, *args)
 
 
 def _wanted(hook: str) -> bool:
@@ -319,16 +322,16 @@ async def mutation_guard(authority: Any, actor: Any, ref: Any, params: Any) -> N
 
     operation = params.get("operation") if isinstance(params, dict) else None
     if operation not in LANE_MUTATIONS:
-        return None
+        return
     try:
         candidate = _messaging_without_policy(authority, ref)
     except Exception:  # health: allow BLE001 -- fail closed: a session that cannot be classified is refused
         raise AuthorityRefusal("permission_denied") from None
     if not candidate:
-        return None
+        return
     found = await route("mutation_guard", authority=authority, ref=ref, operation=operation)
     if found == RUN_HERE:
-        return None
+        return
     raise AuthorityRefusal("permission_denied")
 
 
@@ -354,3 +357,8 @@ async def session_opened(runner: Any, event: Any, session_key: Any, is_new: Any)
     """A turn is being prepared for *session_key*; *is_new* is True when its session was just created. A plugin may
     bind the new session's workspace (``chat-workspaces``). No result is read: with no plugin this does nothing."""
     await route("session_opened", runner=runner, event=event, session_key=session_key, is_new=is_new)
+
+
+def resolve_cwd_drift_context(task_id: Any) -> Any:
+    """Which session keys cwd-drift and permission-gate should use for *task_id*; None leaves chat-session behaviour."""
+    return route_sync("resolve_cwd_drift_context", task_id=task_id)
