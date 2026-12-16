@@ -1190,6 +1190,16 @@
       "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
       "upstream_release": "0.23.2"
     },
+    "subagent-gate/subagent-approval-timeout": {
+      "ast_sha": "708d9a56d303ebc106b04f8d88de30484b750550e0f37821d98174d2b8bfb271",
+      "kind": "replace",
+      "plugin": "subagent-gate",
+      "reason": "a delegated child waits at most approval_timeout_s for an approval, not the main chat's year",
+      "target": "approval.context:_get_approval_timeout",
+      "target_file": "approval/context.py",
+      "upstream_commit": "1b023c483be5048c91d793397149ea4b42361aa0",
+      "upstream_release": "1.0.3"
+    },
     "subagent-gate/subagent-dangerous-command": {
       "ast_sha": "306832b5ea8d69353b40c553a1454d21d84ba117cb87e57db5690fe717e38973",
       "kind": "wrap",
