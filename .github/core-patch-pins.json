@@ -170,6 +170,26 @@
       "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
       "upstream_release": "0.23.4"
     },
+    "chat-workspaces/workspace-corrections": {
+      "ast_sha": "c2268358ca4e3cd587143cae5a2fcce628be41c5c3df72f03c8aec0545568714",
+      "kind": "wrap",
+      "plugin": "chat-workspaces",
+      "reason": "Attach file corrections to the parent without broadcasting contents to helpers",
+      "target": "gateway.run_busy:GatewayBusySessionMixin._resolve_busy_steer_or_redirect",
+      "target_file": "gateway/run_busy.py",
+      "upstream_commit": "1b023c483be5048c91d793397149ea4b42361aa0",
+      "upstream_release": "1.0.3"
+    },
+    "chat-workspaces/workspace-references": {
+      "ast_sha": "283ae3b9793ade693c3354a269a35f6624f52a31e853280edd79752edf21fd72",
+      "kind": "wrap",
+      "plugin": "chat-workspaces",
+      "reason": "Use the pinned chat directory as both file reference base and allowed root",
+      "target": "gateway.session_context_refs:inbound_references",
+      "target_file": "gateway/session_context_refs.py",
+      "upstream_commit": "1b023c483be5048c91d793397149ea4b42361aa0",
+      "upstream_release": "1.0.3"
+    },
     "chat-workspaces/workspace-slash": {
       "ast_sha": "b6e48dcacb5f131e37c9ab9c3a6710d9d5822769a75de43c01f4fabd1d372966",
       "kind": "wrap",
