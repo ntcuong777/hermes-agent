@@ -506,8 +506,10 @@ export function useMainApp(gw: GatewayClient) {
   // resets on resize; small UX hit for a hard correctness win.
   // fork: a display projection never changes the source used for submissions or history edits.
   const displayedItems = useMemo(
-    () => filterValue('transcript.display', historyItems, { sid: ui.sid }),
-    [historyItems, ui.sid]
+    () => filterValue('transcript.display', historyItems, {
+      detailsMode: ui.detailsMode, commandOverride: ui.detailsModeCommandOverride, sections: ui.sections, sid: ui.sid
+    }),
+    [historyItems, ui.detailsMode, ui.detailsModeCommandOverride, ui.sections, ui.sid]
   )
   const virtualRows = useMemo<TranscriptRow[]>(
     () => displayedItems.map((msg, index) => ({ index, key: `${messageId(msg)}:c${cols}`, msg })),
