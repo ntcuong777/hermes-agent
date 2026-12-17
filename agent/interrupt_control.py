@@ -130,6 +130,7 @@ class SteerPart(NamedTuple):
     ticket: Any
     text: str
     voice: Optional[str] = None
+    observer: Any = None
 
 
 def _steer_parts(agent) -> list:
@@ -393,7 +394,7 @@ class InterruptControlMixin:
                 _drop_pending_steers(self)
         return TurnEndSettlement(leftover, user_stop)
 
-    def steer(self, text: str, *, ticket=None, voice: Optional[str] = None) -> bool:
+    def steer(self, text: str, *, ticket=None, voice: Optional[str] = None, observer: Any = None) -> bool:
         """Queue user text for delivery as its own user row after the current tool batch finishes (no
         interrupt); multiple calls concatenate with newlines. Returns False for empty text. ``ticket``
         names the submission, so ``withdraw_steer`` can settle exactly it, whatever text others carry.
@@ -402,7 +403,7 @@ class InterruptControlMixin:
             return False
         cleaned = text.strip()
         with _ic_lock(self, "_pending_steer_lock"):
-            _set_steer_parts(self, _steer_parts(self) + [SteerPart(ticket, cleaned, voice)])
+            _set_steer_parts(self, _steer_parts(self) + [SteerPart(ticket, cleaned, voice, observer)])
         # The turn no longer ran on its own (first-task-done detection reads this off the result).
         self._turn_user_intervened = True
         return True

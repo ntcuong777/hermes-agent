@@ -8950,6 +8950,18 @@
       "CanonicalCorrectionAck": {
         "additionalProperties": false,
         "properties": {
+          "steer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Steer Id"
+          },
           "status": {
             "enum": [
               "queued",
@@ -41035,6 +41047,18 @@
       "SessionCorrectionResult": {
         "additionalProperties": false,
         "properties": {
+          "steer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Steer Id"
+          },
           "status": {
             "$ref": "#/components/schemas/CorrectionStatus"
           },
@@ -47659,6 +47683,20 @@
           "text"
         ],
         "title": "StatusUpdatePayload",
+        "type": "object"
+      },
+      "SteerInjectedPayload": {
+        "additionalProperties": false,
+        "properties": {
+          "steer_id": {
+            "title": "Steer Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "steer_id"
+        ],
+        "title": "SteerInjectedPayload",
         "type": "object"
       },
       "SteerStatus": {
@@ -56427,6 +56465,18 @@
           "name": "payload",
           "schema": {
             "$ref": "#/components/schemas/StatusUpdatePayload"
+          }
+        }
+      ]
+    },
+    {
+      "name": "steer.injected",
+      "summary": "The matching correction was appended to the running conversation.",
+      "params": [
+        {
+          "name": "payload",
+          "schema": {
+            "$ref": "#/components/schemas/SteerInjectedPayload"
           }
         }
       ]

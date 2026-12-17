@@ -124,12 +124,15 @@ def _(rid, params: dict) -> dict:
 
 
 def _apply_correction(rid, session: dict, verb: str, text: str, accepted_status: str,
-                      voice: str | None = None) -> dict:
+                      voice: str | None = None, *, sid: str = "") -> dict:
     """``agent.<verb>(text)``; on acceptance record it on the live turn (mid-turn resume rebuilds the bubble)
     and purge queued self-copies so post-turn drain cannot re-fire the old prompt. ``voice``: the client
     heard it said aloud (``params.voice_aside``, agent/voice_turn_route.py)."""
+    from agent import steer_observer
+    watch = steer_observer.observer(verb, lambda data: _emit("steer.injected", sid, data)) if sid else None
     try:
-        accepted = getattr(session["agent"], verb)(text, **({"voice": voice} if voice else {}))
+        method = getattr(session["agent"], verb)
+        accepted = method(text, **({"voice": voice} if voice else {}), **steer_observer.kwargs(method, watch))
     except Exception as exc:
         return _err(rid, 5000, f"{verb} failed: {exc}")
     if accepted:
@@ -141,7 +144,8 @@ def _apply_correction(rid, session: dict, verb: str, text: str, accepted_status:
             # restart the pre-correction prompt.
             _drop_queued_duplicates_of_inflight_user(session)
             session["last_active"] = time.time()
-    return _ok(rid, {"status": accepted_status if accepted else "rejected", "text": text})
+    return _ok(rid, {"status": accepted_status if accepted else "rejected", "text": text,
+                     **steer_observer.ack(watch if accepted else None)})
 
 
 def _queue_correction(rid, session: dict, text: str) -> dict:
@@ -196,7 +200,7 @@ def _correction_method(name: str, verb: str, accepted_status: str, supported, un
         # row (#64578). 'rejected' makes the client queue it as a normal next prompt.
         if verb == "steer" and not session.get("running"):
             return _ok(rid, {"status": "rejected", "text": text})
-        return _apply_correction(rid, session, verb, text, accepted_status, voice)
+        return _apply_correction(rid, session, verb, text, accepted_status, voice, sid=params.get("session_id", ""))
 
 
 # Inject text into the next tool result without interrupting (AIAgent.steer(): no new user turn, no role

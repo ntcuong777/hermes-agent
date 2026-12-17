@@ -334,6 +334,13 @@ class MessageCompletePayload(Payload):
 event("message.complete", MessageCompletePayload, doc="The turn ended: final text, usage and outcome.")
 
 
+class SteerInjectedPayload(Payload):
+    steer_id: str
+
+
+event("steer.injected", SteerInjectedPayload, doc="The matching correction was appended to the running conversation.")
+
+
 class StatusUpdatePayload(Payload):
     """``server._status_update`` and the direct emitters (goal / loop / heartbeat / process)."""
 

@@ -5,6 +5,7 @@ attach by them, and the call sites stay one line in the upstream files.
 """
 
 FORK_HOOKS = {
+    "observe_steer_injection",  # Optional, per-submission observer after the user row is appended.
     # transform_request_messages: per provider request, where select_context lands.
     # Return a replacement message list or None. First valid list wins.
     "transform_request_messages",

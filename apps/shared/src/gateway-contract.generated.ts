@@ -3965,6 +3965,7 @@ export interface SessionCorrectionParams {
   voice_aside?: VoiceAside | null
 }
 export interface SessionCorrectionResult {
+  steer_id?: string | null
   status: CorrectionStatus
   text: string
 }
@@ -5721,6 +5722,7 @@ export interface CanonicalCorrectionParams {
 /** ``session.steer`` / ``session.redirect``: the correction verdict, or ``{voice_stopped: true}`` when the busy-time text was a bare stop phrase that ended the LOCAL voice chat. */
 export type CanonicalCorrectionResult = CanonicalCorrectionAck | CanonicalVoiceStopped
 export interface CanonicalCorrectionAck {
+  steer_id?: string | null
   status: 'queued' | 'redirected' | 'rejected'
   text: string
   execution_generation: number
@@ -6509,6 +6511,9 @@ export interface PersistedTurn {
   final_assistant_row_id?: number | null
   user_row_ids?: number[] | null
   submission_id?: string | null
+}
+export interface SteerInjectedPayload {
+  steer_id: string
 }
 /** ``server._status_update`` and the direct emitters (goal / loop / heartbeat / process). */
 export interface StatusUpdatePayload {
@@ -8031,6 +8036,8 @@ export interface BackendGatewayEventMap {
   'skin.changed': SkinPayload
   /** Transient status line (kind: status, lifecycle, compacting, goal, loop, heartbeat, process, …). */
   'status.update': StatusUpdatePayload
+  /** The matching correction was appended to the running conversation. */
+  'steer.injected': SteerInjectedPayload
   /** A child finished (status + observability rollup). */
   'subagent.complete': SubagentEventPayload
   /** Batched tool-name progress from a child. */
@@ -8134,6 +8141,7 @@ export const GATEWAY_EVENT_TYPES = [
   'skills.changed',
   'skin.changed',
   'status.update',
+  'steer.injected',
   'subagent.complete',
   'subagent.progress',
   'subagent.spawn_requested',

@@ -338,6 +338,7 @@ class CanonicalCorrectionParams(CanonicalControlParams):
 
 
 class CanonicalCorrectionAck(Result):
+    steer_id: str | None = None
     status: Literal['queued', 'redirected', 'rejected']
     text: str
     execution_generation: int

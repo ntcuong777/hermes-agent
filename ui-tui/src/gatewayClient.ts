@@ -3,6 +3,7 @@
 import { type ConnectGateway, GatewayClient as SharedGatewayClient } from '@hermes/shared/gateway-client'
 import { WebSocket as UndiciWebSocket } from 'undici'
 
+import { filterValue } from './sdk/ext/filters.js'
 import { t } from './i18n/runtime.js'
 import { launchToolProgress } from './launchOptions.js'
 import { recordParentLifecycle } from './lib/parentLog.js'
@@ -14,6 +15,15 @@ const REQUEST_TIMEOUT_MS = Math.max(30000, parseInt(process.env.HERMES_TUI_RPC_T
 const envUrl = (name: 'HERMES_TUI_GATEWAY_URL' | 'HERMES_TUI_SIDECAR_URL') => () => process.env[name]?.trim() || null
 
 export class GatewayClient extends SharedGatewayClient {
+  // fork: an observer can report a request while it is in flight, but never changes the reply.
+  override request<T = unknown>(method: string, params: Record<string, unknown> = {}, timeoutMs?: number): Promise<T> {
+    const response = super.request<T>(method, params, timeoutMs)
+    if (method === 'session.steer') {
+      filterValue('rpc.observe', undefined, { method, params, response })
+    }
+    return response
+  }
+
   constructor(bootstrap: ConnectGateway = bootstrapLocalGateway) {
     super({
       attachUrl: envUrl('HERMES_TUI_GATEWAY_URL'),

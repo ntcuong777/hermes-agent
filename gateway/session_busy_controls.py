@@ -217,11 +217,15 @@ async def correct(connection, ref, params, *, verb):
             raise AuthorityRefusal('unsupported_control')
         # Accepted for this exact claim before its turn built an agent: steer_agent latches it for
         # the agent this generation adopts, never a later one.
-        agent, latched = authority.steer_agent(ref, generation, params['text'] if verb == 'steer' else None, voice)
+        from agent import steer_observer
+        watch = steer_observer.observer(verb, lambda data: authority.publish_execution(
+            ref.session_id, generation, 'steer.injected', data))
+        agent, latched = authority.steer_agent(ref, generation, params['text'] if verb == 'steer' else None, voice,
+                                               **({'observer': watch} if watch else {}))
         if latched:
             person_input_joined(authority, ref)
             return {'status': 'queued', 'text': params['text'], 'execution_generation': generation,
-                    'authority_epoch': authority.epoch}
+                    'authority_epoch': authority.epoch, **steer_observer.ack(watch)}
         # A claim can outlive the agent that carried it (a reaped turn the client still believes is
         # running), and a redirect in the build window has no agent to queue behind. Nothing live can
         # take the text, so answer 'rejected' — the wire contract's "not corrected, queue it as the
@@ -234,11 +238,11 @@ async def correct(connection, ref, params, *, verb):
         method = getattr(agent, verb, None)
         if not callable(method):
             raise AuthorityRefusal('execution_not_ready')
-        accepted = method(params['text'], **spoken)
+        accepted = method(params['text'], **spoken, **steer_observer.kwargs(method, watch))
         if accepted:
             person_input_joined(authority, ref)
         return {'status': ({'steer': 'queued', 'redirect': 'redirected'}[verb] if accepted else 'rejected'),
                 'text': params['text'], 'execution_generation': generation,
-                'authority_epoch': authority.epoch}
+                'authority_epoch': authority.epoch, **steer_observer.ack(watch if accepted else None)}
 
     return await authority.with_running_generation_async(ref.session_id, generation, apply)

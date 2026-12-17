@@ -22,7 +22,7 @@ import type {
 } from '@hermes/shared/gateway-types'
 import { JSON_RPC_METHOD_NOT_FOUND, type ServerRequest } from '@hermes/shared/json-rpc-channel'
 import { useStore } from '@nanostores/react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 
 import { DASHBOARD_TUI_MODE, NATIVE_MODE, STARTUP_RESUME_ID } from '../config/env.js'
 import { WHEEL_SCROLL_STEP } from '../config/limits.js'
@@ -365,6 +365,11 @@ export function useMainApp(gw: GatewayClient) {
 
   const ui = useStore($uiState)
   const overlay = useStore($overlayState)
+  const slotEpoch = useSyncExternalStore(canonicalExtensionHost.subscribeSlots, canonicalExtensionHost.slotEpoch)
+  // fork: bind a transcript writer to this mounted session only.
+  useEffect(() => filterValue<undefined | (() => void)>('transcript.bind', undefined, {
+    setHistoryItems, sid: ui.sid
+  }), [setHistoryItems, slotEpoch, ui.sid])
   const i18n = useT()
 
   const turnLiveTailActive = useTurnSelector(state =>

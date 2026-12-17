@@ -7,6 +7,7 @@ import { t } from '../i18n/runtime.js'
 import { stageImagePath } from '../lib/imageAttachments.js'
 import { pendingInputOwner, savePendingInput } from '../lib/pendingInputs.js'
 import { markSessionPersisted } from '../lib/programResume.js'
+import { filterValue } from '../sdk/ext/filters.js' // fork: tui extension host
 import type { Msg } from '../types.js'
 
 import { takePastes } from './pasteStore.js'
@@ -204,7 +205,7 @@ function settleControlReply(
 
   item.settle?.(accepted)
 
-  if (focused()) {
+  if (focused() && filterValue('control.notice', true, { accepted, method: item.controlMethod, sid })) {
     deps.sys(accepted ? t('canonical.submit.correction', control.status) : t('canonical.submit.correctionRejected'))
   }
 

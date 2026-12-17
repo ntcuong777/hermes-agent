@@ -670,6 +670,7 @@ class SessionCorrectionParams(SessionParams):
 
 
 class SessionCorrectionResult(Result):
+    steer_id: str | None = None
     status: CorrectionStatus
     text: str
 
