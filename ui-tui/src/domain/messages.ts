@@ -4,6 +4,7 @@ import { storedClarifyRows } from '../app/clarifyTranscript.js'
 import { LONG_MSG } from '../config/limits.js'
 import { t } from '../i18n/runtime.js'
 import { buildToolTrailLine } from '../lib/text.js'
+import { filterValue } from '../sdk/ext/filters.js' // fork: tui extension host
 import type { Msg } from '../types.js'
 
 export const introMsg = (info: SessionInfo): Msg => ({ info, kind: 'intro', role: 'system', text: '' })
@@ -88,6 +89,19 @@ export const toTranscriptMessages = (rows: unknown): Msg[] => {
 
     const createdAt =
       typeof timestamp === 'number' && Number.isFinite(timestamp) && timestamp > 0 ? timestamp : undefined
+
+    // fork: extensions can project a wire row before the stock renderer drops its metadata.
+    const projected = display_kind === 'hidden' ? null : filterValue<Msg | null>('transcript.row', null, { row })
+
+    if (projected) {
+      if (pending.length) {
+        out.push({ kind: 'trail', role: 'system', text: '', tools: pending })
+        pending = []
+      }
+
+      out.push(projected)
+      continue
+    }
 
     if (role === 'tool') {
       pending = pushToolRow(out, pending, { content, context, name })

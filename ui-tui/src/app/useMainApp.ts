@@ -504,9 +504,14 @@ export function useMainApp(gw: GatewayClient) {
   // mixed markdown — we deliberately remount every row so yoga re-measures
   // off live geometry. Cost: per-row local state (e.g. systemOpen toggles)
   // resets on resize; small UX hit for a hard correctness win.
+  // fork: a display projection never changes the source used for submissions or history edits.
+  const displayedItems = useMemo(
+    () => filterValue('transcript.display', historyItems, { sid: ui.sid }),
+    [historyItems, ui.sid]
+  )
   const virtualRows = useMemo<TranscriptRow[]>(
-    () => historyItems.map((msg, index) => ({ index, key: `${messageId(msg)}:c${cols}`, msg })),
-    [cols, historyItems, messageId]
+    () => displayedItems.map((msg, index) => ({ index, key: `${messageId(msg)}:c${cols}`, msg })),
+    [cols, displayedItems, messageId]
   )
 
   const detailsLayoutKey = useMemo(() => {
@@ -1646,8 +1651,8 @@ export function useMainApp(gw: GatewayClient) {
   )
 
   const appTranscript = useMemo(
-    () => ({ historyItems, scrollRef, virtualHistory, virtualRows }),
-    [historyItems, virtualHistory, virtualRows]
+    () => ({ historyItems: displayedItems, scrollRef, virtualHistory, virtualRows }),
+    [displayedItems, virtualHistory, virtualRows]
   )
 
   return { appActions, appComposer, appProgress, appStatus, appTranscript, gateway }

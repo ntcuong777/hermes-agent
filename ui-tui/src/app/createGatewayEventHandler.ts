@@ -680,7 +680,8 @@ function applySessionInfo(payload: unknown, { appendMessage, setHistoryItems, se
     markBubbleShown(started.input_id)
     // Submitted here: show it as it was typed, chips and their sections.
     const pastes = started.user ? takePastes(started.user) : undefined
-    appendMessage({ role: 'user', text: pastes?.display ?? started.user, ...(pastes && { pastes: pastes.pastes }) })
+    const bubble: Msg = { role: 'user', text: pastes?.display ?? started.user, ...(pastes && { pastes: pastes.pastes }) }
+    appendMessage(filterValue('transcript.started', bubble, { started })) // fork: tui extension host
   }
 
   // A replayed snapshot can be the only terminal signal after reconnect.
@@ -1228,6 +1229,19 @@ export function createGatewayEventHandler(ctx: GatewayEventHandlerContext): (ev:
       return
     }
 
+    // fork: a presentation reducer, after the session fence and independent of delivery.
+    const update = filterValue<null | ((items: Msg[]) => Msg[])>('transcript.live', null, { ev })
+
+    if (update) {
+      setHistoryItems(items => {
+        try {
+          return update(items)
+        } catch {
+          return items
+        }
+      })
+    }
+
     if (handleVoiceCapture(ev, ctx.voice)) {
       return
     }
@@ -1694,15 +1708,22 @@ export function createGatewayEventHandler(ctx: GatewayEventHandlerContext): (ev:
 
         return
 
-      case 'background.complete':
+      case 'background.complete': {
         if (!ev.payload) {
           return
         }
 
         dropBgTask(ev.payload.task_id)
-        sys(`[bg ${ev.payload.task_id}] ${ev.payload.text}`)
+        const display = filterValue<Msg | null>('transcript.background', null, { ev })
+
+        if (display) {
+          appendMessage(display)
+        } else {
+          sys(`[bg ${ev.payload.task_id}] ${ev.payload.text}`)
+        }
 
         return
+      }
 
       case 'btw.complete':
         if (!ev.payload) {

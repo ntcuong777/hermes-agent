@@ -6,6 +6,7 @@ import { toggleTodoCollapsed, useTurnSelector } from '../app/turnStore.js'
 import { $uiState } from '../app/uiStore.js'
 import { blockRenders } from '../domain/blockLayout.js'
 import { appendToolShelfMessage } from '../lib/liveProgress.js'
+import { filterValue } from '../sdk/ext/filters.js' // fork: tui extension host
 import type { ActiveTool, DetailsMode, Msg, SectionVisibility } from '../types.js'
 
 import { MessageLine } from './messageLine.js'
@@ -67,7 +68,7 @@ export const StreamingAssistant = memo(function StreamingAssistant({
 
   return (
     <>
-      {blocks.map(block => {
+      {filterValue('transcript.streaming', blocks, { sid: ui.sid }).map(block => {
         const node = (
           <MessageLine
             cols={cols}

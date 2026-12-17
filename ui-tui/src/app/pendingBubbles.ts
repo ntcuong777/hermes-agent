@@ -1,5 +1,7 @@
 import type { SessionInfo } from '@hermes/shared/gateway-types'
 
+import { filterValue } from '../sdk/ext/filters.js' // fork: tui extension host
+
 export type PendingRow = NonNullable<SessionInfo['pending_submissions']>[number]
 
 // Inputs whose transcript bubble this client already painted at submit time.
@@ -20,4 +22,5 @@ export function newlyStartedRows(previous: PendingRow[] | undefined, incoming: P
   return incoming.filter(row => row.status === 'started' && wasQueued.has(row.admission_id) && !(row.input_id && shown.has(row.input_id)))
 }
 
-export const isServerQueued = (row: PendingRow) => row.status === 'queued' || row.status === 'unknown'
+export const isServerQueued = (row: PendingRow) =>
+  (row.status === 'queued' || row.status === 'unknown') && filterValue('queue.visible', true, { row })

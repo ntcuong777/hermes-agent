@@ -13,6 +13,7 @@ import { useT } from '../i18n/useT.js'
 import { transcriptBodyWidth, transcriptGutterWidth } from '../lib/inputMetrics.js'
 import { boundedLiveRenderText, compactPreview, isPasteBackedText } from '../lib/text.js'
 import { type GaugeStyle, hasUsageGauge, splitUsageGaugeLine } from '../lib/usageGauge.js'
+import { filterValue } from '../sdk/ext/filters.js' // fork: tui extension host
 import type { Theme } from '../theme.js'
 import type { ActiveTool, DetailsMode, Msg, SectionVisibility } from '../types.js'
 
@@ -157,10 +158,11 @@ export const MessageLine = memo(function MessageLine({
   // Timeline events (model switches, delegation completions) render as
   // dim ◈ markers with no gutter — not as opaque user messages.
   if (msg.kind === 'event') {
+    const onClick = filterValue<(() => void) | undefined>('transcript.eventClick', undefined, { cols, msg })
     const eventGutterWidth = transcriptGutterWidth('system', t.brand.prompt)
 
     return (
-      <Box marginBottom={1} marginTop={leadGap ? 1 : 0}>
+      <Box marginBottom={1} marginTop={leadGap ? 1 : 0} onClick={onClick}>
         <NoSelect flexShrink={0} fromLeftEdge width={eventGutterWidth}>
           <Text> </Text>
         </NoSelect>

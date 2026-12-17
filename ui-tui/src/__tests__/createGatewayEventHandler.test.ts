@@ -95,6 +95,16 @@ describe('createGatewayEventHandler', () => {
     patchUiState({ showReasoning: true })
   })
 
+  it('keeps stock background output without a presentation extension', () => {
+    const rows: Msg[] = []
+    const ctx = buildCtx(rows)
+    const emit = createGatewayEventHandler(ctx)
+    emit({ type: 'background.complete', payload: { task_id: 'job', text: 'done' } } as any)
+    expect(ctx.system.sys).toHaveBeenCalledWith('[bg job] done')
+    expect(rows).toEqual([])
+    expect(ctx.transcript.setHistoryItems).not.toHaveBeenCalled()
+  })
+
   it('displays generic errors without settling versioned execution', () => {
     const ctx = buildCtx([])
     const onEvent = createGatewayEventHandler(ctx)
