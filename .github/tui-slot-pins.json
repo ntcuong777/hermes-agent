@@ -31,9 +31,9 @@
     },
     "gateway.event": {
       "plugin": "tui-lane",
-      "reason": "upstream added voice read-aloud and a bell helper in the core handler; the lane-relay extension does not touch them",
-      "sha": "05d226befc577f982587eedae0a23589daf075e9c6f14be4339cbec219d17fba",
-      "snapshot_commit": "8d7f008878a459ee13c0320b6b2e12a1605af479",
+      "reason": "Add transcript presentation filters after the session fence; lane relay still receives the original event",
+      "sha": "3beb5fdf5a2a52132537b48de92bcb3b413a8eba6c85af46faa1439aa8834f38",
+      "snapshot_commit": "6a40f7a49f557966e5b86d07ba3ecee913f7c4f8",
       "snapshot_kind": "fork-core",
       "symbols": [
         "createGatewayEventHandler"
