@@ -1,14 +1,14 @@
 {
   "pins": {
     "agent-messages/child-starter": {
-      "ast_sha": "6789d477b0d4eaf54b61cf66be17decf9052536bf7fb1286e9bbe23f3350b3b9",
+      "ast_sha": "9f496db235e8a4d7c924b5dbe2b63d5e8085caecb457e33917abc9681cb3e511",
       "kind": "wrap",
       "plugin": "agent-messages",
       "reason": "a delegated child's system prompt names the chat that started it and how to report back",
       "target": "agent.subagents.spawn:_build_child_agent",
       "target_file": "agent/subagents/spawn.py",
-      "upstream_commit": "1b023c483be5048c91d793397149ea4b42361aa0",
-      "upstream_release": "1.0.3"
+      "upstream_commit": "a978188dac9f6c1aa49a06240ff8620cb5215672",
+      "upstream_release": "1.0.7"
     },
     "approval-card/card-asker": {
       "ast_sha": "3de434c50fc0b00cdad6659be8dbeb7c36f1fe55aee88afa9fa03bd8e6ae6ca7",
@@ -121,14 +121,14 @@
       "upstream_release": "0.23.4"
     },
     "approval-idle/idle-turn-lane": {
-      "ast_sha": "7b5edd924a6ead5d7f673e037542475d16af7ee28fba2dee58d77cfb146852ea",
+      "ast_sha": "487b2dc8ed0c750ef6f610349861fcb6937a5228fe272339398bdd6583748c46",
       "kind": "wrap",
       "plugin": "approval-idle",
       "reason": "reviewed upstream diff (90f5ed2c426): moved approval/clarify imports only; wrap unchanged",
       "target": "gateway.run_turn_runner:TurnRunner._run_conversation_with_approval",
       "target_file": "gateway/run_turn_runner.py",
-      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
-      "upstream_release": "0.23.4"
+      "upstream_commit": "a978188dac9f6c1aa49a06240ff8620cb5215672",
+      "upstream_release": "1.0.7"
     },
     "approval-idle/kept-process": {
       "ast_sha": "2a623a811aa04cac6d995c5feaf14479abc860621495275ec76d489e0dc30ca9",
@@ -161,14 +161,14 @@
       "upstream_release": "1.0.3"
     },
     "chat-workspaces/cwd-help": {
-      "ast_sha": "3a66fd7adb0007f6284aaa2d62f004c59546a25d33a904f46609279a23d26895",
+      "ast_sha": "47a73fd90c0ded1af7ff932635d7fad290bbd18ac5a7e2d9fe0b6af02468f871",
       "kind": "wrap",
       "plugin": "chat-workspaces",
       "reason": "reviewed upstream diff (90f5ed2c426): folded permission hints; wrap appends lines unchanged",
       "target": "hermes_cli.commands:gateway_help_lines",
       "target_file": "hermes_cli/commands.py",
-      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
-      "upstream_release": "0.23.4"
+      "upstream_commit": "a978188dac9f6c1aa49a06240ff8620cb5215672",
+      "upstream_release": "1.0.7"
     },
     "chat-workspaces/workspace-corrections": {
       "ast_sha": "c2268358ca4e3cd587143cae5a2fcce628be41c5c3df72f03c8aec0545568714",
@@ -331,14 +331,14 @@
       "upstream_release": "0.22.5"
     },
     "core-fixes/deferred-tool-hint-scope": {
-      "ast_sha": "d7b66079f481112b73e4604d96866f7a3bd1255b6403a6eeba2d65980df83b56",
+      "ast_sha": "f290a6a1d0c96100dab82de0b23c94711c9d8beabae155b7c2200c7ec7d154b0",
       "kind": "wrap",
       "plugin": "core-fixes",
       "reason": "reviewed: upstream added tool-call-id uniquify inside run_tool_round; the wrapper only sets a contextvar around it",
       "target": "agent.turn_tool_round:run_tool_round",
       "target_file": "agent/turn_tool_round.py",
-      "upstream_commit": "84447581ed38b4d56e388ec1ce6783aac09ab88c",
-      "upstream_release": "0.23.4"
+      "upstream_commit": "a978188dac9f6c1aa49a06240ff8620cb5215672",
+      "upstream_release": "1.0.7"
     },
     "core-fixes/deferred-tool-hint-text": {
       "ast_sha": "d3c5544c6d001a23aa83f05ab0f29a450abea0958aa6c225d3a015f9194cd97c",
@@ -431,14 +431,14 @@
       "upstream_release": "0.23.4"
     },
     "core-fixes/exec-schema": {
-      "ast_sha": "f7ca293acb4f3d18510e9bfc0b50965d9ead32da18c2d1fe475a6b46822ae762",
+      "ast_sha": "2407c2b084072839986b06b3fce10e2e97cc21d78286b61ea6b353531221cb9b",
       "kind": "replace",
       "plugin": "core-fixes",
       "reason": "reviewed: upstream only widened the type annotation and routed the default through the fork sandbox_allowed_tools seam; copy already uses it",
       "target": "tools.code_execution_tool:build_execute_code_schema",
       "target_file": "tools/code_execution_tool.py",
-      "upstream_commit": "84447581ed38b4d56e388ec1ce6783aac09ab88c",
-      "upstream_release": "0.23.4"
+      "upstream_commit": "a978188dac9f6c1aa49a06240ff8620cb5215672",
+      "upstream_release": "1.0.7"
     },
     "core-fixes/exec-tools-for": {
       "ast_sha": "21653d0b7f2d38aa9d2a4cdbe20a8781961c9ab4810a28a8ee2cdde4828d895c",
@@ -451,14 +451,14 @@
       "upstream_release": "0.23.2"
     },
     "core-fixes/help-lists-plugins": {
-      "ast_sha": "3a66fd7adb0007f6284aaa2d62f004c59546a25d33a904f46609279a23d26895",
+      "ast_sha": "47a73fd90c0ded1af7ff932635d7fad290bbd18ac5a7e2d9fe0b6af02468f871",
       "kind": "wrap",
       "plugin": "core-fixes",
       "reason": "reviewed upstream diff (90f5ed2c426): folded permission hints; wrap appends plugin commands unchanged",
       "target": "hermes_cli.commands:gateway_help_lines",
       "target_file": "hermes_cli/commands.py",
-      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
-      "upstream_release": "0.23.4"
+      "upstream_commit": "a978188dac9f6c1aa49a06240ff8620cb5215672",
+      "upstream_release": "1.0.7"
     },
     "core-fixes/sandbox-deferred-tools": {
       "ast_sha": "9550fbcc04ede14ef6fc870454d69ddd0dea163af440b227fa0c00dbeff139a4",
@@ -571,14 +571,14 @@
       "upstream_release": "0.23.4"
     },
     "empty-monitor-skip/empty-monitor-output-skips-agent": {
-      "ast_sha": "ae77c463ce1d91c6b714742f81f3f44df34e35174af4e129475c4b6e79577a86",
+      "ast_sha": "e1ee640184295ce89d1f9d64c215325d75fe059d94ae9059a97a60a4e0120312",
       "kind": "wrap",
       "plugin": "empty-monitor-skip",
       "reason": "a monitor script that printed nothing wakes no model",
       "target": "cron.monitor:check_monitor",
       "target_file": "cron/monitor.py",
-      "upstream_commit": "84447581ed38b4d56e388ec1ce6783aac09ab88c",
-      "upstream_release": "1.0.0"
+      "upstream_commit": "a978188dac9f6c1aa49a06240ff8620cb5215672",
+      "upstream_release": "1.0.7"
     },
     "execute-preview/execute-preview": {
       "ast_sha": "c5372bde65ceccf44e3aa2ffe50b253f7d02a299a44d54da4d8834ade2897f37",
@@ -641,24 +641,24 @@
       "upstream_release": "0.23.2"
     },
     "lane-mirror/forward-submit": {
-      "ast_sha": "7148accf9ddcb3c0fae09b2840f4f85bd744169440115f74d46973dbe72b77fe",
+      "ast_sha": "e2f69ee1fb93cb2ebf4c7154ae3617212ed3999ee96c48e753aa5ba87093a1f8",
       "kind": "wrap",
       "plugin": "lane-mirror",
       "reason": "reviewed: upstream added staged-image replay and resumes_hold inside submit; a lane-bound prompt is still relayed before core submit, other sessions run it untouched",
       "target": "gateway.session_controls:AuthorityConnection.submit",
       "target_file": "gateway/session_controls.py",
-      "upstream_commit": "84447581ed38b4d56e388ec1ce6783aac09ab88c",
-      "upstream_release": "0.23.4"
+      "upstream_commit": "a978188dac9f6c1aa49a06240ff8620cb5215672",
+      "upstream_release": "1.0.7"
     },
     "lane-mirror/gates-attach": {
-      "ast_sha": "7a1671fd6ab8f47e7b343d7a4506cd4e86df9ff30961d841502ae1d6b44f379a",
+      "ast_sha": "7bbf3a46e8a488bcbd140de9acf6374fcbf4cc01890f31904bc3797a849c6e67",
       "kind": "wrap",
       "plugin": "lane-mirror",
       "reason": "attach_file on a bound session stages under its viewer policy (upstream sync 2026-12-13: new read-permission refusal stays inside the original)",
       "target": "gateway.session_ancillary:attach_file",
       "target_file": "gateway/session_ancillary.py",
-      "upstream_commit": "1b023c483be5048c91d793397149ea4b42361aa0",
-      "upstream_release": "1.0.0"
+      "upstream_commit": "a978188dac9f6c1aa49a06240ff8620cb5215672",
+      "upstream_release": "1.0.7"
     },
     "lane-mirror/gates-local-source": {
       "ast_sha": "ffb861abf42680adee48fdac8774d3591cb628286285ce44d60a23d35ae60d35",
@@ -671,14 +671,14 @@
       "upstream_release": "0.22.5"
     },
     "lane-mirror/gates-mutate": {
-      "ast_sha": "bff7a8aa033b8d7e2fb653b0b4bc83ae54048f2e5dd2c0245034c0b5755b93b0",
+      "ast_sha": "041e11c8bf7d69a051accb8948baf70d81260d9c5987622866ddfcddff852080",
       "kind": "wrap",
       "plugin": "lane-mirror",
       "reason": "Compress, rewind, reset and branch never commit on a session a Discord thread writes: lane_owned, the TUI relays the typed command (lane takeover, gates). The target also carries the fork's mutation_guard call (not drift).",
       "target": "gateway.session_mutations:mutate_session",
       "target_file": "gateway/session_mutations.py",
-      "upstream_commit": "67e4d22d83b242ecfb2807ed39e9696ba1b1b0d5",
-      "upstream_release": "0.22.5"
+      "upstream_commit": "a978188dac9f6c1aa49a06240ff8620cb5215672",
+      "upstream_release": "1.0.7"
     },
     "lane-mirror/gates-shell": {
       "ast_sha": "a3afe1ad3522f5f579c33cdcec08c2596d19b3c1d654348e7426a0eb2272b53e",
@@ -691,14 +691,14 @@
       "upstream_release": "0.23.4"
     },
     "lane-mirror/gates-side": {
-      "ast_sha": "87b1ed47e49d0685de3e4f8aba27736af588a41af02ab6927fb2b28f743d6730",
+      "ast_sha": "d99f76107e0ad516a41b73fadb029fde5b5a948923966911acc173044d186707",
       "kind": "wrap",
       "plugin": "lane-mirror",
       "reason": "reviewed: same SUBSCRIPTION_REQUIRED detail on the subscription refusal; the wrap rescues only a viewer-policy miss for /bg and /btw",
       "target": "gateway.session_tui_side:_admit",
       "target_file": "gateway/session_tui_side.py",
-      "upstream_commit": "84447581ed38b4d56e388ec1ce6783aac09ab88c",
-      "upstream_release": "0.23.4"
+      "upstream_commit": "a978188dac9f6c1aa49a06240ff8620cb5215672",
+      "upstream_release": "1.0.7"
     },
     "lane-mirror/model-adopt-rehydrate": {
       "ast_sha": "1e2f81cd5cc6675b0f23409db3e37b61d882924fa3b32111c2af4567d4697dc5",
@@ -731,14 +731,14 @@
       "upstream_release": "0.23.4"
     },
     "lane-mirror/model-route-info": {
-      "ast_sha": "67d6984589721ef778018bd5ffd658734931ec24c194f7a33fd0ceff661de493",
+      "ast_sha": "8b5dfc4d07503fcd1b7474bd5ce40f2a4a9b239e2a291afffd727479122db31f",
       "kind": "wrap",
       "plugin": "lane-mirror",
       "reason": "reviewed upstream diff (90f5ed2c426): added resolved provider key; wrap merges lane fields cleanly",
       "target": "gateway.session_messaging_picks:messaging_route_info",
       "target_file": "gateway/session_messaging_picks.py",
-      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
-      "upstream_release": "0.23.4"
+      "upstream_commit": "a978188dac9f6c1aa49a06240ff8620cb5215672",
+      "upstream_release": "1.0.7"
     },
     "lane-mirror/model-set-reasoning": {
       "ast_sha": "71eba9c65dafed38593bdb2a4aa059093ee456d95ba8db938c425d9e31e45afd",
@@ -781,24 +781,24 @@
       "upstream_release": "0.23.4"
     },
     "lane-mirror/repaint-refine": {
-      "ast_sha": "8ad4f72136866ee64787e3eed6cf0c43c1febea37c0ebbfff803857258be65d1",
+      "ast_sha": "3e8377dbd66e8b4e7875f15bdd14900aa8189344381361efb4610ba4df12fd5e",
       "kind": "wrap",
       "plugin": "lane-mirror",
       "reason": "A /refine command run in a Discord thread bound to a TUI session repaints the viewer's goal and loop bars (lane viewer repaint)",
       "target": "gateway.slash_commands_goals:GatewayGoalCommandsMixin._handle_refine_command",
       "target_file": "gateway/slash_commands_goals.py",
-      "upstream_commit": "67e4d22d83b242ecfb2807ed39e9696ba1b1b0d5",
-      "upstream_release": "0.22.5"
+      "upstream_commit": "a978188dac9f6c1aa49a06240ff8620cb5215672",
+      "upstream_release": "1.0.7"
     },
     "lane-mirror/repaint-review": {
-      "ast_sha": "82d7358201a89d351f3af00e9254256968cc602e7c8e2bb998af1917d9073f6c",
+      "ast_sha": "edd7a39733826df59e17683f2b2c2a4c10151f11e86314b9625085f5ef2022e9",
       "kind": "wrap",
       "plugin": "lane-mirror",
       "reason": "reviewed upstream diff (90f5ed2c426): moved approval_context -> approval.context only; repaint wrap unchanged",
       "target": "gateway.slash_commands_goals:GatewayGoalCommandsMixin._handle_review_command",
       "target_file": "gateway/slash_commands_goals.py",
-      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
-      "upstream_release": "0.23.4"
+      "upstream_commit": "a978188dac9f6c1aa49a06240ff8620cb5215672",
+      "upstream_release": "1.0.7"
     },
     "lane-mirror/rescue-policy": {
       "ast_sha": "df82964b4ae03ada1ba890de07f400df22f33d8f959c30a1d5893b3d00d6e35a",
@@ -841,14 +841,14 @@
       "upstream_release": "0.22.5"
     },
     "lane-mirror/settle-register": {
-      "ast_sha": "425644112c735939ca26e304563b2fb2845019221cbf27e0f64e58a5405cdd22",
+      "ast_sha": "39ac75a12d96971a192c362db981ff1c86c6f58ebcf5ff9eb1a8aaff6091f5a7",
       "kind": "wrap",
       "plugin": "lane-mirror",
       "reason": "re-recorded after the suggested-choice seam added a validated suggested field to the approval.request prompt (fork 2839fda48b8); wrap unchanged",
       "target": "gateway.session_pending_controls:PendingControls.register",
       "target_file": "gateway/session_pending_controls.py",
-      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
-      "upstream_release": "0.23.2"
+      "upstream_commit": "a978188dac9f6c1aa49a06240ff8620cb5215672",
+      "upstream_release": "1.0.7"
     },
     "lane-mirror/viewer-finish": {
       "ast_sha": "fd38c1882aa7e72c1ad359698396e3e9f00d200812d3fc1bd570b0802f825535",
@@ -921,24 +921,24 @@
       "upstream_release": "0.23.2"
     },
     "lane-mirror/wake-retarget-enrich": {
-      "ast_sha": "2e42a94be9edb38befaf1e95847adc117d469974bb7416aed8b69cc2edcf2a1d",
+      "ast_sha": "372b734b7a1248f4abd06a6522a2061c9e487be7a38cc709e087eda5585f4c58",
       "kind": "wrap",
       "plugin": "lane-mirror",
       "reason": "A frozen completion notice is re-keyed in place (spec 08b B13)",
       "target": "gateway.run_notifications:GatewayNotificationsMixin._enrich_async_delegation_routing",
       "target_file": "gateway/run_notifications.py",
-      "upstream_commit": "67e4d22d83b242ecfb2807ed39e9696ba1b1b0d5",
-      "upstream_release": "0.22.5"
+      "upstream_commit": "a978188dac9f6c1aa49a06240ff8620cb5215672",
+      "upstream_release": "1.0.7"
     },
     "lane-mirror/wake-retarget-inject": {
-      "ast_sha": "c68cdba3861ba74da5f4a74b45c5fb0c196e3728edbc449a7c3e8a2de316f1bb",
+      "ast_sha": "3cea3c62d35ee50ad34a719efc727a138ccfe1f8d402bc903532ddea8d4491cf",
       "kind": "wrap",
       "plugin": "lane-mirror",
       "reason": "0.23.4 stamps the turn origin on the synthetic event inside _inject_watch_notification from the dict it is handed; the wrapper passes the retargeted copy, so the origin reads the moved route",
       "target": "gateway.run_notifications:GatewayNotificationsMixin._inject_watch_notification",
       "target_file": "gateway/run_notifications.py",
-      "upstream_commit": "45e9584556a97f50a3cb6394a6e7f6afa97bb66a",
-      "upstream_release": "0.23.4"
+      "upstream_commit": "a978188dac9f6c1aa49a06240ff8620cb5215672",
+      "upstream_release": "1.0.7"
     },
     "lane-mirror/wake-snapshot": {
       "ast_sha": "5f7c77138e89f370c07a02ac3fe799a722fe7cd085a4514dac9f78eeba94be4f",
@@ -971,14 +971,14 @@
       "upstream_release": "0.23.2"
     },
     "memory-shape/memory-review-prompt": {
-      "ast_sha": "e2403ebde11d8c097adcd14853e1b7b65dd29b2ca89e91e055c1e1f2cf975ef3",
+      "ast_sha": "6a284bc009b63c849ea90d227e3d6ee21fdaf32f0a1b11f307eeeec653e016c4",
       "kind": "wrap",
       "plugin": "memory-shape",
       "reason": "append the RULE/NOT/EG entry shape to a memory-bearing background review prompt",
       "target": "agent.background_review:_run_review_in_thread",
       "target_file": "agent/background_review.py",
-      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
-      "upstream_release": "0.23.2"
+      "upstream_commit": "a978188dac9f6c1aa49a06240ff8620cb5215672",
+      "upstream_release": "1.0.7"
     },
     "memory-shape/memory-schema": {
       "ast_sha": "4763ffa0404d6743f07930a64d50d097ce26e7c25aba63422fff92fe2ac14090",
@@ -1071,14 +1071,14 @@
       "upstream_release": "0.23.4"
     },
     "redaction-hardening/stash-command": {
-      "ast_sha": "1bac1ad363d469a3240513a64a15805b557646447254041ecbc4331ae66b56b7",
+      "ast_sha": "fc448a91533ba6ff9007581f8533a872dd80cfd9fd0bcbd217da753696013280",
       "kind": "wrap",
       "plugin": "redaction-hardening",
       "reason": "reviewed upstream diff (90f5ed2c426): passed raw_signals to _sudo_annotations and moved strip_ansi to utils.text; wrap unchanged",
       "target": "tools.terminal_tool_result:finalize_foreground_result",
       "target_file": "tools/terminal_tool_result.py",
-      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
-      "upstream_release": "0.23.4"
+      "upstream_commit": "a978188dac9f6c1aa49a06240ff8620cb5215672",
+      "upstream_release": "1.0.7"
     },
     "request-messages/request-messages": {
       "ast_sha": "92e6616435f6c13a3144c97ab9a0f78c56b0dd22a901cfd03dba68e78644c7b8",
@@ -1141,14 +1141,14 @@
       "upstream_release": "0.23.2"
     },
     "section-split/section-aware-chunking": {
-      "ast_sha": "45a9b77f065fd3e4835d9d5eba979b2cf3e3ecfd8ef598f7367b001bcbef5be0",
+      "ast_sha": "baf905a5afe09eb7a5b2ab2b67f50f6bdcc78c012d96cafd04d64bdab4da15e4",
       "kind": "wrap",
       "plugin": "section-split",
       "reason": "cut long digests between items and labelled parts, repeating the item title; other text unchanged",
       "target": "gateway.platforms.base_chunking:chunk_markdown_message",
       "target_file": "gateway/platforms/base_chunking.py",
-      "upstream_commit": "84447581ed38b4d56e388ec1ce6783aac09ab88c",
-      "upstream_release": "1.0.0"
+      "upstream_commit": "a978188dac9f6c1aa49a06240ff8620cb5215672",
+      "upstream_release": "1.0.7"
     },
     "skills-staging/replay-apply-pending": {
       "ast_sha": "a036a1fc7df52a19ec3a619daa42f96f6bdf29b5098f6127277a52eaab3d2e92",
@@ -1191,14 +1191,14 @@
       "upstream_release": "0.23.2"
     },
     "skills-staging/sync-copy-dir": {
-      "ast_sha": "79523f12f323d4a558f56777dda19b729cca7e434780bb20dd5d74cc7023a4d0",
+      "ast_sha": "feb0a14f346a023cb3fffb7452c3661726fecea5d3c8c3c654f5e8a08651432e",
       "kind": "wrap",
       "plugin": "skills-staging",
       "reason": "A bundled skill copy stays owner-writable",
       "target": "tools.skills_sync:_copy_dir",
       "target_file": "tools/skills_sync.py",
-      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
-      "upstream_release": "0.23.2"
+      "upstream_commit": "a978188dac9f6c1aa49a06240ff8620cb5215672",
+      "upstream_release": "1.0.7"
     },
     "skills-staging/sync-seed-descriptions": {
       "ast_sha": "5937da8af5e11139587e121fb79a63623f0bcc665a9d5b7118dfff5feb9f22cb",

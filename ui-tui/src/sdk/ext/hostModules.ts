@@ -31,6 +31,7 @@ import * as keybinds from '../../app/keybinds.js' // fork: seam, tui-keybinds fi
 import * as overlayStore from '../../app/overlayStore.js' // fork: tui slot host modules (stage 3)
 import * as pasteStore from '../../app/pasteStore.js' // fork: tui slot host modules (stage 5)
 import * as queueSlash from '../../app/queueSlash.js' // fork: tui slot host modules (stage 5)
+import * as promptSuggestionStore from '../../app/promptSuggestionStore.js'
 import * as serverRequestStore from '../../app/serverRequestStore.js' // fork: tui slot host modules (stage 5)
 import * as slashRegistry from '../../app/slash/registry.js' // fork: tui slot host modules (stage 5)
 import * as slashTypes from '../../app/slash/types.js' // fork: tui slot host modules (stage 7)
@@ -127,6 +128,7 @@ export const HOST_MODULES: Readonly<Record<string, unknown>> = Object.freeze({
   'sdk/registry': sdkRegistry,
   'pkg/nanostores': nanostores,
   'app/pasteStore': pasteStore,
+  'app/promptSuggestionStore': promptSuggestionStore,
   'app/serverRequestStore': serverRequestStore,
   'app/turnController': turnController,
   'shared/gateway-canonical': gatewayCanonical,

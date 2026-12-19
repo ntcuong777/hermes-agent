@@ -12,7 +12,6 @@ from __future__ import annotations
 import hashlib
 import importlib
 import inspect
-import subprocess
 from pathlib import Path
 
 import pytest
@@ -29,7 +28,7 @@ TOOL_EXECUTOR_UPSTREAM_LINE = "        return budget_for_context_window(int(ctx)
 # 2026-11-27 upstream sync to 0.23.4 (reason: upstream sync to 0.23.4); was 55cbaae263b4297a8b3676b546f35919155fcb5f.
 # 2026-12-03 upstream sync to 90f5ed2c426; was bcc8a4b1906739f0a2903a960c886e2171cb5dfe.
 # 2026-12-09 upstream sync to 84447581ed3; was e4bf7a4a88e1a65fd3ae3f8ce2bba706f8ec5ae7.
-TOOL_EXECUTOR_UPSTREAM_BLOB = "e94cc397f6688253036b3d2935c7e59bc5f405b1"  # git rev-parse refs/heads/main:agent/tool_executor.py
+TOOL_EXECUTOR_UPSTREAM_BLOB = "db624da90a7791b016c3dbf41a479f1cf42e8543"  # git rev-parse refs/heads/main:agent/tool_executor.py
 
 
 def _module(name: str):
@@ -95,22 +94,28 @@ def test_tool_executor_is_upstream_except_the_spec_04_hook():
 # 2026-12-09 upstream sync to 84447581ed3: the six reverted files below re-pinned to main's blobs (byte-identical).
 # 2026-12-13 upstream sync to 1b023c483b: turn_tool_round.py, display.py, tool_dispatch_helpers.py and
 # agent_runtime_helpers.py re-pinned to origin/main blobs (the fork's files are byte-identical).
+# The steer receipt observer runs immediately after insertion. Compare the rest against main.
+STEER_RECEIPT = b"    from agent.steer_observer import appended\n    appended(agent, steer_text)\n"
 REVERTED_FILES_UPSTREAM_BLOBS = (
     ("agent/checkpoints/manager.py", "d013cb6ba7bb08163cb5681fe8d0f0e743ae0320"),
     ("hermes_cli/terminal_notify.py", "83c9430096682233376e2a6d29a1418174695a6d"),
-    ("agent/turn_tool_round.py", "81dff12609dc6ae17eb835fa3831f8f9e50bf07a"),
-    ("agent/turn_tool_validation.py", "dba5fe975da313d76ff49c20f05cbce5bc98081d"),
+    ("agent/turn_tool_round.py", "3f72fcbdff50fcb7b44fcc5cf6e735c59438415d"),
+    ("agent/turn_tool_validation.py", "aa3a3047614fd8712c9b63cb20e0b32b642f31a9"),
     ("cron/scheduler_script.py", "f238f6c0c5bdd9795fb3deb16cecc8e0cf20c780"),
-    ("agent/display.py", "ed5a6b44393ed25de2186856f1dd5f59315c3eea"),
-    ("agent/tool_dispatch_helpers.py", "f69192f32ba4f8c65f67c10d2ed55ec579af55e6"),
-    ("agent/agent_runtime_helpers.py", "949e74fe8ee1c389e29bcf400c06f9badee8cd78"),
+    ("agent/display.py", "8639b37e1b35a7dbfde42c9bc20787e27d3cdef4"),
+    ("agent/tool_dispatch_helpers.py", "fa6da63c2268d250dcf84f8cc219938fa5914f76"),
+    ("agent/agent_runtime_helpers.py", "7cc57b3a0866d5ff7ed3f4bb1c88481f21bf4e35"),
 )
 
 
 @pytest.mark.parametrize("path, upstream_blob", REVERTED_FILES_UPSTREAM_BLOBS)
 def test_the_reverted_files_are_byte_identical_to_upstream(path, upstream_blob):
     repo_root = Path(__file__).resolve().parents[2]
-    working_blob = subprocess.run(
-        ["git", "hash-object", path], cwd=repo_root, capture_output=True, text=True, check=True,
-    ).stdout.strip()
+    data = (repo_root / path).read_bytes()
+    if path == "agent/agent_runtime_helpers.py":
+        assert data.count(STEER_RECEIPT) == 1
+        anchor = b"    messages.append(spoken_steer_row(agent, steer_text))\n"
+        assert anchor + STEER_RECEIPT in data
+        data = data.replace(STEER_RECEIPT, b"")
+    working_blob = hashlib.sha1(b"blob %d\x00" % len(data) + data).hexdigest()
     assert working_blob == upstream_blob

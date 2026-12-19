@@ -35,30 +35,30 @@ CARRIERS = (
      )),
     # The handler lived here before upstream moved it: nothing of the fork may remain.
     ("app/session/hooks/use-message-stream/gateway-event/server-requests.ts",
-     "e34fd249759e28106d47316f05b3dc1f3f663f77", ()),
+     "77e65d17887aa0ebdcc66657a90d40ae1ac4990a", ()),
     ("app/session/hooks/use-prompt-actions/slash.ts",
-     "507bc1b7470e6ae136104947f435e122b73f4a0e", (
+     "b4896c1e02844165c068b8ce593ad601f799c2ee", (
          ("", "import { requestComposerPrefill } from '@/fork/composer-prefill' // fork: prefill routing\n"),
-         ("import { $composerAttachments, setComposerDraft } from '@/store/composer'\n",
-          "import { $composerAttachments } from '@/store/composer'\n"),
+         ("import { type ComposerAttachment, setComposerDraft } from '@/store/composer'\n",
+          "import { type ComposerAttachment } from '@/store/composer'\n"),
          ("              setComposerDraft(message)\n",
           "              requestComposerPrefill([sessionId, storedSessionId ?? ''].filter(Boolean), message)\n"),
          ("            setComposerDraft(typedCommand)\n", "            requestComposerPrefill([], typedCommand)\n"),
      )),
     ("app/session/hooks/use-prompt-actions/slash-session-commands.ts",
-     "0ea9ddd8073d2910b025ef4ee5bf1c005a7f8dac", (
+     "78c35e295a5080085a6a44263b2daa8efa62a62a", (
          ("", "import { requestComposerPrefill } from '@/fork/composer-prefill' // fork: prefill routing\n"),
          ("import type { ChatMessage } from '@/lib/chat-messages'\nimport { setComposerDraft } from '@/store/composer'\n",
           "import type { ChatMessage } from '@/lib/chat-messages'\n"),
          ("          setComposerDraft(text)\n", "          requestComposerPrefill([out.sessionId], text)\n"),
      )),
     ("components/assistant-ui/thread/list.tsx",
-     "a8617fa708fe02204cc9876aa3b4d37ef198005e", (
+     "188a5d7338e075abe9125fba22e33c32833647e3", (
          ("import { PendingApprovalStack } from '../tool/approval'\n",
           "import { PendingApprovalStack } from '@/fork/approval-pick' // fork: approvalCard slot pick (stage 8)\n"),
      )),
     ("store/prompts.ts",
-     "9a39320723d7d806dd3dc9e606883644fefb64a9", (
+     "67b7260e01170d87119e027a4ff40a8258e36a2b", (
          ("", "\nimport { parseApprovalMcp, type ApprovalMcpContext } from '@/fork/approval-mcp'"
               " // fork: approvalCard MCP context carrier\n"),
          ("", "  mcp?: ApprovalMcpContext // fork: approvalCard MCP context (parsed in fork/approval-mcp)\n"),
@@ -73,7 +73,7 @@ CARRIERS = (
      )),
     # markdown.fences seam (C243): a plugin draws a claimed fence language; the stock block is the child.
     ("components/assistant-ui/markdown-text.tsx",
-     "b60b92a8876a396801cd869324d3ca4089aeb8f1", (
+     "afb51f133648159681346ad1bf2a68720588da0a", (
          ("", "import { FenceSlot } from '@/fork/markdown-fence-slot' // fork: markdown.fences seam (C243)\n"),
          ("""  return (
     <RichCodeBlock

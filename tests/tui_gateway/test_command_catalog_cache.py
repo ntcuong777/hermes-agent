@@ -63,6 +63,25 @@ def catalog_env(tmp_path, monkeypatch):
     _clear_catalog_cache()
 
 
+def test_plugin_keybinds_survive_public_catalog_cache_without_shared_mutation(catalog_env, monkeypatch):
+    from hermes_cli import plugins
+
+    monkeypatch.setattr(plugins, "get_plugin_commands", lambda: {
+        "stash": {
+            "description": "Composer stash",
+            "keybinds": {"alt+s": "toggle", "alt+shift+s": "--global toggle"},
+        },
+    })
+    expected = {"alt+s": "/stash toggle", "alt+shift+s": "/stash --global toggle"}
+
+    first = server.handle_request({"id": "first", "method": "commands.catalog", "params": {}})["result"]
+    assert first["keybinds"] == expected
+    first["keybinds"]["alt+s"] = "/changed"
+
+    cached = server.handle_request({"id": "cached", "method": "commands.catalog", "params": {}})["result"]
+    assert cached["keybinds"] == expected
+
+
 def test_stale_catalog_returns_immediately_and_broadcasts_after_background_rescan(catalog_env, monkeypatch):
     """A previously-seen scope serves its cached palette immediately while rescanning off-request,
     then broadcasts ``skills.changed`` so connected clients refetch the fresh palette."""

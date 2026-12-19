@@ -31,23 +31,23 @@
     },
     "gateway.event": {
       "plugin": "tui-lane",
-      "reason": "Add transcript presentation filters after the session fence; lane relay still receives the original event",
-      "sha": "3beb5fdf5a2a52132537b48de92bcb3b413a8eba6c85af46faa1439aa8834f38",
-      "snapshot_commit": "6a40f7a49f557966e5b86d07ba3ecee913f7c4f8",
+      "reason": "Lane events still pass the session fence before prompt suggestions and completion warnings",
+      "sha": "52d6bfc35a6edbb1ed7b21acd6b030e0d1a5ae192e22e07f710bd309b2c27c02",
+      "snapshot_commit": "2d70fef10658e314493733c3e37a9aba88a06085",
       "snapshot_kind": "fork-core",
       "symbols": [
         "createGatewayEventHandler"
       ],
       "target_file": "ui-tui/src/app/createGatewayEventHandler.ts",
-      "upstream_commit": "1b023c483be5048c91d793397149ea4b42361aa0"
+      "upstream_commit": "a978188dac9f6c1aa49a06240ff8620cb5215672"
     },
     "inputHandlers": {
       "plugin": "tui-input",
-      "reason": "Ctrl+C order with the compress hold, double-Esc doc, Ctrl+G raw on macOS, sessions Esc guard and completion apply at the caret end",
-      "sha": "d84a7128317f50a15446dc5080993b7e4680439e6641ba3e364e517807d01497",
+      "reason": "Keep draft guards and chords with prompt suggestions and deferred rewind cancellation",
+      "sha": "a4ffb91d3370e17b71411fd3342b85f4b77351b01875cfa4b8cebe47a0afc467",
       "symbols": [],
       "target_file": "ui-tui/src/app/useInputHandlers.ts",
-      "upstream_commit": "67e4d22d83b242ecfb2807ed39e9696ba1b1b0d5"
+      "upstream_commit": "a978188dac9f6c1aa49a06240ff8620cb5215672"
     },
     "markdown.fence": {
       "plugin": "crow-widgets-tui",
@@ -90,19 +90,19 @@
     },
     "submission": {
       "plugin": "tui-input",
-      "reason": "synced isRegistrySlashCommand Enter guard from upstream 90f5ed2c426",
-      "sha": "52febed2f635a79114f778f95dc895a8b9b6d96313b0162364f69926e089cc66",
+      "reason": "Keep stash send marks and steer receipts while deferring rewind restores and labeling shell input",
+      "sha": "bda5ee817dc9f415cdbc840bf72462ccb34b417cdaf0ec0e2e8294e800045e38",
       "symbols": [],
       "target_file": "ui-tui/src/app/useSubmission.ts",
-      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760"
+      "upstream_commit": "a978188dac9f6c1aa49a06240ff8620cb5215672"
     },
     "textInput": {
       "plugin": "tui-input",
-      "reason": "Alt-letters typing fix, kitty Ctrl+V paste hotkey, caretRef plumbing and the typed-text/backspace guards on the composer input",
-      "sha": "9597f019001cd14b41ab5b171839992d9086b2f2f995b66d1fe94599634fcb46",
+      "reason": "Keep Alt-letter and paste handling while mirroring the live draft",
+      "sha": "f58380ceb21d3b8ac4d906a4090dafecdab763e96b28e6d0bf739ff86003c976",
       "symbols": [],
       "target_file": "ui-tui/src/components/textInput.tsx",
-      "upstream_commit": "67e4d22d83b242ecfb2807ed39e9696ba1b1b0d5"
+      "upstream_commit": "a978188dac9f6c1aa49a06240ff8620cb5215672"
     }
   },
   "version": 1

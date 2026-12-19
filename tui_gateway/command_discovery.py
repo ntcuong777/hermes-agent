@@ -364,6 +364,7 @@ def _copy_catalog(payload: dict) -> dict:
         "warning": payload["warning"],
         "plugin_discovery_error": payload["plugin_discovery_error"],
         "plugin_commands": dict(payload["plugin_commands"]),
+        "keybinds": dict(payload["keybinds"]),
         "plugin_busy_commands": list(payload["plugin_busy_commands"]),
         "retired": dict(payload["retired"]),
     }

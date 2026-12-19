@@ -4,6 +4,7 @@ import { parseApprovalMcp, type ApprovalMcpContext } from '@/fork/approval-mcp' 
 import { type ApprovalSuggestedChoice, suggestedField } from '@/fork/approval-suggested' // fork: suggested approval choice carrier
 
 import { $clarifyRequest, $clarifyRequests } from './clarify'
+import { $deviceConsents, dropDeviceConsents } from './device-consents'
 import { isSessionGone, isSessionGoneForBackgroundPolling, markSessionGone } from './runtime-gone'
 import { respondToServerRequest } from './server-requests'
 import { $activeSessionId } from './session'
@@ -25,6 +26,9 @@ import { requestForOwnedSession } from './session-states'
 // prompt never hijacks the foreground.
 
 const keyFor = (sessionId: string | null | undefined): string => sessionId ?? ''
+
+/** Chats waiting on a remote agent's first-use card (store/user-device.ts): blocking, like an approval. */
+const $deviceConsentSessions = computed($deviceConsents, cards => new Set(cards.map(card => card.sessionId)))
 
 interface KeyedPrompt {
   sessionId: string | null
@@ -631,10 +635,12 @@ export const $activeSessionAwaitingInput = computed(
     $secretRequest,
     $vaultUnlockRequest,
     $vaultSaveLoginRequest,
-    $vaultCodeRequest
+    $vaultCodeRequest,
+    $deviceConsentSessions,
+    $activeSessionId
   ],
-  (clarify, approval, sudo, secret, vault, save, code) =>
-    Boolean(clarify || approval || sudo || secret || vault || save || code)
+  (clarify, approval, sudo, secret, vault, save, code, consents, active) =>
+    Boolean(clarify || approval || sudo || secret || vault || save || code || consents.has(keyFor(active)))
 )
 
 /** True when `sessionId` is parked on a blocking prompt that typing cannot
@@ -652,7 +658,8 @@ export const hasBlockingPromptRequest = (sessionId: string | null | undefined): 
     secret.$all.get()[key] ||
     vaultUnlock.$all.get()[key] ||
     vaultSave.$all.get()[key] ||
-    vaultCode.$all.get()[key]
+    vaultCode.$all.get()[key] ||
+    $deviceConsentSessions.get().has(key)
   )
 }
 
@@ -661,11 +668,13 @@ export const hasBlockingPromptRequest = (sessionId: string | null | undefined): 
  *  turn is parked on a prompt Enter can't answer). */
 export const sessionBlockingPrompt = (sessionId: string | null) =>
   computed(
-    [approval.$all, sudo.$all, secret.$all, vaultUnlock.$all, vaultSave.$all, vaultCode.$all],
-    (approvals, sudos, secrets, vaults, saves, codes) => {
+    [approval.$all, sudo.$all, secret.$all, vaultUnlock.$all, vaultSave.$all, vaultCode.$all, $deviceConsentSessions],
+    (approvals, sudos, secrets, vaults, saves, codes, consents) => {
       const key = keyFor(sessionId)
 
-      return Boolean(approvals[key] || sudos[key] || secrets[key] || vaults[key] || saves[key] || codes[key])
+      return Boolean(
+        approvals[key] || sudos[key] || secrets[key] || vaults[key] || saves[key] || codes[key] || consents.has(key)
+      )
     }
   )
 
@@ -674,12 +683,28 @@ export const sessionBlockingPrompt = (sessionId: string | null) =>
  *  active one). */
 export function sessionAwaitingInput(sessionId: string | null) {
   return computed(
-    [$clarifyRequests, approval.$all, sudo.$all, secret.$all, vaultUnlock.$all, vaultSave.$all, vaultCode.$all],
-    (clarify, approvals, sudos, secrets, vaults, saves, codes) => {
+    [
+      $clarifyRequests,
+      approval.$all,
+      sudo.$all,
+      secret.$all,
+      vaultUnlock.$all,
+      vaultSave.$all,
+      vaultCode.$all,
+      $deviceConsentSessions
+    ],
+    (clarify, approvals, sudos, secrets, vaults, saves, codes, consents) => {
       const key = keyFor(sessionId)
 
       return Boolean(
-        clarify[key] || approvals[key] || sudos[key] || secrets[key] || vaults[key] || saves[key] || codes[key]
+        clarify[key] ||
+        approvals[key] ||
+        sudos[key] ||
+        secrets[key] ||
+        vaults[key] ||
+        saves[key] ||
+        codes[key] ||
+        consents.has(key)
       )
     }
   )
@@ -700,6 +725,7 @@ export function clearAllPrompts(sessionId?: string | null, mode: ClearPromptsMod
     vaultUnlock.reset()
     vaultSave.reset()
     vaultCode.reset()
+    dropDeviceConsents()
 
     return
   }
@@ -710,4 +736,5 @@ export function clearAllPrompts(sessionId?: string | null, mode: ClearPromptsMod
   vaultUnlock.clear(sessionId)
   vaultSave.clear(sessionId)
   vaultCode.clear(sessionId)
+  dropDeviceConsents(sessionId)
 }

@@ -31,15 +31,18 @@ Route vocabulary (:meth:`DelegationProvider.route_task` returns a dict with any 
   scope helpers a multiplexed gateway uses for a routed turn. A profile route ignores the other
   route keys; the profile's own config decides them.
 * ``label`` - short text shown with the child's progress and result (e.g. the option title).
-* ``toolsets`` - the toolsets the child may use. Core INTERSECTS them with the parent's (a toolset the parent lacks is
-  dropped, never added); empty or absent = the parent's whole set.
-* ``instructions`` - text added to the child's system prompt, headed with the ``child_profile`` name.
+* ``toolsets`` - a non-empty list that narrows the child's tools to those the parent has. A cap leaving no tool
+  refuses that task; a cap without delegation makes a leaf. Absent means the parent's whole set.
+* ``instructions`` - standing text added to the child's system prompt for every task on the route, headed with
+  the ``child_profile`` name when present. The task goal and context remain in its first user turn.
 * ``child_profile`` - a name the child carries (``child._delegate_profile``) and the ``subagent_start`` hook reports
   as ``child_profile``, so a plugin can tell which of its profiles a child runs as (e.g. to grade its tool calls).
 * ``confirm`` - ``{"question": ..., "approve": ..., "deny": ..., "refusal": ...}`` (or just the question text): the
   parent's human must approve this task's launch through the parent's ``clarify`` surface before any child is built.
   Anything but an explicit approval (deny, timeout, no human surface) refuses the WHOLE call with ``refusal``.
   Approvals are never cached.
+A profile route ignores ``instructions`` and ``toolsets`` too: the profile's ``SOUL.md`` and
+toolset config decide them.
 
 A backend's own settings live under ``delegation.backends.<backend name>`` (:meth:`DelegationProvider.settings`),
 never beside the core ``delegation`` keys.

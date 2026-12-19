@@ -124,10 +124,11 @@ A route is a dict with any of:
   session database (it is the parent's work) and it keeps the parent's toolset. Other route keys are
   ignored on an agent route.
 - `label`: short text identifying the route (an option title, an agent name).
-- `toolsets`: the toolsets the child may use. Core **intersects** them with the parent's: a toolset the parent
-  lacks is dropped, never added, and no `toolsets` means the parent's whole set. A continued child keeps its own.
-- `instructions`: text added to the child's system prompt, right after its opening line and headed
-  `ROLE: <child_profile>`.
+- `toolsets`: a non-empty list that narrows the child to tools the parent has. A cap leaving no tool refuses
+  that task; a cap without `delegation` makes a leaf. A continued child keeps its own toolsets. The parent's
+  MCP toolsets follow `delegation.inherit_mcp_toolsets`. A malformed cap refuses the task.
+- `instructions`: standing text added to each child's system prompt, headed `ROLE: <child_profile>` when a
+  child profile is present. The task goal and context remain in the first user turn.
 - `child_profile`: a name the child carries (`child._delegate_profile`) and the `subagent_start` hook reports as
   `child_profile` (`None` for a child that has none), so a plugin can grade a child against the profile it ran as.
 - `confirm`: `{"question", "approve", "deny", "refusal"}` (or the question as text). Before any child is built the
@@ -135,7 +136,7 @@ A route is a dict with any of:
   no human surface, yolo) refuses the **whole call** with `refusal`; the approval is never cached, so every launch
   asks again. A rebuild of an already approved child after a restart does not ask again.
 
-Unknown keys are dropped. On an agent route, `service_tier` and `reasoning_effort` are ignored too.
+Unknown keys are dropped. On an agent route, `service_tier`, `reasoning_effort`, `instructions` and `toolsets` are ignored too (the agent's own `SOUL.md` and toolset config decide them).
 
 A non-agent route without `fallback_providers` of its own gets `delegation.fallback_providers`; return
 `"fallback_providers": []` to disable fallback for a route. An agent route keeps its agent's chain.
