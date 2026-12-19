@@ -4,19 +4,19 @@
       "authored_at": "2026-11-17T18:08:22Z",
       "copy_of": "apps/desktop/src/components/assistant-ui/tool/approval.tsx:PendingApprovalStack",
       "extension": "approval.fork",
-      "fork_dirty": true,
-      "fork_file_blob_sha": "517668027e1b88585006343705e16521a7e3ebfc",
-      "fork_head": "a45bc7d3c3d86fc9783cfc85181c1b81e0347fb2",
+      "fork_dirty": false,
+      "fork_file_blob_sha": "918fdd3b2d32876fee8ba6dd5307132766b15c14",
+      "fork_head": "0bbb800d69b10323b4fa795efe44f2ee3bde937c",
       "kind": "tui-slot",
       "patch_fn": "fork/approval.fork.tsx:PendingApprovalStack",
       "plugin": "fork",
       "props": 1,
       "reason": "Sync Desktop approval card with upstream device consent stack",
-      "recorded_at": "2026-12-19T10:41:37Z",
+      "recorded_at": "2026-12-19T10:51:36Z",
       "snapshot": "upstream-source/approvalCard.tsx.txt",
       "snapshot_kind": "fork-core",
       "snapshot_ref": {
-        "fork_commit": "2d70fef10658e314493733c3e37a9aba88a06085"
+        "fork_commit": "345de7c40d004d034ad4b396625e7c09269b2bd9"
       },
       "snapshot_sha256": "6f794f23defb035b10fabb272de2ff471b1eed18d1d3b1c606a3c048697771f8",
       "symbols": [],
@@ -26,7 +26,7 @@
       "upstream_ref": {
         "commit": "a978188dac9f6c1aa49a06240ff8620cb5215672",
         "date": "",
-        "release": "1.0.3"
+        "release": "1.0.7"
       },
       "upstream_snapshot": {
         "algo": "sha256-lf",

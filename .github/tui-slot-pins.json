@@ -33,7 +33,7 @@
       "plugin": "tui-lane",
       "reason": "Lane events still pass the session fence before prompt suggestions and completion warnings",
       "sha": "52d6bfc35a6edbb1ed7b21acd6b030e0d1a5ae192e22e07f710bd309b2c27c02",
-      "snapshot_commit": "2d70fef10658e314493733c3e37a9aba88a06085",
+      "snapshot_commit": "345de7c40d004d034ad4b396625e7c09269b2bd9",
       "snapshot_kind": "fork-core",
       "symbols": [
         "createGatewayEventHandler"
