@@ -35,13 +35,16 @@ def ack(watch: Observer | None) -> dict[str, str]:
 
 def kwargs(method: Callable, watch: Observer | None) -> dict[str, Observer]:
     from agent.interrupt_control import InterruptControlMixin
-    if watch and getattr(method, '__func__', None) is InterruptControlMixin.steer:
+    if watch and getattr(method, '__func__', None) in (InterruptControlMixin.steer, InterruptControlMixin.redirect):
         return {'observer': watch}
     return {}
 
 
-def appended(agent: Any, text: str) -> None:
-    drained, parts = getattr(agent, '__dict__', {}).get('_steer_last_drain', (None, ()))
+def appended(agent: Any, text: str, *, redirect: bool = False) -> None:
+    state = getattr(agent, '__dict__', {})
+    # Redirects have a separate buffer. An identical steer may still be waiting for tools.
+    drained, parts = (state.pop('_redirect_last_drain', (None, ())) if redirect
+                      else state.get('_steer_last_drain', (None, ())))
     if drained != text:
         return
     for part in parts:

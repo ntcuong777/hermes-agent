@@ -37,7 +37,7 @@ CARRIERS = (
     ("app/session/hooks/use-message-stream/gateway-event/server-requests.ts",
      "77e65d17887aa0ebdcc66657a90d40ae1ac4990a", ()),
     ("app/session/hooks/use-prompt-actions/slash.ts",
-     "b4896c1e02844165c068b8ce593ad601f799c2ee", (
+     "8b3daeea7faa5708b6a25e975a4a1a369d0d9c7d", (
          ("", "import { requestComposerPrefill } from '@/fork/composer-prefill' // fork: prefill routing\n"),
          ("import { type ComposerAttachment, setComposerDraft } from '@/store/composer'\n",
           "import { type ComposerAttachment } from '@/store/composer'\n"),

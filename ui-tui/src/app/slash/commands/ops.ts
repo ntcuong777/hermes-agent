@@ -156,7 +156,7 @@ export const opsCommands: SlashCommand[] = [
           gw: ctx.gateway.gw,
           sid: ctx.sid,
           sys: ctx.transcript.sys
-        })
+        }, { userStop: true })
       }
 
       ctx.gateway

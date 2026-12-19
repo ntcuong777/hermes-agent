@@ -43,11 +43,11 @@
     },
     "inputHandlers": {
       "plugin": "tui-input",
-      "reason": "Keep draft guards and chords with prompt suggestions and deferred rewind cancellation",
-      "sha": "a4ffb91d3370e17b71411fd3342b85f4b77351b01875cfa4b8cebe47a0afc467",
+      "reason": "Preserve draft guards and shortcuts while explicit stops pause a running goal",
+      "sha": "b5f189799de74e4902352d70bbe14c08c586946e54b343a3f0a8d0aec763bd37",
       "symbols": [],
       "target_file": "ui-tui/src/app/useInputHandlers.ts",
-      "upstream_commit": "a978188dac9f6c1aa49a06240ff8620cb5215672"
+      "upstream_commit": "29f2a79b69e108809b49d0c699e496c29540a717"
     },
     "markdown.fence": {
       "plugin": "crow-widgets-tui",
@@ -90,11 +90,11 @@
     },
     "submission": {
       "plugin": "tui-input",
-      "reason": "Keep stash send marks and steer receipts while deferring rewind restores and labeling shell input",
-      "sha": "bda5ee817dc9f415cdbc840bf72462ccb34b417cdaf0ec0e2e8294e800045e38",
+      "reason": "Preserve stash and steer receipts while Double Enter advances queued submissions",
+      "sha": "e3d837ce0a04d4bd58a8fb1a14cf4fafe053d2a458eb036f0e834fa7657bdd58",
       "symbols": [],
       "target_file": "ui-tui/src/app/useSubmission.ts",
-      "upstream_commit": "a978188dac9f6c1aa49a06240ff8620cb5215672"
+      "upstream_commit": "29f2a79b69e108809b49d0c699e496c29540a717"
     },
     "textInput": {
       "plugin": "tui-input",
