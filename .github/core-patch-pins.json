@@ -640,6 +640,16 @@
       "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
       "upstream_release": "0.23.2"
     },
+    "lane-mirror/follow-resume": {
+      "ast_sha": "18885361b4911c03f28740af21496237797ec92d3d00dfe42e9004d6a9fd1c6a",
+      "kind": "wrap",
+      "plugin": "lane-mirror",
+      "reason": "resume of a reset session attaches to the thread's new session",
+      "target": "gateway.session_controls:AuthorityConnection.resume",
+      "target_file": "gateway/session_controls.py",
+      "upstream_commit": "29f2a79b69e108809b49d0c699e496c29540a717",
+      "upstream_release": "1.0.7"
+    },
     "lane-mirror/forward-submit": {
       "ast_sha": "e2f69ee1fb93cb2ebf4c7154ae3617212ed3999ee96c48e753aa5ba87093a1f8",
       "kind": "wrap",
