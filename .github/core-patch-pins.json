@@ -1160,6 +1160,16 @@
       "upstream_commit": "a978188dac9f6c1aa49a06240ff8620cb5215672",
       "upstream_release": "1.0.7"
     },
+    "skill-discovery/skills-index-hidden": {
+      "ast_sha": "8efa3fec52c70ede75805b54bf4ca4e3ce632a94ca32d87eaade9ab126f5d3c9",
+      "kind": "wrap",
+      "plugin": "skill-discovery",
+      "reason": "the skill menu replaces Hermes' skills index, which returns when a skill tool is sent in full",
+      "target": "agent.system_prompt:_skills_prompt",
+      "target_file": "agent/system_prompt.py",
+      "upstream_commit": "29f2a79b69e108809b49d0c699e496c29540a717",
+      "upstream_release": "1.0.7"
+    },
     "skills-staging/replay-apply-pending": {
       "ast_sha": "a036a1fc7df52a19ec3a619daa42f96f6bdf29b5098f6127277a52eaab3d2e92",
       "kind": "replace",
