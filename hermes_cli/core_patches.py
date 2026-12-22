@@ -391,16 +391,22 @@ def _skip_alias_module(module: types.ModuleType, skip: frozenset) -> bool:
 def _rebind_aliases(state: _TargetState, old: Iterable[Any], new_func: Callable[..., Any],
                     skip_modules: frozenset) -> set[tuple[str, str]]:
     olds = tuple(old)
+    old_ids = frozenset(map(id, olds))  # ``olds`` holds the objects, so an id match is an identity match
     bound: set[tuple[str, str]] = set()
     for module in list(sys.modules.values()):
         if not isinstance(module, types.ModuleType) or module is state.owner or _skip_alias_module(module, skip_modules):
             continue
         try:
-            items = list(vars(module).items())
+            namespace = vars(module)
+            # One C-level pass rules out almost every module: a Python step per attribute, per installed patch,
+            # overran the startup apply budget.
+            if old_ids.isdisjoint(map(id, tuple(namespace.values()))):
+                continue
+            items = list(namespace.items())
         except Exception:  # health: allow BLE001 -- an exotic module object is simply skipped
             continue
         for alias, value in items:
-            if any(value is o for o in olds):
+            if id(value) in old_ids:
                 try:
                     setattr(module, alias, new_func)
                 except Exception:  # health: allow BLE001 -- a read-only module attribute stays
