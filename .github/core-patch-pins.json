@@ -320,6 +320,16 @@
       "upstream_commit": "45e9584556a97f50a3cb6394a6e7f6afa97bb66a",
       "upstream_release": "0.23.4"
     },
+    "core-fixes/claude-5-6-thinking": {
+      "ast_sha": "3c3a14c7bdb4fb0c8880449f4f6caa2bb06d713b5d50fa971553ac2f5f838711",
+      "kind": "wrap",
+      "plugin": "core-fixes",
+      "reason": "Opus and Sonnet 5.6 answer thinking off with HTTP 400, and this core only knows the 5.5 models",
+      "target": "agent.anthropic_adapter:_thinking_kwargs",
+      "target_file": "agent/anthropic_adapter.py",
+      "upstream_commit": "29f2a79b69e108809b49d0c699e496c29540a717",
+      "upstream_release": "1.0.7"
+    },
     "core-fixes/cron-external-interpreter": {
       "ast_sha": "78ee4345821471d9864f0969bce7af7ed644c140cf384cb913a82d48e6f6dc88",
       "kind": "wrap",
