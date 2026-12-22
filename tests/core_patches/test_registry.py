@@ -5,6 +5,8 @@ from __future__ import annotations
 import asyncio
 import functools
 import logging
+import sys
+import types
 
 import pytest
 
@@ -152,6 +154,28 @@ def test_from_import_aliases_are_rebound_and_restored(target):
     assert target.user.greet("x") == "HELLO X"
     cp.release(key, OWNER)
     assert target.user.greet is original and target.mod.greet is original
+
+
+def test_rebinding_takes_no_python_step_per_attribute_of_an_unrelated_module(target, monkeypatch):
+    """Every installed patch searches all loaded modules for aliases. A Python step per attribute made ~140
+    patches overrun the startup apply budget, so a module without a reference is ruled out in C."""
+    attributes = 100_000  # far above the loaded-module count, which the Python steps still grow with
+    bystander = types.ModuleType("cp_bystander")
+    vars(bystander).update({f"v{i}": object() for i in range(attributes)})
+    monkeypatch.setitem(sys.modules, "cp_bystander", bystander)
+    calls = []
+
+    def count(frame, event, arg):
+        if event == "call" and frame.f_code.co_filename == cp.__file__:
+            calls.append(frame.f_code.co_name)
+
+    sys.setprofile(count)
+    try:
+        _install(_spec(target, "up", up))
+    finally:
+        sys.setprofile(None)
+    assert target.user.greet("x") == "HELLO X"
+    assert len(calls) < attributes
 
 
 def test_the_module_that_defines_the_wrap_keeps_the_original(target):
