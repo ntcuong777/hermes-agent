@@ -3,12 +3,12 @@
     "approvalPrompt": {
       "plugin": "tui-approval",
       "reason": "suggested approval choice: preselect a valid offered suggestion, Enter twice for suggested always; the core prompt carries the same change, so the snapshot is the fork's core text",
-      "sha": "9ea6f0a3db45acf1f06de4020dc0db91fc102518f0e1769bd53a77e16746c730",
-      "snapshot_commit": "54ecf5e841d773a3500e22a799ed273d6cd27358",
+      "sha": "dba5ff1f4b1e506309dee40351120e1a1fbfdc3280121c08e51d58c490b13095",
+      "snapshot_commit": "7f20de6519a3c127eb00aa96bdc93d9b4c399424",
       "snapshot_kind": "fork-core",
       "symbols": [],
       "target_file": "ui-tui/src/components/prompts.tsx",
-      "upstream_commit": "84447581ed38b4d56e388ec1ce6783aac09ab88c"
+      "upstream_commit": "062877be89ea5c029e2e4eda592b28aa876ded00"
     },
     "canonical.mutate": {
       "plugin": "tui-lane",
@@ -32,14 +32,14 @@
     "gateway.event": {
       "plugin": "tui-lane",
       "reason": "Lane events still pass the session fence before prompt suggestions and completion warnings",
-      "sha": "52d6bfc35a6edbb1ed7b21acd6b030e0d1a5ae192e22e07f710bd309b2c27c02",
-      "snapshot_commit": "345de7c40d004d034ad4b396625e7c09269b2bd9",
+      "sha": "dac3a2985a4ae262be3949025395a431711c7bad2ef43355652ad32d2700b43a",
+      "snapshot_commit": "7f20de6519a3c127eb00aa96bdc93d9b4c399424",
       "snapshot_kind": "fork-core",
       "symbols": [
         "createGatewayEventHandler"
       ],
       "target_file": "ui-tui/src/app/createGatewayEventHandler.ts",
-      "upstream_commit": "a978188dac9f6c1aa49a06240ff8620cb5215672"
+      "upstream_commit": "062877be89ea5c029e2e4eda592b28aa876ded00"
     },
     "inputHandlers": {
       "plugin": "tui-input",
