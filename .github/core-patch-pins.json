@@ -11,24 +11,24 @@
       "upstream_release": "1.0.7"
     },
     "approval-card/card-asker": {
-      "ast_sha": "3de434c50fc0b00cdad6659be8dbeb7c36f1fe55aee88afa9fa03bd8e6ae6ca7",
+      "ast_sha": "f1ba19974b327f1166a70e052ab689fe1a33c6ca40aa72a1774f69705dbb7258",
       "kind": "wrap",
       "plugin": "approval-card",
       "reason": "an approval card raised by a subagent says which subagent asks; text only",
       "target": "approval.gateway_wait:_await_gateway_decision",
       "target_file": "approval/gateway_wait.py",
-      "upstream_commit": "1b023c483be5048c91d793397149ea4b42361aa0",
-      "upstream_release": "1.0.3"
+      "upstream_commit": "062877be89ea5c029e2e4eda592b28aa876ded00",
+      "upstream_release": "1.1.0"
     },
     "approval-card/card-body": {
-      "ast_sha": "c5189fcba7cd5e5c686aa7bcdf132c67cc2c1fabed74ce056ff529d9065abb29",
+      "ast_sha": "32f64b6c29c55a1cc675b533cf5c87ea06b48a23f6055e45e9ed226b052ceb60",
       "kind": "replace",
       "plugin": "approval-card",
       "reason": "recorded on the committed fork (d36e9bad0af)",
       "target": "gateway.platforms.base_exec_approval:text_card_body",
       "target_file": "gateway/platforms/base_exec_approval.py",
-      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
-      "upstream_release": "0.23.2"
+      "upstream_commit": "062877be89ea5c029e2e4eda592b28aa876ded00",
+      "upstream_release": "1.1.0"
     },
     "approval-card/card-heading": {
       "ast_sha": "f3bcb4a31db2e27fdac35e9e145f9283ce11d6f64971ac613b25e7ee3657cf32",
@@ -51,14 +51,14 @@
       "upstream_release": "0.23.2"
     },
     "approval-card/card-render": {
-      "ast_sha": "ca6274e8e74f5cc58bfe115d109deeca60007fa1412ef574f9a6b700dbe6e27d",
+      "ast_sha": "43705819b9a982273b5d21f85d612aba0a1ccbf9c7dfc5ed301b3f63ed1f507a",
       "kind": "replace",
       "plugin": "approval-card",
       "reason": "review: the patch name is now listed in the plugin manifest",
       "target": "gateway.platforms.base_exec_approval:render_exec_approval",
       "target_file": "gateway/platforms/base_exec_approval.py",
-      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
-      "upstream_release": "0.23.2"
+      "upstream_commit": "062877be89ea5c029e2e4eda592b28aa876ded00",
+      "upstream_release": "1.1.0"
     },
     "approval-card/mcp-deny-only": {
       "ast_sha": "40f75bd4b9379172aa18ebe12ae55d7b646c5bff7b22d9805c20958e6c29f15f",
@@ -121,14 +121,14 @@
       "upstream_release": "0.23.4"
     },
     "approval-idle/idle-turn-lane": {
-      "ast_sha": "487b2dc8ed0c750ef6f610349861fcb6937a5228fe272339398bdd6583748c46",
+      "ast_sha": "970ed5afaa3f8c7c7a2791106b5a63a0c6be07f52f62c59224947de296eaffc5",
       "kind": "wrap",
       "plugin": "approval-idle",
       "reason": "reviewed upstream diff (90f5ed2c426): moved approval/clarify imports only; wrap unchanged",
       "target": "gateway.run_turn_runner:TurnRunner._run_conversation_with_approval",
       "target_file": "gateway/run_turn_runner.py",
-      "upstream_commit": "a978188dac9f6c1aa49a06240ff8620cb5215672",
-      "upstream_release": "1.0.7"
+      "upstream_commit": "062877be89ea5c029e2e4eda592b28aa876ded00",
+      "upstream_release": "1.1.0"
     },
     "approval-idle/kept-process": {
       "ast_sha": "2a623a811aa04cac6d995c5feaf14479abc860621495275ec76d489e0dc30ca9",
@@ -171,14 +171,14 @@
       "upstream_release": "1.0.7"
     },
     "chat-workspaces/workspace-corrections": {
-      "ast_sha": "c2268358ca4e3cd587143cae5a2fcce628be41c5c3df72f03c8aec0545568714",
+      "ast_sha": "78f956fbc969769670259e204ec011f429be09dcbe38d4cd8568490f072dd036",
       "kind": "wrap",
       "plugin": "chat-workspaces",
       "reason": "Attach file corrections to the parent without broadcasting contents to helpers",
       "target": "gateway.run_busy:GatewayBusySessionMixin._resolve_busy_steer_or_redirect",
       "target_file": "gateway/run_busy.py",
-      "upstream_commit": "1b023c483be5048c91d793397149ea4b42361aa0",
-      "upstream_release": "1.0.3"
+      "upstream_commit": "062877be89ea5c029e2e4eda592b28aa876ded00",
+      "upstream_release": "1.1.0"
     },
     "chat-workspaces/workspace-references": {
       "ast_sha": "283ae3b9793ade693c3354a269a35f6624f52a31e853280edd79752edf21fd72",
@@ -341,14 +341,14 @@
       "upstream_release": "0.22.5"
     },
     "core-fixes/deferred-tool-hint-scope": {
-      "ast_sha": "f290a6a1d0c96100dab82de0b23c94711c9d8beabae155b7c2200c7ec7d154b0",
+      "ast_sha": "abb83953fa45273804dc507defc8a16c2aff44bea971d3ee40219da3b21aeeea",
       "kind": "wrap",
       "plugin": "core-fixes",
       "reason": "reviewed: upstream added tool-call-id uniquify inside run_tool_round; the wrapper only sets a contextvar around it",
       "target": "agent.turn_tool_round:run_tool_round",
       "target_file": "agent/turn_tool_round.py",
-      "upstream_commit": "a978188dac9f6c1aa49a06240ff8620cb5215672",
-      "upstream_release": "1.0.7"
+      "upstream_commit": "062877be89ea5c029e2e4eda592b28aa876ded00",
+      "upstream_release": "1.1.0"
     },
     "core-fixes/deferred-tool-hint-text": {
       "ast_sha": "d3c5544c6d001a23aa83f05ab0f29a450abea0958aa6c225d3a015f9194cd97c",
@@ -471,14 +471,14 @@
       "upstream_release": "1.0.7"
     },
     "core-fixes/sandbox-deferred-tools": {
-      "ast_sha": "9550fbcc04ede14ef6fc870454d69ddd0dea163af440b227fa0c00dbeff139a4",
+      "ast_sha": "4454e10fcafb4f41a7cc1e6704d5c7e517956defc4a8b01e8df13a0e7bf82e9d",
       "kind": "wrap",
       "plugin": "core-fixes",
       "reason": "execute_code offers tools that tool search defers (upstream sync 2026-12-13: target change is an import path only)",
       "target": "tools.calls:handle_function_call",
       "target_file": "tools/calls.py",
-      "upstream_commit": "1b023c483be5048c91d793397149ea4b42361aa0",
-      "upstream_release": "1.0.0"
+      "upstream_commit": "062877be89ea5c029e2e4eda592b28aa876ded00",
+      "upstream_release": "1.1.0"
     },
     "core-fixes/tmux-notify-passthrough": {
       "ast_sha": "2e7938bce95211493252d66e02289bba0dc3039f0e515e50024cb2e94b5604e6",
@@ -531,14 +531,14 @@
       "upstream_release": "0.23.2"
     },
     "discord-click-answers/card-ids": {
-      "ast_sha": "a12aab72c7cea9b9eb7a17a37fb9ebf6e4acdb7699ae2e813607613acf050288",
+      "ast_sha": "2781d96a4d9e3c0b1f622c95a8af98dbbe8d6f57703128b8bfce052d21182494",
       "kind": "wrap",
       "plugin": "discord-click-answers",
       "reason": "re-recorded at the final core-surface-all commit (070a34d55ef) to clear fork_dirty",
       "target": "plugins.platforms.discord.adapter:DiscordAdapter._send_exec_approval_prompt",
       "target_file": "plugins/platforms/discord/adapter.py",
-      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
-      "upstream_release": "0.23.2"
+      "upstream_commit": "062877be89ea5c029e2e4eda592b28aa876ded00",
+      "upstream_release": "1.1.0"
     },
     "discord-click-answers/click-error": {
       "ast_sha": "42aa9d393ad25e1e3bf93ae428ad922d3b76950a232d3ca6da67bce280cd3afb",
@@ -581,14 +581,14 @@
       "upstream_release": "0.23.4"
     },
     "empty-monitor-skip/empty-monitor-output-skips-agent": {
-      "ast_sha": "e1ee640184295ce89d1f9d64c215325d75fe059d94ae9059a97a60a4e0120312",
+      "ast_sha": "2f509c7e36fb40f0219feb404724be6fe9abb3319ff665264319f32c4fb9c7c8",
       "kind": "wrap",
       "plugin": "empty-monitor-skip",
       "reason": "a monitor script that printed nothing wakes no model",
       "target": "cron.monitor:check_monitor",
       "target_file": "cron/monitor.py",
-      "upstream_commit": "a978188dac9f6c1aa49a06240ff8620cb5215672",
-      "upstream_release": "1.0.7"
+      "upstream_commit": "062877be89ea5c029e2e4eda592b28aa876ded00",
+      "upstream_release": "1.1.0"
     },
     "execute-preview/execute-preview": {
       "ast_sha": "c5372bde65ceccf44e3aa2ffe50b253f7d02a299a44d54da4d8834ade2897f37",
@@ -651,24 +651,24 @@
       "upstream_release": "0.23.2"
     },
     "lane-mirror/follow-resume": {
-      "ast_sha": "18885361b4911c03f28740af21496237797ec92d3d00dfe42e9004d6a9fd1c6a",
+      "ast_sha": "160bd4a215db0b6ce55ecbd6cb8ea9e06088404d3ac848db324c486a51e99fb1",
       "kind": "wrap",
       "plugin": "lane-mirror",
       "reason": "resume of a reset session attaches to the thread's new session",
       "target": "gateway.session_controls:AuthorityConnection.resume",
       "target_file": "gateway/session_controls.py",
-      "upstream_commit": "29f2a79b69e108809b49d0c699e496c29540a717",
-      "upstream_release": "1.0.7"
+      "upstream_commit": "062877be89ea5c029e2e4eda592b28aa876ded00",
+      "upstream_release": "1.1.0"
     },
     "lane-mirror/forward-submit": {
-      "ast_sha": "e2f69ee1fb93cb2ebf4c7154ae3617212ed3999ee96c48e753aa5ba87093a1f8",
+      "ast_sha": "e927bfbe30e8e77bab1791eb997a28c8eed729b69f95cea0f33e45e5c2830343",
       "kind": "wrap",
       "plugin": "lane-mirror",
       "reason": "reviewed: upstream added staged-image replay and resumes_hold inside submit; a lane-bound prompt is still relayed before core submit, other sessions run it untouched",
       "target": "gateway.session_controls:AuthorityConnection.submit",
       "target_file": "gateway/session_controls.py",
-      "upstream_commit": "a978188dac9f6c1aa49a06240ff8620cb5215672",
-      "upstream_release": "1.0.7"
+      "upstream_commit": "062877be89ea5c029e2e4eda592b28aa876ded00",
+      "upstream_release": "1.1.0"
     },
     "lane-mirror/gates-attach": {
       "ast_sha": "7bbf3a46e8a488bcbd140de9acf6374fcbf4cc01890f31904bc3797a849c6e67",
@@ -771,14 +771,14 @@
       "upstream_release": "0.22.5"
     },
     "lane-mirror/repaint-goal": {
-      "ast_sha": "7e7fcac513b0cc10c52f20aa16ea6f0d9500cf35c2af876cccd764c15a1a38f1",
+      "ast_sha": "9c839e0fe3e5850158cf75f0850cdd0a321d77c8320677ad380e8d83303fdd29",
       "kind": "wrap",
       "plugin": "lane-mirror",
       "reason": "reviewed upstream diff (90f5ed2c426): folded subgoal permission check into /goal; repaint wrap unchanged",
       "target": "gateway.slash_commands_goals:GatewayGoalCommandsMixin._handle_goal_command",
       "target_file": "gateway/slash_commands_goals.py",
-      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
-      "upstream_release": "0.23.4"
+      "upstream_commit": "062877be89ea5c029e2e4eda592b28aa876ded00",
+      "upstream_release": "1.1.0"
     },
     "lane-mirror/repaint-handler-table": {
       "ast_sha": "e8312cc6efd74ec3cbec315057d839db737107740cc8b97e56dff07823632bf4",
@@ -861,14 +861,14 @@
       "upstream_release": "0.22.5"
     },
     "lane-mirror/settle-register": {
-      "ast_sha": "39ac75a12d96971a192c362db981ff1c86c6f58ebcf5ff9eb1a8aaff6091f5a7",
+      "ast_sha": "5c15246e9a2eb7b6f75c0a574925a133260df87d583f0190aabbff5c06b2c827",
       "kind": "wrap",
       "plugin": "lane-mirror",
       "reason": "re-recorded after the suggested-choice seam added a validated suggested field to the approval.request prompt (fork 2839fda48b8); wrap unchanged",
       "target": "gateway.session_pending_controls:PendingControls.register",
       "target_file": "gateway/session_pending_controls.py",
-      "upstream_commit": "a978188dac9f6c1aa49a06240ff8620cb5215672",
-      "upstream_release": "1.0.7"
+      "upstream_commit": "062877be89ea5c029e2e4eda592b28aa876ded00",
+      "upstream_release": "1.1.0"
     },
     "lane-mirror/viewer-finish": {
       "ast_sha": "fd38c1882aa7e72c1ad359698396e3e9f00d200812d3fc1bd570b0802f825535",
@@ -1011,24 +1011,24 @@
       "upstream_release": "0.23.4"
     },
     "nono-sandbox/background-wall": {
-      "ast_sha": "bb826a9d5f0f95735a60809058aca929179441071c5bc1803844b18093ea833b",
+      "ast_sha": "eff8fc5b8675369e83d0c975d483ed1ae14edf8dd57e48a154a54f7617f28cff",
       "kind": "wrap",
       "plugin": "nono-sandbox",
       "reason": "background commands run inside the sandbox",
       "target": "terminal_backends.process_registry:ProcessRegistry._scope_argv",
       "target_file": "terminal_backends/process_registry.py",
-      "upstream_commit": "4ca1d3b7596d75d325c14b031b00f17092dfce23",
-      "upstream_release": "0.23.4"
+      "upstream_commit": "062877be89ea5c029e2e4eda592b28aa876ded00",
+      "upstream_release": "1.1.0"
     },
     "nono-sandbox/code-kernel-task": {
-      "ast_sha": "0dbbf9a5c442e9dc4a73548052b92db9e192cd976d874ccee0634cd2a27e91a9",
+      "ast_sha": "c24ebb72eeb6b6920e62ef7bc9e0dadc4b7d3f67e3e9dc7835ed6e1254cf06b1",
       "kind": "wrap",
       "plugin": "nono-sandbox",
       "reason": "the code kernel knows which task's sandbox it belongs to",
       "target": "tools.code_kernel:_spawn",
       "target_file": "tools/code_kernel.py",
-      "upstream_commit": "4ca1d3b7596d75d325c14b031b00f17092dfce23",
-      "upstream_release": "0.23.4"
+      "upstream_commit": "062877be89ea5c029e2e4eda592b28aa876ded00",
+      "upstream_release": "1.1.0"
     },
     "nono-sandbox/code-kernel-wall": {
       "ast_sha": "6af3bebeda7cfd7a3b8107b74892e895969d277f04e273afb88b70d62d465071",
@@ -1041,14 +1041,14 @@
       "upstream_release": "0.23.4"
     },
     "prompt-cap/prompt-cap": {
-      "ast_sha": "fc383da6e7fb30d9301ac8dd3378a638e96d7b0c1ffc48b85ada86015751bc0b",
+      "ast_sha": "0bb5fcfcbad008202d1990903d477e1e7491c715bc3508c29cae6897fc1b1f50",
       "kind": "replace",
       "plugin": "prompt-cap",
       "reason": "re-recorded at the final core-surface-all commit (070a34d55ef) to clear fork_dirty",
       "target": "hermes_cli.plugins:_resolve_prompt_sections_total_cap",
       "target_file": "hermes_cli/plugins.py",
-      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
-      "upstream_release": "0.23.2"
+      "upstream_commit": "062877be89ea5c029e2e4eda592b28aa876ded00",
+      "upstream_release": "1.1.0"
     },
     "redaction-hardening/display-command-args": {
       "ast_sha": "70dc23c4178e7f5d0e5846b201d721d539340cf750893156c998609b9258c863",
@@ -1191,14 +1191,14 @@
       "upstream_release": "0.23.2"
     },
     "skills-staging/replay-guarded-write": {
-      "ast_sha": "0a67fe0d2da407836ed9c06c248cfb52525230ec42c3d0a805c704230a583722",
+      "ast_sha": "20a48ddd25e2574423b7165b18e68d86ea79e2df05d020407d304f934bdfd2ed",
       "kind": "replace",
       "plugin": "skills-staging",
       "reason": "An approved replay skips the description budget",
       "target": "tools.skill_manager_tool:_guarded_write",
       "target_file": "tools/skill_manager_tool.py",
-      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
-      "upstream_release": "0.23.2"
+      "upstream_commit": "062877be89ea5c029e2e4eda592b28aa876ded00",
+      "upstream_release": "1.1.0"
     },
     "skills-staging/replay-patch-skill": {
       "ast_sha": "ce89fa2d17575030ff23d5ce685e43b0bef9bda4635eb4154d500d4d37216aa7",
@@ -1251,14 +1251,14 @@
       "upstream_release": "1.0.3"
     },
     "subagent-gate/subagent-dangerous-command": {
-      "ast_sha": "306832b5ea8d69353b40c553a1454d21d84ba117cb87e57db5690fe717e38973",
+      "ast_sha": "8dd416478b246640fb3cd506f23fe5d98a34e05428a0a278a4b09eea6e8631bf",
       "kind": "wrap",
       "plugin": "subagent-gate",
       "reason": "subagent gate (approved table): row 8 and request_permission in every child",
       "target": "approval.gate:_human_decision",
       "target_file": "approval/gate.py",
-      "upstream_commit": "1b023c483be5048c91d793397149ea4b42361aa0",
-      "upstream_release": "1.0.3"
+      "upstream_commit": "062877be89ea5c029e2e4eda592b28aa876ded00",
+      "upstream_release": "1.1.0"
     },
     "subagent-gate/subagent-permission-tool": {
       "ast_sha": "603f512dfa102cd03de40186094093c5d7b254adf2a83a3821bcb8489ff2d763",
@@ -1271,14 +1271,14 @@
       "upstream_release": "1.0.3"
     },
     "tool-names/tool-call-names": {
-      "ast_sha": "cb8450459a958aed1e0cc7717396bce3ca19a081448101348fa612c9a4b5af2b",
+      "ast_sha": "8fadff516bf29a6d2cc56d8a61adebfe30354607006a83d81f3e665b10c73af9",
       "kind": "wrap",
       "plugin": "tool-names",
       "reason": "wrap of the repair-step entry: a trained tool name maps back to the real Hermes call",
       "target": "agent.turn_tool_validation:_route_deferred_call",
       "target_file": "agent/turn_tool_validation.py",
-      "upstream_commit": "ab7e19a761e0ef52ef0d1c5f0417c5784c653446",
-      "upstream_release": "0.23.4"
+      "upstream_commit": "062877be89ea5c029e2e4eda592b28aa876ded00",
+      "upstream_release": "1.1.0"
     },
     "trailing-commands/cli-dispatch-trailing": {
       "ast_sha": "4b5d8813e8b363fe76053c3b808ef5da24e74e63c124878d6d2890c42b73ccb2",
@@ -1311,14 +1311,14 @@
       "upstream_release": "0.23.2"
     },
     "write-approval-commands/wac-approve": {
-      "ast_sha": "1ec601e892a00d2b88f5e803672de7a4b11414d36506c71c543f0eac569b8d21",
+      "ast_sha": "223c9284b85a1bb7bb6ab5e61935784dd580fa22e9011ba4ea114ca335632f3d",
       "kind": "replace",
       "plugin": "write-approval-commands",
       "reason": "re-recorded at the final core-surface-all commit (070a34d55ef) to clear fork_dirty",
       "target": "hermes_cli.write_approval_commands:_approve",
       "target_file": "hermes_cli/write_approval_commands.py",
-      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
-      "upstream_release": "0.23.2"
+      "upstream_commit": "062877be89ea5c029e2e4eda592b28aa876ded00",
+      "upstream_release": "1.1.0"
     },
     "write-approval-commands/wac-handle": {
       "ast_sha": "0fc3c814596ee709a029597ad1d6ff60c0ebbd96cdfbaea2e4f234de41f54919",
