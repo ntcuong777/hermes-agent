@@ -45,6 +45,6 @@ describe('slotRegion', () => {
     const base = regionHash(file, ['ApprovalPrompt'])
 
     expect(regionHash(`${file}\nexport const unrelated = 1\n`, ['ApprovalPrompt'])).toBe(base)
-    expect(regionHash(file.replace('Esc/Ctrl+C deny', 'Esc/Ctrl+C DENY'), ['ApprovalPrompt'])).not.toBe(base)
+    expect(regionHash(file.replace('<Text color={t.color.muted}>{hint}</Text>', '<Text color={t.color.label}>{hint}</Text>'), ['ApprovalPrompt'])).not.toBe(base)
   })
 })

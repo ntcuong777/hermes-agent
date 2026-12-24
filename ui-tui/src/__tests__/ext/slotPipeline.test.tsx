@@ -20,6 +20,7 @@ import { ApprovalPrompt } from '../../components/prompts.js'
 import * as textInput from '../../components/textInput.js'
 import * as i18nRuntime from '../../i18n/runtime.js'
 import * as useT from '../../i18n/useT.js'
+import * as approvalJobs from '../../lib/approvalJobs.js'
 import * as libText from '../../lib/text.js'
 import { sameRender } from '../../sdk/ext/frames.js'
 import { regionHash } from '../../sdk/ext/slotRegion.mjs'
@@ -35,6 +36,7 @@ const HOST = {
   'i18n/runtime': i18nRuntime,
   'i18n/useT': useT,
   ink,
+  'lib/approvalJobs': approvalJobs,
   'lib/text': libText,
   react: React
 }
