@@ -786,7 +786,8 @@ class InterruptControlMixin:
                             _steer_fates(self)[part.ticket] = _SENT
                     self._redirect_last_drain = (text, parts)
             self._redirect_last_drain_voices = [part.voice for part in parts]
-            self._redirect_last_drain = (text, parts) if not unapplied and any(p.observer for p in parts) else (None, ())
+            if unapplied or not parts:  # nothing from this drain may be staged or observed
+                self._redirect_last_drain = (None, ())
         return text
 
     def _drain_pending_steer(self) -> Optional[str]:
