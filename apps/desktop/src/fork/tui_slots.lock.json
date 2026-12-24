@@ -5,32 +5,32 @@
       "copy_of": "apps/desktop/src/components/assistant-ui/tool/approval.tsx:PendingApprovalStack",
       "extension": "approval.fork",
       "fork_dirty": false,
-      "fork_file_blob_sha": "918fdd3b2d32876fee8ba6dd5307132766b15c14",
-      "fork_head": "0bbb800d69b10323b4fa795efe44f2ee3bde937c",
+      "fork_file_blob_sha": "c876565ccaca0364b0036bb39d481a578dac425f",
+      "fork_head": "bc413c70848739b24a0884ab083a9392f303afdb",
       "kind": "tui-slot",
       "patch_fn": "fork/approval.fork.tsx:PendingApprovalStack",
       "plugin": "fork",
       "props": 1,
-      "reason": "Sync Desktop approval card with upstream device consent stack",
-      "recorded_at": "2026-12-19T10:51:36Z",
+      "reason": "Sync Desktop approval card with upstream schedule cards and run-location line",
+      "recorded_at": "2026-12-24T05:36:26Z",
       "snapshot": "upstream-source/approvalCard.tsx.txt",
       "snapshot_kind": "fork-core",
       "snapshot_ref": {
-        "fork_commit": "345de7c40d004d034ad4b396625e7c09269b2bd9"
+        "fork_commit": "bc413c70848739b24a0884ab083a9392f303afdb"
       },
-      "snapshot_sha256": "6f794f23defb035b10fabb272de2ff471b1eed18d1d3b1c606a3c048697771f8",
+      "snapshot_sha256": "1fb95db65fa9298cbf86fe589b94d652fdbc290be703b1017f150fa2210fb997",
       "symbols": [],
       "target": "approvalCard@apps/desktop/src/components/assistant-ui/tool/approval.tsx",
       "target_file": "apps/desktop/src/components/assistant-ui/tool/approval.tsx",
-      "target_file_blob_sha": "918fdd3b2d32876fee8ba6dd5307132766b15c14",
+      "target_file_blob_sha": "c876565ccaca0364b0036bb39d481a578dac425f",
       "upstream_ref": {
-        "commit": "a978188dac9f6c1aa49a06240ff8620cb5215672",
+        "commit": "062877be89ea5c029e2e4eda592b28aa876ded00",
         "date": "",
-        "release": "1.0.7"
+        "release": "1.1.0"
       },
       "upstream_snapshot": {
         "algo": "sha256-lf",
-        "sha": "6f794f23defb035b10fabb272de2ff471b1eed18d1d3b1c606a3c048697771f8"
+        "sha": "1fb95db65fa9298cbf86fe589b94d652fdbc290be703b1017f150fa2210fb997"
       }
     }
   },

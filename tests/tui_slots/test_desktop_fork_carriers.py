@@ -26,7 +26,7 @@ FORK_MODULE = re.compile(r"""import\s*\{([^}]+)\}\s*from\s*['"]@/fork/([^'"]+)['
 # `git rev-parse <upstream ref>:<file>` once the fork lines are exactly these.
 CARRIERS = (
     ("app/session/hooks/use-message-stream/gateway-event/approval-request.ts",
-     "f4b2f48bb457773d5112acf118848b659d2dc0da", (
+     "a2ba01e7c6539537c411cb5841433959cd45af2a", (
          ("", "import { parseApprovalMcp } from '@/fork/approval-mcp' // fork: approvalCard MCP context carrier\n"),
          ("", "    mcp: parseApprovalMcp(p.mcp),\n"),
          # suggested approval choice: a fork module reads it, one carrier line each (store/prompts.ts too).
@@ -35,9 +35,9 @@ CARRIERS = (
      )),
     # The handler lived here before upstream moved it: nothing of the fork may remain.
     ("app/session/hooks/use-message-stream/gateway-event/server-requests.ts",
-     "77e65d17887aa0ebdcc66657a90d40ae1ac4990a", ()),
+     "f3c40775f7a23df0eb323db7d36f4a691d16e898", ()),
     ("app/session/hooks/use-prompt-actions/slash.ts",
-     "8b3daeea7faa5708b6a25e975a4a1a369d0d9c7d", (
+     "ba20ea2e09f18bd17889fc6cf49c877eb417f1ee", (
          ("", "import { requestComposerPrefill } from '@/fork/composer-prefill' // fork: prefill routing\n"),
          ("import { type ComposerAttachment, setComposerDraft } from '@/store/composer'\n",
           "import { type ComposerAttachment } from '@/store/composer'\n"),
@@ -53,12 +53,12 @@ CARRIERS = (
          ("          setComposerDraft(text)\n", "          requestComposerPrefill([out.sessionId], text)\n"),
      )),
     ("components/assistant-ui/thread/list.tsx",
-     "188a5d7338e075abe9125fba22e33c32833647e3", (
+     "87f2b952076825e4f089520f4dbedee707fc528b", (
          ("import { PendingApprovalStack } from '../tool/approval'\n",
           "import { PendingApprovalStack } from '@/fork/approval-pick' // fork: approvalCard slot pick (stage 8)\n"),
      )),
     ("store/prompts.ts",
-     "67b7260e01170d87119e027a4ff40a8258e36a2b", (
+     "f58666ffb713207add5b38d732718bc40f947280", (
          ("", "\nimport { parseApprovalMcp, type ApprovalMcpContext } from '@/fork/approval-mcp'"
               " // fork: approvalCard MCP context carrier\n"),
          ("", "  mcp?: ApprovalMcpContext // fork: approvalCard MCP context (parsed in fork/approval-mcp)\n"),
