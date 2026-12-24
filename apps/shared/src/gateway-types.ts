@@ -2,6 +2,7 @@
 import type { UsageModelData } from './billing-types.js'
 import type { ApprovalSuggestedChoice } from './gateway-contract.generated.js'
 import type {
+  ApprovalJob,
   ConnectionRequestPayload,
   GatewayEvent,
   GatewayEventMap,
@@ -54,15 +55,21 @@ export interface CanonicalSharedPrompt {
 
 export interface CanonicalApprovalPrompt extends CanonicalSharedPrompt {
   allow_permanent?: boolean
+  /** The card to draw (`gateway/session_pending_controls.py` copies the approval `kind`); absent = command. */
+  approval_kind?: string
   choices?: string[]
   command?: string
   description?: string
   /** Structured MCP tool-call context (server/tool/tool_description/arguments), when the
    *  approval is one; mirrors the generated contract's `ApprovalMcpContext`. */
   mcp?: null | Record<string, unknown>
+  /** A batched schedule card's jobs; the answer's `include` names the ones kept (absent = all). */
+  jobs?: ApprovalJob[]
   smart_denied?: boolean
   /** A plugin's suggested choice (`approval/suggested.py`), a sibling of `choices`; present only when the card offers it. */
   suggested?: ApprovalSuggestedChoice | null
+  /** Which policy asked and what the chat's and profile's saved choices already cover. */
+  why?: string
 }
 
 export interface CanonicalClarifyPrompt extends CanonicalSharedPrompt {

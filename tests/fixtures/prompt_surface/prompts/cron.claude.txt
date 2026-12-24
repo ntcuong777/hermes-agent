@@ -28,7 +28,7 @@ After difficult/iterative tasks, offer to save as a skill. If a skill you loaded
   autonomous-ai-agents:
     - claude-code: Delegate coding to Claude Code CLI (features, PRs).
     - codex: Delegate coding to OpenAI Codex CLI (features, PRs).
-    - computer-use: Drive the desktop background-first; escalate on signal.
+    - computer-use: Drive desktop apps using screenshots and UI controls.
     - cursor: Delegate coding to the Cursor Agent CLI (features, PRs).
     - hermes-agent: Use, configure, theme, extend, and orchestrate Hermes Agent.
     - pi: Delegate coding to the Pi coding agent CLI (features, PRs).

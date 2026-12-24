@@ -97,6 +97,13 @@ export interface DelegationStatus {
   paused: boolean
 }
 
+/** One job of a batched schedule card; `index` (1-based) is what the answer's `include` names. */
+export interface ApprovalJob {
+  index: number
+  name: string
+  summary: string
+}
+
 export interface ApprovalReq {
   sharedControl?: SharedControl
   // false when the backend won't honor a permanent allow → hide "Always allow".
@@ -104,11 +111,17 @@ export interface ApprovalReq {
   choices?: string[]
   command: string
   description: string
+  /** The card to draw (`schedule` = a new cron job, `schedule_edit` = a change to one); absent or unknown draws the command card. */
+  kind?: string
+  /** A batched `schedule` card's jobs, each of which can be left out; absent = one job. */
+  jobs?: ApprovalJob[]
   /** Server→client request id; the answer is the response frame for it. */
   requestId: string
   smartDenied?: boolean
   /** A plugin's suggested choice: a highlight only (see `approvalSuggested`, which re-checks it against the offered rows). */
   suggested?: 'always' | 'once' | 'session'
+  /** Which policy asked and what saved choices already cover (gateway `why`). */
+  why?: string
 }
 
 export interface ConfirmReq {

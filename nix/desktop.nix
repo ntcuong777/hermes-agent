@@ -87,6 +87,7 @@ let
       # tests-js importer cannot link it and the desktop build fails on the
       # missing macOS helper. Co-select it so the variant resolves.
       "tests-js"
+      "pm/lock.json"
       "scripts/build/desktop.mjs"
       "scripts/build/freshness.mjs"
       "scripts/build/frontend-common.mjs"
