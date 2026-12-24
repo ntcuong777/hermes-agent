@@ -33,8 +33,9 @@ def attributed(hook: str, **payload: Any) -> list[tuple[bool, Any]]:
     the hooks that have it), one callback per dispatcher call so each result keeps its source.
     """
     from hermes_cli import plugins
+    from hermes_cli.plugin_sdk.delivery import Delivery
 
     manager = plugins._delivery_manager()
     return [(is_trusted(callback), result)
             for callback in manager.iter_hook_callbacks(hook)
-            for result in manager._run_hook_callbacks(hook, (callback,), dict(payload))]
+            for result in manager._run_hook_callbacks(Delivery(hook, (callback,), dict(payload)))]
