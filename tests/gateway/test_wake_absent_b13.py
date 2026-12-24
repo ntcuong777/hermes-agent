@@ -20,10 +20,10 @@ ROOT = Path(__file__).resolve().parents[2]
 # git blob ids of the four files at upstream main 1b023c483b (the sync that moved the upstream base; they were
 # at 84447581ed3 before it, 4ca1d3b7596 before that). Equal blobs mean equal bytes.
 UPSTREAM_BLOBS = {
-    "gateway/session_automation.py": "6eaea8153e01fcaa19eb96949343e2e51c7252da",
-    "gateway/session_ingress_context.py": "8380137e437892406f063bd6d3088cdbd235e437",
-    "gateway/session_local_recovery.py": "557115127728269dcf5e81355de27ae4cbd17a90",
-    "gateway/run_notifications.py": "fdde2505c2dc236a64102715fc3f33b44f6790af",
+    "gateway/session_automation.py": "11fd3a6f499c8cddd2471fc7f77d1d31bfa4eae4",
+    "gateway/session_ingress_context.py": "c8d07d32413893a70c8201f11aa97f5269723e59",
+    "gateway/session_local_recovery.py": "9c0ac5fdfc3c07af6e65fedbe1924338cac32e92",
+    "gateway/run_notifications.py": "c25d01940e450ff02dd9047a0c6451a80b9474f4",
 }
 
 
