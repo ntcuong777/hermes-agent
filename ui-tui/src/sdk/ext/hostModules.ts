@@ -46,6 +46,7 @@ import * as userMessages from '../../app/userMessages.js' // fork: tui slot host
 import * as modelPicker from '../../components/modelPicker.js' // fork: tui slot host modules (stage 3)
 import * as overlayControls from '../../components/overlayControls.js' // fork: tui slot host modules (stage 3)
 import * as overlayPrimitives from '../../components/overlayPrimitives.js' // fork: tui slot host modules (stage 3)
+import * as approvalJobs from '../../lib/approvalJobs.js' // fork: tui slot host modules (approval prompt)
 import * as textInputModule from '../../components/textInput.js' // fork: tui slot host modules (stage 3)
 import * as configEnv from '../../config/env.js' // fork: tui slot host modules (stage 6)
 import * as configTiming from '../../config/timing.js' // fork: tui slot host modules (stage 5)
@@ -91,6 +92,7 @@ export const HOST_MODULES: Readonly<Record<string, unknown>> = Object.freeze({
   'components/modelPicker': modelPicker,
   'components/overlayControls': overlayControls,
   'components/overlayPrimitives': overlayPrimitives,
+  'lib/approvalJobs': approvalJobs,
   'components/textInput': textInputModule,
   'lib/text': libText,
   appTheme: appTheme,

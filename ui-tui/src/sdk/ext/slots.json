@@ -46,6 +46,7 @@
         "react",
         "i18n/runtime",
         "i18n/useT",
+        "lib/approvalJobs",
         "lib/text",
         "appTheme",
         "types",
