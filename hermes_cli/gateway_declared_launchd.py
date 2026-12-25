@@ -29,9 +29,9 @@ _LABEL = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 
 def declared_launchd_label(home: Path) -> str | None:
     """``gateway.launchd_label`` of *home*'s config.yaml; None when absent, unreadable or not a label."""
-    from hermes_cli.config import read_user_config_raw
+    from hermes_cli.config_effective import load_user_config_effective
     try:
-        section = read_user_config_raw(home / "config.yaml").get("gateway")
+        section = load_user_config_effective(home / "config.yaml", backup=False).get("gateway")
     except Exception:  # a config the client cannot read declares nothing; the gateway reports it
         logger.debug("gateway.launchd_label config read failed", exc_info=True)
         return None

@@ -146,3 +146,14 @@ def test_without_a_usable_label_only_hermes_own_label_is_looked_up(mac, text):
     mac.load()
     assert mac.find() is None
     assert mac.asked() and all(label.startswith("ai.hermes.gateway") for label in mac.asked())
+
+
+def test_a_half_written_config_keeps_the_last_good_label(mac):
+    """A rebuild or a checkout can be writing config.yaml while an open client asks."""
+    from hermes_cli.config_effective import load_user_config_effective
+    mac.configure()
+    mac.install()
+    mac.load()
+    load_user_config_effective(mac.home / "config.yaml")  # any earlier read of the good file
+    mac.configure("gateway: [unclosed\n")
+    assert mac.find() == kickstart(running=True)
