@@ -613,8 +613,9 @@ def _bootout_drain_and_rebootstrap(domain, plist_path, label, old_pid, budget: f
 
 def _rewrite_stale_launchd_plist() -> bool:
     """Write the generated plist over a stale installed one this home owns; True when written."""
+    from hermes_cli.gateway_declared_launchd import service_is_declared
     plist_path = _gw().get_launchd_plist_path()
-    if not plist_path.exists() or _gw().launchd_plist_is_current():
+    if not plist_path.exists() or service_is_declared() or _gw().launchd_plist_is_current():  # fork seam
         return False
     # Runs on every gateway start/restart: a plist pinning another home is another install's gateway.
     from hermes_cli.gateway_service_owner import definition_belongs_to_home
@@ -911,6 +912,9 @@ def _wait_for_launchd_service_pid(
 def launchd_restart() -> int | None:
     """Restart the invoking profile's launchd gateway. Returns the PID left running with its restart
     pending (live work outlived the drain wait; KeepAlive relaunches it once idle), else None."""
+    from hermes_cli.gateway_declared_launchd import restart_declared_service
+    if restart_declared_service():  # fork seam: gateway.launchd_label
+        return None
     gateway_service_owner.refuse_foreign_launchd_plist("restart")
     label = _gw().get_launchd_label()
     domain = _gw()._launchd_domain()

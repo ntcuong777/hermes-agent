@@ -148,6 +148,9 @@ def start_restart_replacement(args, *, force: bool) -> None:
     gateway it only meant to restart: a child its own timeout killed, holding the app's quit open.
     """
     from hermes_cli import gateway as gw
+    from hermes_cli.gateway_declared_launchd import start_declared_service
+    if start_declared_service():  # fork seam: gateway.launchd_label
+        return
     if getattr(args, "detach", False):
         from hermes_cli.gateway_runtime_start import start_detached_replacement
         sys.exit(start_detached_replacement(gw.get_hermes_home(), force=force))

@@ -218,6 +218,72 @@ def test_gateway_install_installs_nothing_beside_a_declared_service(mac, cli, ca
     assert own_plists(mac) == []
 
 
+def leftover_plist(mac: Mac) -> Path:
+    """The second service an older ``gateway start`` wrote."""
+    plist = mac.root / "Library/LaunchAgents/ai.hermes.gateway.plist"
+    plist.parent.mkdir(parents=True)
+    plist.write_text("<plist>old</plist>", encoding="utf-8")
+    return plist
+
+
+def test_gateway_restart_restarts_the_running_declared_service(mac, cli, monkeypatch):
+    from hermes_cli import gateway_supervised_restart as supervised
+    mac.configure()
+    mac.load()
+    leftover = leftover_plist(mac)
+    restarted = []
+    monkeypatch.setattr("gateway.status.get_running_pid", lambda *a, **k: 4242)
+    monkeypatch.setattr(supervised, "gateway_declares_external_supervisor", lambda pid, home=None: True)
+    monkeypatch.setattr(supervised, "restart_externally_supervised_gateway", restarted.append)
+    cli("restart")
+    assert restarted == [4242]
+    assert leftover.read_text() == "<plist>old</plist>"
+    assert mac.asked() == []
+
+
+def test_gateway_restart_starts_the_stopped_declared_service(mac, cli, monkeypatch):
+    mac.configure()
+    mac.load(state="not running")
+    monkeypatch.setattr("gateway.status.get_running_pid", lambda *a, **k: None)
+    cli("restart")
+    assert mac.asked()[-1] == LABEL
+    assert "kickstart" in (mac.state / "calls").read_text()
+    assert own_plists(mac) == []
+
+
+def test_the_manual_restart_starts_the_declared_service_instead_of_a_gateway(mac, cli, monkeypatch):
+    from hermes_cli import gateway as gw
+    from hermes_cli.gateway_supervised_restart import start_restart_replacement
+    mac.configure()
+    mac.load(state="not running")
+    monkeypatch.setattr(gw, "run_gateway", lambda *a, **k: pytest.fail("a second gateway was started"))
+    start_restart_replacement(SimpleNamespace(detach=False), force=False)
+    assert "kickstart" in (mac.state / "calls").read_text()
+
+
+def test_a_leftover_plist_is_not_refreshed_beside_a_declared_service(mac, cli):
+    from hermes_cli import gateway as gw
+    mac.configure()
+    leftover = leftover_plist(mac)
+    assert gw.refresh_launchd_plist_if_needed() is False
+    assert leftover.read_text() == "<plist>old</plist>"
+
+
+def test_setup_starts_the_declared_service_as_an_installed_one(mac, cli, monkeypatch, capsys):
+    from hermes_cli import gateway as gw
+    from hermes_cli.gateway_setup_service import ensure_gateway_service
+    mac.configure()
+    mac.load(state="not running")
+    monkeypatch.setattr("hermes_constants.is_container", lambda: False)
+    monkeypatch.setattr(gw, "is_macos", lambda: True)
+    monkeypatch.setattr(gw, "supports_systemd_services", lambda: False)
+    monkeypatch.setattr(gw, "find_gateway_pids", lambda *a, **k: [])
+    monkeypatch.setattr(gw, "_served_profile_needs_no_service", lambda: False)
+    assert ensure_gateway_service("setup", interactive=True) is True
+    assert "kickstart" in (mac.state / "calls").read_text()
+    assert "did not complete" not in capsys.readouterr().out
+
+
 @pytest.mark.parametrize("verb", ["start", "install"])
 def test_without_a_declared_service_hermes_still_writes_its_own(mac, cli, verb):
     mac.configure("model: {default: x}\n")

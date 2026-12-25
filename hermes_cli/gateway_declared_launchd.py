@@ -4,8 +4,10 @@ A client that finds no gateway looks only for Hermes' own ``ai.hermes.gateway`` 
 under another label (nix-darwin's, say) it starts a gateway of its own, which that service then has to
 kill, and every open client loses its connection. ``gateway.launchd_label`` names that service. Absent,
 nothing here runs. Clients load no plugins, so the key is read in core. Calls: ``_launchd`` in
-``gateway_runtime_service``, ``launchd_start`` and ``launchd_install`` in ``gateway_launchd``,
-``launchd_service_label`` in ``gateway.restart``.
+``gateway_runtime_service``; ``launchd_start``, ``launchd_restart``, ``launchd_install`` and
+``_rewrite_stale_launchd_plist`` in ``gateway_launchd``; ``start_restart_replacement`` in
+``gateway_supervised_restart``; ``_is_service_installed`` in ``gateway``; ``launchd_service_label`` in
+``gateway.restart``.
 """
 from __future__ import annotations
 
@@ -102,6 +104,27 @@ def start_declared_service() -> bool:
     subprocess.run(service.start_argv, check=True, timeout=_START_S)
     print(f"✓ Started {label}")
     return True
+
+
+def restart_declared_service() -> bool:
+    """``hermes gateway restart``: True when a service is declared, after restarting it, or starting it when
+    no gateway of that service runs."""
+    from gateway.status import get_running_pid
+    from hermes_cli.gateway_supervised_restart import (
+        gateway_declares_external_supervisor, restart_externally_supervised_gateway)
+    if not service_is_declared():
+        return False
+    pid = get_running_pid()
+    if pid and gateway_declares_external_supervisor(pid):
+        restart_externally_supervised_gateway(pid)
+        return True
+    return start_declared_service()
+
+
+def service_is_declared() -> bool:
+    """Whether the active home's config.yaml names a launchd service."""
+    from hermes_constants import get_hermes_home
+    return declared_launchd_label(get_hermes_home()) is not None
 
 
 def skip_install_beside_declared_service() -> bool:

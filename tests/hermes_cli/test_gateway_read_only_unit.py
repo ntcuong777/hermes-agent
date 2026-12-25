@@ -45,6 +45,16 @@ def test_start_starts_the_unit_as_it_is(unit):
     assert unit.path.is_symlink() and unit.path.read_text() == OTHER
 
 
+def test_restart_restarts_the_unit_as_it_is(unit, monkeypatch):
+    monkeypatch.setattr(gw.gateway_service_writes, "running_gateway_pid", lambda: None)
+    monkeypatch.setattr(gw, "_systemd_main_pid", lambda **k: None)
+    monkeypatch.setattr(gw, "_recover_pending_systemd_restart", lambda **k: False)
+    monkeypatch.setattr(gw, "_wait_for_systemd_service_restart", lambda **k: True)
+    gw.systemd_restart()
+    assert "restart" in unit.calls and "launcher" not in unit.calls
+    assert unit.path.is_symlink() and unit.path.read_text() == OTHER
+
+
 def test_the_unit_is_never_called_outdated(unit):
     """``status`` tells the person to refresh an outdated unit; no command could refresh this one."""
     assert gw.systemd_unit_is_current(system=False) is True

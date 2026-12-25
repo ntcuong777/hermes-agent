@@ -102,7 +102,8 @@ def launchd_job_label(environ: Mapping[str, str] | None = None) -> str | None:
     and finds its label only in the wrapper's re-export, ``HERMES_LAUNCHD_LABEL``. Both go through
     the same ``ai.hermes`` predicate: app-coalition labels (``application.<bundle>…``, exported
     into IDE integrated terminals) are not our job. ONE seam for every reader of launchd identity
-    (drain cap, restart route, control-socket supervisor declaration).
+    (drain cap, restart route, control-socket supervisor declaration). The drain cap also accepts the
+    label ``gateway.launchd_label`` names (:func:`launchd_service_label`).
     """
     env = os.environ if environ is None else environ
     for var in ("XPC_SERVICE_NAME", LAUNCHD_LABEL_ENV):
@@ -113,7 +114,8 @@ def launchd_job_label(environ: Mapping[str, str] | None = None) -> str | None:
 
 
 def launchd_service_label(environ: Mapping[str, str] | None = None, *, platform: str = sys.platform) -> str | None:
-    """Return this process's ``ai.hermes.*`` launchd job label, or ``None`` off darwin.
+    """Return this process's launchd job label (``ai.hermes.*``, or the one ``gateway.launchd_label``
+    names), or ``None`` off darwin.
 
     ``launchctl print`` reports ``exit timeout = 1`` for app-coalition labels — treating those as
     a budget would cap the drain to 0 for a gateway Ctrl+C'd in an IDE terminal, hence the
@@ -122,9 +124,8 @@ def launchd_service_label(environ: Mapping[str, str] | None = None, *, platform:
     """
     if platform != "darwin":
         return None
-    from hermes_cli.gateway_declared_launchd import declared_job_label
-    declared = declared_job_label(os.environ if environ is None else environ)  # fork seam: gateway.launchd_label
-    return launchd_job_label(environ) or declared
+    from hermes_cli.gateway_declared_launchd import declared_job_label  # fork seam: gateway.launchd_label
+    return launchd_job_label(environ) or declared_job_label(os.environ if environ is None else environ)
 
 
 def read_launchd_exit_timeout_s(
@@ -138,7 +139,7 @@ def read_launchd_exit_timeout_s(
     """Live ``ExitTimeOut`` (seconds) launchd enforces for this gateway's job.
 
     Returns ``None`` — meaning "no launchd budget applies" — when the process
-    is not launchd-owned (non-darwin, or no ``ai.hermes`` job label — see :func:`launchd_job_label`), ``launchctl`` is missing
+    is not launchd-owned (non-darwin, or no label of ours — see :func:`launchd_service_label`), ``launchctl`` is missing
     or fails, or the print output carries no ``exit timeout`` line. Callers
     must treat ``None`` as fail-open: the configured drain stands unchanged.
     """

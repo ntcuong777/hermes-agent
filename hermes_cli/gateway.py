@@ -20,6 +20,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 from hermes_cli import _startup_fast, gateway_service_owner, gateway_service_writes, setup_platforms, version_info
+from hermes_cli import gateway_declared_launchd, gateway_declared_supervisor  # fork seams
 
 # UV's bundled Python ships a minimal PATH; ensure launchctl/systemctl are discoverable.
 if os.name == "posix":
@@ -3121,8 +3122,7 @@ def systemd_unit_is_current(system: bool = False) -> bool:
     _sync_hermes_home_from_systemd_unit(system=system)
 
     unit_path = get_systemd_unit_path(system=system)
-    from hermes_cli.gateway_declared_supervisor import unit_is_read_only
-    if unit_is_read_only(unit_path, system):  # fork seam: another tool's unit has nothing to refresh
+    if gateway_declared_supervisor.unit_is_read_only(unit_path, system):  # fork seam: another tool's unit has nothing to refresh
         return True
     account = resolved_unit_account(unit_path) if system else None  # (User= as written, uid)
     if not unit_path.exists() or (system and account is None):
@@ -3352,17 +3352,13 @@ def systemd_install(
     non_interactive: bool = False,
     force_unit_path: bool = False,
 ):
-    from hermes_cli.gateway_declared_supervisor import stop_if_declared
-    if stop_if_declared():
+    if gateway_declared_supervisor.systemd_install_is_elsewhere(system):  # fork seam: another tool's unit
         return
     if system:
         _require_root_for_system_service("install")
 
     # A unit pinning another home is another install's gateway, --force included; --force-unit-path repoints.
     unit_path = get_systemd_unit_path(system=system)
-    from hermes_cli.gateway_declared_supervisor import skip_install_over_read_only_unit
-    if skip_install_over_read_only_unit(unit_path, system):  # fork seam: another tool's unit
-        return
     from hermes_cli.gateway_service_owner import unit_belongs_to_caller
     if not force_unit_path and not unit_belongs_to_caller(unit_path, system, "overwrite", run_as_user):
         sys.exit(1)
@@ -3985,8 +3981,7 @@ def _served_profile_needs_no_service() -> bool:
     would register can only sit dead (the start guard refuses it) or double-bind its platforms.
     Shared by ``hermes setup gateway`` / ``hermes setup`` / ``hermes import`` (``ensure_gateway_service``)
     and the ``hermes gateway setup`` wizard. See #111958."""
-    from hermes_cli.gateway_declared_supervisor import stop_if_declared
-    if stop_if_declared():
+    if gateway_declared_supervisor.stop_if_declared():
         return True
     if not named_profile_served_by_running_multiplexer():
         # Not served (yet): a named profile still gets no service of its own — same rule and text
@@ -4605,7 +4600,7 @@ def _systemd_unit_installed() -> bool:
 
 
 def _is_service_installed() -> bool:
-    return _installed_service_kind() is not None
+    return _installed_service_kind() is not None or (is_macos() and gateway_declared_launchd.service_is_declared())
 
 
 def _is_service_running() -> bool:
