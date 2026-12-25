@@ -694,9 +694,6 @@ def refresh_launchd_plist_if_needed() -> bool:
 
 def launchd_install(force: bool = False, *, start_now: bool = True, force_unit_path: bool = False,
                     enable_on_startup: bool = False):
-    from hermes_cli.gateway_declared_supervisor import stop_if_declared
-    if stop_if_declared():
-        return
     from hermes_cli.gateway_declared_launchd import skip_install_beside_declared_service
     if skip_install_beside_declared_service():  # fork seam: gateway.launchd_label
         return

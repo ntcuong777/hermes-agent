@@ -600,46 +600,6 @@
       "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
       "upstream_release": "0.23.4"
     },
-    "external-supervisor/supervisor-declared": {
-      "ast_sha": "5479e3ca3fae3ce5e59fd905c0ef288201a4f799cabdd717fa85b3c27961ec0c",
-      "kind": "replace",
-      "plugin": "external-supervisor",
-      "reason": "re-recorded at the final core-surface-all commit (070a34d55ef) to clear fork_dirty",
-      "target": "hermes_cli.gateway_declared_supervisor:declared_external_supervisor",
-      "target_file": "hermes_cli/gateway_declared_supervisor.py",
-      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
-      "upstream_release": "0.23.2"
-    },
-    "external-supervisor/supervisor-note": {
-      "ast_sha": "3302b624feda33dbedd88b33d706263e5d238b62f5f235bb9e9af378777b9232",
-      "kind": "replace",
-      "plugin": "external-supervisor",
-      "reason": "re-recorded at the final core-surface-all commit (070a34d55ef) to clear fork_dirty",
-      "target": "hermes_cli.gateway_declared_supervisor:note_externally_supervised",
-      "target_file": "hermes_cli/gateway_declared_supervisor.py",
-      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
-      "upstream_release": "0.23.2"
-    },
-    "external-supervisor/supervisor-offer": {
-      "ast_sha": "d6eff6bb13dd71c43da242800f9c0553227eb947a5d3ceb74859160ee242b1dc",
-      "kind": "replace",
-      "plugin": "external-supervisor",
-      "reason": "re-recorded at the final core-surface-all commit (070a34d55ef) to clear fork_dirty",
-      "target": "hermes_cli.gateway_declared_supervisor:offer_restart_through_supervisor",
-      "target_file": "hermes_cli/gateway_declared_supervisor.py",
-      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
-      "upstream_release": "0.23.2"
-    },
-    "external-supervisor/supervisor-stop": {
-      "ast_sha": "9d7e227789265889fcfd4fc2eda3a364d09c1650b14fc8bc67a2d7a05082239e",
-      "kind": "replace",
-      "plugin": "external-supervisor",
-      "reason": "re-recorded at the final core-surface-all commit (070a34d55ef) to clear fork_dirty",
-      "target": "hermes_cli.gateway_declared_supervisor:stop_if_declared",
-      "target_file": "hermes_cli/gateway_declared_supervisor.py",
-      "upstream_commit": "31ce88f86e6cf4a66ef6aa315e4657a31bcf9915",
-      "upstream_release": "0.23.2"
-    },
     "hook-chain/hook-chain": {
       "ast_sha": "803882cbdf5e4b0c55338e78b9afc2f93f8b6dcbd5ad64bbd655287e1f79dea9",
       "kind": "replace",

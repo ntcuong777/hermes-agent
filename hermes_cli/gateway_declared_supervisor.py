@@ -1,30 +1,9 @@
-"""Seams for a gateway service Hermes did not install.
-
-The first four functions are stubs the external-supervisor plugin replaces to read
-``gateway.external_supervisor``. The systemd ones work without it: they leave a unit
-file this account cannot write alone.
-"""
+"""Seams for a systemd gateway unit Hermes did not install: a unit file this account cannot write is left alone."""
 
 from __future__ import annotations
 
 import os
 from pathlib import Path
-
-
-def declared_external_supervisor() -> str | None:
-    return None
-
-
-def stop_if_declared() -> bool:
-    return False
-
-
-def note_externally_supervised(label: str) -> None:
-    del label
-
-
-def offer_restart_through_supervisor(label: str) -> None:
-    del label
 
 
 def unit_is_read_only(unit_path: Path, system: bool) -> bool:
@@ -37,8 +16,6 @@ def unit_is_read_only(unit_path: Path, system: bool) -> bool:
 
 def systemd_install_is_elsewhere(system: bool) -> bool:
     """``hermes gateway install`` on systemd: True, with a note, when another tool installs the service."""
-    if stop_if_declared():
-        return True
     from hermes_cli import gateway as gw
     unit_path = gw.get_systemd_unit_path(system=system)
     if not unit_is_read_only(unit_path, system):

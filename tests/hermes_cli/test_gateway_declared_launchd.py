@@ -284,6 +284,23 @@ def test_setup_starts_the_declared_service_as_an_installed_one(mac, cli, monkeyp
     assert "did not complete" not in capsys.readouterr().out
 
 
+def test_the_setup_wizard_starts_the_declared_service_and_offers_no_install(mac, cli, monkeypatch):
+    from hermes_cli import gateway as gw
+    mac.configure()
+    mac.load(state="not running")
+    asked: list[str] = []
+    monkeypatch.setattr(gw, "is_macos", lambda: True)
+    monkeypatch.setattr(gw, "supports_systemd_services", lambda: False)
+    monkeypatch.setattr(gw, "find_gateway_pids", lambda *a, **k: [])
+    monkeypatch.setattr(gw, "_served_profile_needs_no_service", lambda: False)
+    monkeypatch.setattr(gw, "prompt_yes_no", lambda question, *a, **k: asked.append(question.strip()) or True)
+    monkeypatch.setattr(gw, "_wizard_install_service", lambda backend: asked.append("installed"))
+    gw._wizard_post_setup()
+    assert asked == ["Start the gateway service?"]
+    assert "kickstart" in (mac.state / "calls").read_text()
+    assert own_plists(mac) == []
+
+
 @pytest.mark.parametrize("verb", ["start", "install"])
 def test_without_a_declared_service_hermes_still_writes_its_own(mac, cli, verb):
     mac.configure("model: {default: x}\n")
