@@ -3,15 +3,19 @@
 A client that finds no gateway looks only for Hermes' own ``ai.hermes.gateway`` label. Beside a service
 under another label (nix-darwin's, say) it starts a gateway of its own, which that service then has to
 kill, and every open client loses its connection. ``gateway.launchd_label`` names that service. Absent,
-nothing here runs. Clients load no plugins, so the key is read in core. One call: ``_launchd`` in
-``gateway_runtime_service``.
+nothing here runs. Clients load no plugins, so the key is read in core. Calls: ``_launchd`` in
+``gateway_runtime_service``, ``launchd_start`` and ``launchd_install`` in ``gateway_launchd``,
+``launchd_service_label`` in ``gateway.restart``.
 """
 from __future__ import annotations
 
 import logging
 import os
 import re
+import subprocess
+import sys
 import time
+from collections.abc import Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -24,6 +28,7 @@ logger = logging.getLogger(__name__)
 #: the job, replaces its plist and loads it again. The client never loads it: it could load the old plist.
 RELOAD_WAIT_S = 5.0
 _POLL_S = 0.2
+_START_S = 30.0
 _LABEL = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 
 
@@ -72,3 +77,46 @@ def declared_launchd_service(home: Path, deadline: float) -> ExistingService | N
                        label, getattr(exc, "check", None) or exc)
         return None
     return ExistingService("launchd", ("launchctl", "kickstart", target), "state = running" in job)
+
+
+def start_declared_service() -> bool:
+    """``hermes gateway start``: True when a service is declared, after starting that one.
+
+    Exits 1 when it cannot be used, since Hermes' own service beside it would fight it for the gateway.
+    """
+    from hermes_cli.cli_output import print_error
+    from hermes_constants import get_hermes_home
+    home = get_hermes_home()
+    label = declared_launchd_label(home)
+    if label is None:
+        return False
+    service = declared_launchd_service(home, time.monotonic() + _START_S)
+    if service is None:
+        print_error(f"{label} (gateway.launchd_label in config.yaml) is not loaded in launchd, or does not run "
+                    "this home's gateway.")
+        print("  Load it with the tool that installed it. Hermes starts no service of its own beside it.")
+        sys.exit(1)
+    if service.running:
+        print(f"✓ {label} is already running")
+        return True
+    subprocess.run(service.start_argv, check=True, timeout=_START_S)
+    print(f"✓ Started {label}")
+    return True
+
+
+def skip_install_beside_declared_service() -> bool:
+    """``hermes gateway install``: True, with a note, when a service is declared."""
+    from hermes_constants import get_hermes_home
+    label = declared_launchd_label(get_hermes_home())
+    if label is None:
+        return False
+    print(f"The gateway service is {label} (gateway.launchd_label in config.yaml).")
+    print("  Hermes installs none of its own beside it. Start it with: hermes gateway start")
+    return True
+
+
+def declared_job_label(environ: Mapping[str, str]) -> str | None:
+    """The declared label when launchd started this process as that job, else None."""
+    from hermes_constants import get_hermes_home
+    job = environ.get("XPC_SERVICE_NAME")
+    return job if job and job == declared_launchd_label(get_hermes_home()) else None

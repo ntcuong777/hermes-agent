@@ -696,6 +696,9 @@ def launchd_install(force: bool = False, *, start_now: bool = True, force_unit_p
     from hermes_cli.gateway_declared_supervisor import stop_if_declared
     if stop_if_declared():
         return
+    from hermes_cli.gateway_declared_launchd import skip_install_beside_declared_service
+    if skip_install_beside_declared_service():  # fork seam: gateway.launchd_label
+        return
     plist_path = _gw().get_launchd_plist_path()
     label = _gw().get_launchd_label()
     # A plist pinning another home is another install's gateway, --force included; --force-unit-path repoints.
@@ -815,6 +818,9 @@ def launchd_uninstall():
 
 
 def launchd_start():
+    from hermes_cli.gateway_declared_launchd import start_declared_service
+    if start_declared_service():  # fork seam: gateway.launchd_label
+        return
     gateway_service_owner.refuse_foreign_launchd_plist("start")
     plist_path = _gw().get_launchd_plist_path()
     label = _gw().get_launchd_label()

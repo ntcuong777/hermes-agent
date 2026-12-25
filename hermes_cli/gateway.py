@@ -3121,6 +3121,9 @@ def systemd_unit_is_current(system: bool = False) -> bool:
     _sync_hermes_home_from_systemd_unit(system=system)
 
     unit_path = get_systemd_unit_path(system=system)
+    from hermes_cli.gateway_declared_supervisor import unit_is_read_only
+    if unit_is_read_only(unit_path, system):  # fork seam: another tool's unit has nothing to refresh
+        return True
     account = resolved_unit_account(unit_path) if system else None  # (User= as written, uid)
     if not unit_path.exists() or (system and account is None):
         return False  # an installed account it cannot read or resolve here is not confirmed current
@@ -3357,6 +3360,9 @@ def systemd_install(
 
     # A unit pinning another home is another install's gateway, --force included; --force-unit-path repoints.
     unit_path = get_systemd_unit_path(system=system)
+    from hermes_cli.gateway_declared_supervisor import skip_install_over_read_only_unit
+    if skip_install_over_read_only_unit(unit_path, system):  # fork seam: another tool's unit
+        return
     from hermes_cli.gateway_service_owner import unit_belongs_to_caller
     if not force_unit_path and not unit_belongs_to_caller(unit_path, system, "overwrite", run_as_user):
         sys.exit(1)

@@ -122,7 +122,9 @@ def launchd_service_label(environ: Mapping[str, str] | None = None, *, platform:
     """
     if platform != "darwin":
         return None
-    return launchd_job_label(environ)
+    from hermes_cli.gateway_declared_launchd import declared_job_label
+    declared = declared_job_label(os.environ if environ is None else environ)  # fork seam: gateway.launchd_label
+    return launchd_job_label(environ) or declared
 
 
 def read_launchd_exit_timeout_s(

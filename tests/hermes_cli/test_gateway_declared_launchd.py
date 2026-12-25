@@ -1,6 +1,7 @@
-"""``gateway.launchd_label``: a client finds the launchd service another tool installed.
+"""``gateway.launchd_label``: Hermes works with the launchd service another tool installed.
 
-Every test goes through ``_launchd``, so one also fails when the call line there is lost in a merge.
+Every test goes through the upstream function that calls the seam, so one also fails when a call line is
+lost in a merge.
 ``launchctl`` is a small program on PATH that prints what each label's file holds.
 """
 from __future__ import annotations
@@ -8,6 +9,7 @@ from __future__ import annotations
 import logging
 import os
 import pwd
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -157,3 +159,91 @@ def test_a_half_written_config_keeps_the_last_good_label(mac):
     load_user_config_effective(mac.home / "config.yaml")  # any earlier read of the good file
     mac.configure("gateway: [unclosed\n")
     assert mac.find() == kickstart(running=True)
+
+
+# ``hermes gateway start`` / ``install``: with a declared service, Hermes writes none of its own.
+
+def own_plists(mac: Mac) -> list[Path]:
+    return [path for path in mac.root.rglob("*.plist") if path.stem != LABEL]
+
+
+@pytest.fixture
+def cli(mac, monkeypatch):
+    """``hermes gateway <verb>`` on a Mac, down to ``launchctl``."""
+    from hermes_cli import gateway as gw
+    monkeypatch.setenv("HOME", str(mac.root))
+    # The writers' own temp-home refusal would hide a missing guard: every test home is a temp dir.
+    monkeypatch.setattr(gw.gateway_service_owner, "refuse_service_write", lambda *a, **k: False)
+    monkeypatch.setattr(gw, "_prepare_service_launcher", lambda *a, **k: None)
+    monkeypatch.setattr(gw, "get_launchd_plist_path", lambda: mac.root / "Library/LaunchAgents/ai.hermes.gateway.plist")
+    return lambda verb: gw._service_call("launchd", verb) if verb != "install" else gw.launchd_install(force=True)
+
+
+def test_gateway_start_starts_the_declared_service(mac, cli, capsys):
+    mac.configure()
+    mac.load(state="not running")
+    cli("start")
+    assert f"kickstart gui/{os.getuid()}/{LABEL}" in (mac.state / "calls").read_text().splitlines()
+    assert LABEL in capsys.readouterr().out
+    assert own_plists(mac) == []
+
+
+def test_gateway_start_leaves_a_running_declared_service_alone(mac, cli, capsys):
+    mac.configure()
+    mac.load()
+    cli("start")
+    assert "kickstart" not in (mac.state / "calls").read_text()
+    assert "already running" in capsys.readouterr().out
+    assert own_plists(mac) == []
+
+
+@pytest.mark.parametrize("job", ["not loaded", "another program"])
+def test_gateway_start_fails_when_the_declared_service_cannot_be_used(mac, cli, capsys, job):
+    mac.configure()
+    if job == "another program":
+        mac.load(argv=("/usr/bin/sleep", "60"))
+    with pytest.raises(SystemExit) as stopped:
+        cli("start")
+    assert stopped.value.code == 1
+    assert LABEL in "".join(capsys.readouterr())
+    assert "kickstart" not in (mac.state / "calls").read_text()
+    assert own_plists(mac) == []
+
+
+def test_gateway_install_installs_nothing_beside_a_declared_service(mac, cli, capsys):
+    mac.configure()
+    mac.load()
+    cli("install")
+    assert LABEL in capsys.readouterr().out
+    assert own_plists(mac) == []
+
+
+@pytest.mark.parametrize("verb", ["start", "install"])
+def test_without_a_declared_service_hermes_still_writes_its_own(mac, cli, verb):
+    mac.configure("model: {default: x}\n")
+    with pytest.raises(subprocess.CalledProcessError):  # the fake launchctl knows no `bootstrap`: the plist is written before it
+        cli(verb)
+    assert [path.stem for path in own_plists(mac)] == ["ai.hermes.gateway"]
+
+
+# The gateway fits its shutdown inside launchd's limit under the declared label too.
+
+@pytest.mark.parametrize("platform,config,xpc,expected", [
+    ("darwin", LABEL, LABEL, 20.0),
+    ("darwin", LABEL, "application.com.example.ide.123", None),  # an IDE's terminal, not the service
+    ("darwin", LABEL, "0", None),
+    ("darwin", "", LABEL, None),
+    ("darwin", LABEL, "ai.hermes.gateway", 20.0),
+    ("linux", LABEL, LABEL, None),
+])
+def test_the_exit_timeout_is_read_for_the_declared_job(mac, platform, config, xpc, expected):
+    from gateway.restart import read_launchd_exit_timeout_s
+    mac.configure(f"gateway:\n  launchd_label: '{config}'\n")
+    asked = []
+
+    def run(argv, **_kwargs):
+        asked.append(argv[-1])
+        return SimpleNamespace(returncode=0, stdout="\texit timeout = 20\n")
+
+    assert read_launchd_exit_timeout_s(environ={"XPC_SERVICE_NAME": xpc}, uid=501, run=run, platform=platform) == expected
+    assert asked == ([f"gui/501/{xpc}"] if expected else [])
