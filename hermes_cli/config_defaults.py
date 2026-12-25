@@ -2136,6 +2136,10 @@ DEFAULT_CONFIG: dict[str, Any] = {
         # hand (it is not an opt-out from the one-gateway-per-host model, which has none). Only the
         # AUTOMATIC path reads this: `hermes gateway migrate --multiplex` is explicit and proceeds.
         "auto_multiplex_migration": True,
+        # macOS: the label of a launchd gateway service another tool installed for this home (nix-darwin, say).
+        # Clients then wait for that service instead of starting a gateway beside it. Empty: only
+        # Hermes' own ai.hermes.gateway is looked up.
+        "launchd_label": "",
         # Route inbound chats of the default profile's bots to another profile
         # (gateway/profile_routing.py): [{profile, platform, chat_id|user_id|guild_id|...}].
         # Most-specific match wins; only read by the multiplexing default gateway.

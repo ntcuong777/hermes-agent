@@ -206,6 +206,9 @@ def _s6(home: Path, deadline: float) -> ExistingService | None:
 
 def _launchd(home: Path, deadline: float) -> ExistingService | None:
     import pwd
+    from hermes_cli.gateway_declared_launchd import declared_launchd_service
+    if declared := declared_launchd_service(home, deadline):  # fork seam: gateway.launchd_label
+        return declared
     suffix = service_suffix(home)
     label = f"ai.hermes.gateway{'-' + suffix if suffix else ''}"
     account = pwd.getpwuid(os.getuid())  # windows-footgun: ok — native launchd only
