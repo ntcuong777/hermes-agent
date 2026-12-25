@@ -31,6 +31,8 @@ logger = logging.getLogger(__name__)
 RELOAD_WAIT_S = 5.0
 _POLL_S = 0.2
 _START_S = 30.0
+#: A restart first waits for the old process, and launchd gives that one up to 60 s.
+_RESTART_S = 90.0
 _LABEL = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 
 
@@ -81,10 +83,11 @@ def declared_launchd_service(home: Path, deadline: float) -> ExistingService | N
     return ExistingService("launchd", ("launchctl", "kickstart", target), "state = running" in job)
 
 
-def start_declared_service() -> bool:
-    """``hermes gateway start``: True when a service is declared, after starting that one.
+def start_declared_service(*, restart: bool = False) -> bool:
+    """``hermes gateway start``: True when a service is declared, after starting that one. With *restart* a
+    running service is restarted, not left alone.
 
-    Exits 1 when it cannot be used, since Hermes' own service beside it would fight it for the gateway.
+    Exits 1 when launchctl fails or the service cannot be used, since Hermes' own service beside it would fight it for the gateway.
     """
     from hermes_cli.cli_output import print_error
     from hermes_constants import get_hermes_home
@@ -98,17 +101,23 @@ def start_declared_service() -> bool:
                     "this home's gateway.")
         print("  Load it with the tool that installed it. Hermes starts no service of its own beside it.")
         sys.exit(1)
-    if service.running:
+    if service.running and not restart:
         print(f"✓ {label} is already running")
         return True
-    subprocess.run(service.start_argv, check=True, timeout=_START_S)
-    print(f"✓ Started {label}")
+    *kickstart, target = service.start_argv
+    argv = (*kickstart, "-k", target) if service.running else service.start_argv
+    try:
+        subprocess.run(argv, check=True, timeout=_RESTART_S if service.running else _START_S)
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+        print_error(f"{label} did not start: {exc}")
+        sys.exit(1)
+    print(f"✓ {'Restarted' if service.running else 'Started'} {label}")
     return True
 
 
 def restart_declared_service() -> bool:
     """``hermes gateway restart``: True when a service is declared, after restarting it, or starting it when
-    no gateway of that service runs."""
+    it does not run."""
     from gateway.status import get_running_pid
     from hermes_cli.gateway_supervised_restart import (
         gateway_declares_external_supervisor, restart_externally_supervised_gateway)
@@ -118,7 +127,7 @@ def restart_declared_service() -> bool:
     if pid and gateway_declares_external_supervisor(pid):
         restart_externally_supervised_gateway(pid)
         return True
-    return start_declared_service()
+    return start_declared_service(restart=True)
 
 
 def service_is_declared() -> bool:

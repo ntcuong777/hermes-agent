@@ -251,6 +251,34 @@ def test_gateway_restart_starts_the_stopped_declared_service(mac, cli, monkeypat
     assert own_plists(mac) == []
 
 
+def test_gateway_restart_restarts_the_declared_service_beside_a_gateway_of_a_client(mac, cli, monkeypatch, capsys):
+    """The service runs, but the live gateway is not its own: "already running" would restart nothing."""
+    from hermes_cli import gateway_supervised_restart as supervised
+    mac.configure()
+    mac.load()
+    monkeypatch.setattr("gateway.status.get_running_pid", lambda *a, **k: 4242)
+    monkeypatch.setattr(supervised, "gateway_declares_external_supervisor", lambda pid, home=None: False)
+    cli("restart")
+    assert f"kickstart -k gui/{os.getuid()}/{LABEL}" in (mac.state / "calls").read_text().splitlines()
+    assert "already running" not in capsys.readouterr().out
+
+
+def test_gateway_start_reports_a_launchctl_failure(mac, cli, monkeypatch, capsys):
+    mac.configure()
+    mac.load(state="not running")
+    real_run = subprocess.run
+
+    def run(argv, **kwargs):
+        if argv[:2] == ["launchctl", "kickstart"] or argv[:2] == ("launchctl", "kickstart"):
+            raise subprocess.CalledProcessError(37, argv)
+        return real_run(argv, **kwargs)
+    monkeypatch.setattr(subprocess, "run", run)
+    with pytest.raises(SystemExit) as stopped:
+        cli("start")
+    assert stopped.value.code == 1
+    assert LABEL in "".join(capsys.readouterr())
+
+
 def test_the_manual_restart_starts_the_declared_service_instead_of_a_gateway(mac, cli, monkeypatch):
     from hermes_cli import gateway as gw
     from hermes_cli.gateway_supervised_restart import start_restart_replacement

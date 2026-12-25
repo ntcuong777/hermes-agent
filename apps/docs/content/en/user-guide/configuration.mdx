@@ -1434,6 +1434,19 @@ gateway in the middle of its drain. launchd caps its stop timeout at 60 s, so on
 is limited to what fits inside that.
 :::
 
+### A macOS gateway service from another tool
+
+When a tool such as nix-darwin installs the launchd service, name its label:
+
+```yaml
+gateway:
+  launchd_label: org.nix-darwin.hermes-gateway
+```
+
+Clients then wait for that service, and `hermes gateway start` and `restart` act on it.
+`hermes gateway install` adds no second service. The service must run `hermes gateway run` with this
+home in `HERMES_HOME`. Without the key, Hermes looks only for its own `ai.hermes.gateway`.
+
 ### Detached managed workers
 
 With `gateway.managed_workers: true`, a CLI session on a custom OpenAI-compatible provider
