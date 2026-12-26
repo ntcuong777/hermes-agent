@@ -233,6 +233,21 @@ async def test_a_pick_stored_for_the_next_turn_keeps_its_pin_unless_it_is_refuse
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize('second, pins', [('anthropic:claude-opus-5-6', {}),
+                                          ('anthropic:claude-opus-5-6@account=side', {('s', 'anthropic'): 'side'})],
+                         ids=['no-account', 'another-provider'])
+@pytest.mark.parametrize('status', ['deferred', 'applied'])
+async def test_a_stored_pick_that_another_replaces_gives_its_pin_back(inventory, second, pins, status):
+    accounts = Accounts({**TWO, 'anthropic': {'main': 'Main', 'side': 'Side'}})
+    answers = iter(('deferred', status))
+    agent = agent_for(Owner(accounts, mutate=lambda payload: {'status': next(answers), 'model': payload['model']}), 's')
+    with plugin(accounts):
+        await agent.set_session_model(model_id='openai-codex:gpt-6-mini@account=work', session_id='s')
+        await agent.set_session_model(model_id=second, session_id='s')
+    assert accounts.pins == pins
+
+
+@pytest.mark.asyncio
 async def test_an_id_saved_without_an_account_leaves_the_account_alone(inventory):
     accounts = Accounts(TWO)
     accounts.pins[('s', CODEX)] = 'work'
