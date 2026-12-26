@@ -34,6 +34,7 @@ from agent.redact_headers import (
 )
 from agent.redact_partial_keys import _redact_partial_private_keys
 from agent.redact_hermes_home import _is_under_hermes_home
+from agent.redact_measurement import is_counted_delta, is_measurement
 from agent.redact_pattern_shape import _pattern_structure
 from agent.redact_secret_sources import redact_secret_source_values
 from agent.redact_spaced_cfg import redact_spaced_cfg_assignments
@@ -482,6 +483,8 @@ def _should_redact_assignment(key: str, value: str, *, check_keyword: bool) -> b
     # ``redact_secrets: true`` is configuration state, not a credential: masking a boolean/null
     # literal under a secret-named key corrupts the config view the agent copies back (#142574).
     if value.lower() in _CONFIG_LITERAL_VALUES:
+        return False
+    if is_measurement(key, value):
         return False
     if check_keyword and not _key_has_secret_keyword(key):
         return False
@@ -979,7 +982,7 @@ def _mask_flag_value(match: "re.Match[str]", mask=None) -> str:
         word = stripped if match.re is _CLI_SECRET_ARGV_RE else value
         if "=" not in match.group("sep") and _is_flag_placeholder(word):
             return match.group(0)
-        if _is_flag_path_reference(match.group("flag"), stripped):
+        if _is_flag_path_reference(match.group("flag"), stripped) or is_measurement(match.group("flag"), stripped):
             return match.group(0)
     masked = (mask or _mask_token)(stripped)
     start = match.start("value") - match.start(0)
@@ -1136,7 +1139,7 @@ def _redact_python_repr_fields(text: str) -> str:
 
         # Mapping repr can contain code-shaped fixture values too. Preserve
         # programmatic env lookups just like the ENV/JSON/YAML passes do.
-        if _ENV_LOOKUP_VALUE_RE.match(value):
+        if _ENV_LOOKUP_VALUE_RE.match(value) or is_measurement(key, value):
             return match.group(0)
         # An upstream pass (MCP probe header scrub, _mask_token) already masked this
         # value; re-masking would erase the scheme word it deliberately kept
@@ -1154,7 +1157,7 @@ def _redact_python_repr_fields(text: str) -> str:
 def _redact_numeric_field(m: re.Match) -> str:
     """Quote-and-mask a bare number whose key passes the shared JSON/repr credential-key policy."""
     opening, quote, key, esc, sep = m.groups()
-    if len(esc) > len(opening) or not _is_numeric_secret_key(key):
+    if len(esc) > len(opening) or not _is_numeric_secret_key(key) or is_measurement(key, m.string[m.end(5):m.end()]):
         return m.group(0)
     return f"{opening}{quote}{key}{esc}{quote}{sep}{esc}{quote}***{esc}{quote}"
 
@@ -1189,8 +1192,8 @@ def _redact_query_string(query: str) -> str:
     if not query:
         return query
     return "&".join(
-        f"{key}=***" if sep and key.lower() in _SENSITIVE_QUERY_PARAMS else pair
-        for pair in query.split("&") for key, sep, _ in (pair.partition("="),)
+        f"{key}=***" if sep and key.lower() in _SENSITIVE_QUERY_PARAMS and not is_measurement(key, value) else pair
+        for pair in query.split("&") for key, sep, value in (pair.partition("="),)
     )
 
 
@@ -1232,7 +1235,8 @@ def _redact_strict_url_credentials(text: str) -> str:
     network references); preserves keys, separators, public params, hosts, paths."""
     text = _STRICT_URL_PARAM_RE.sub(
         lambda m: f"{m.group(1)}{m.group(2)}=***"
-        if _is_sensitive_url_param(m.group(2)) else m.group(0), text)
+        if _is_sensitive_url_param(m.group(2))
+        and not is_measurement(_decode_url_param_name(m.group(2)), m.group(3)) else m.group(0), text)
     return _STRICT_URL_USERINFO_RE.sub("//***:***@", text)
 
 
@@ -1481,6 +1485,8 @@ def _mask_network_path_userinfo(m) -> str:
 
 
 def _redact_phone(m):
+    if is_counted_delta(m):
+        return m.group(0)
     phone = m.group(1)
     keep = 2 if len(phone) <= 8 else 4
     return phone[:keep] + "****" + phone[-keep:]
