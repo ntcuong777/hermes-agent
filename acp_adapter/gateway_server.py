@@ -12,13 +12,16 @@ from acp.schema import (
     AgentCapabilities, AuthenticateResponse, Implementation, InitializeResponse, LoadSessionResponse,
     NewSessionResponse, PromptCapabilities, PromptResponse, ResumeSessionResponse,
     SessionCapabilities, SessionCloseCapabilities, SessionForkCapabilities, SessionListCapabilities,
-    SessionResumeCapabilities,
+    SessionModelState, SessionResumeCapabilities,
 )
 
-from hermes_cli.gateway_client import GatewayClientError, connect_gateway
+from hermes_cli.gateway_client import GatewayClient, GatewayClientError, connect_gateway
 from hermes_constants import get_hermes_home
 # Loaded with the client, not at first use: an editor's process outlives ``hermes update``, and a later import
 # would read the new release's module into the old one.
+from acp_adapter.account_choices import (
+    AccountRefused, PinBefore, pin_account, restore_pin, split_account_choice, with_accounts,
+)
 import acp_adapter.auth
 import acp_adapter.content
 import acp_adapter.history
@@ -144,6 +147,9 @@ class GatewayACPAgent(GatewayReplyMixin, acp.Agent):
         self._form_elicitation = False
         from hermes_cli.gateway_mutations import PreparedMutations
         self._mutations = PreparedMutations()
+        # Session -> (model, the pin from before) of an account pick stored for the next turn: a refusal at the
+        # turn boundary puts the pin back.
+        self._pick_restores = {}
         # Session -> title the editor was last shown (``session_info_update`` fires on a change).
         self._titles = {}
         # Session -> the mode (edit approval policy) the editor was last shown (``current_mode_update``).
@@ -362,12 +368,12 @@ class GatewayACPAgent(GatewayReplyMixin, acp.Agent):
     async def _session_fields(self, session_id, info, editor_id):
         """Main's new/load/resume/fork reply fields (model picker, modes, provenance ``_meta``); the
         command list and context indicator follow once the reply is queued, as main scheduled them."""
-        from acp_adapter.gateway_session_meta import model_state, provenance_meta, session_config_options, session_modes
+        from acp_adapter.gateway_session_meta import provenance_meta, session_config_options, session_modes
         from acp_adapter.modes import EDIT_APPROVAL_POLICY_CONFIG_ID, MODE_TO_EDIT_APPROVAL_POLICY
         title = info.get("title")
         if isinstance(title, str) and title.strip():
             self._titles[session_id] = title
-        models = await asyncio.to_thread(model_state, info)
+        models = await self._models(session_id, info)
         meta = await asyncio.to_thread(provenance_meta, self._home, editor_id, session_id)
         mode = self._modes.setdefault(session_id, session_modes(info).current_mode_id)
         options = await session_config_options(self._gateway, session_id, models, info, mode)
@@ -383,6 +389,12 @@ class GatewayACPAgent(GatewayReplyMixin, acp.Agent):
             task.add_done_callback(self._background.discard)
         return {"models": models, "modes": modes, "field_meta": meta,
                 "config_options": options}
+
+    async def _models(self, session_id: str, info: dict) -> SessionModelState | None:
+        """The session's model picker: the shared inventory's rows, one for each account that can pay them."""
+        from acp_adapter.gateway_session_meta import model_state
+        models = await asyncio.to_thread(model_state, info)
+        return await asyncio.to_thread(with_accounts, models, str(info.get("model") or ""), self._home, session_id)
 
     async def _after_attach(self, session_id, editor_id):
         from acp_adapter.gateway_session_meta import available_commands_update
@@ -712,15 +724,31 @@ class GatewayACPAgent(GatewayReplyMixin, acp.Agent):
         session_id = self._aliases.get(session_id, session_id)
         client = await self._client()
         from hermes_cli.models import parse_model_input
-        # Picker IDs include the provider, as on the in-process ACP switch path.
-        provider, model = await asyncio.to_thread(parse_model_input, model_id, '')
-        payload = {'model': model, **({'provider': provider} if provider else {})}
         self._unacked.pop(session_id, None)  # a control between a lost submit and its repeat retires it
-        result = await self._mutations.apply(client, session_id, 'model', payload,
-                                             confirm=self._model_confirmer(session_id))
-        if result.get('status') == 'cancelled':
-            # Declined: nothing was written; the editor's picker must not show the target as active.
-            raise GatewayClientError('model_switch_cancelled')
+        # The account first: a pick whose account is refused leaves the model as it is.
+        try:
+            choice, account = split_account_choice(model_id)
+            # Picker IDs include the provider, as on the in-process ACP switch path.
+            provider, model = await asyncio.to_thread(parse_model_input, choice, '')
+            pinned = (await pin_account(client, self._home, session_id, provider, account)) if account else None
+        except AccountRefused as exc:
+            await self._say(session_id, str(exc))
+            raise acp.RequestError(-32603, str(exc)) from exc
+        payload = {'model': model, **({'provider': provider} if provider else {})}
+        try:
+            result = await self._mutations.apply(client, session_id, 'model', payload,
+                                                 confirm=self._model_confirmer(session_id))
+            if result.get('status') == 'cancelled':
+                # Declined: nothing was written; the editor's picker must not show the target as active.
+                raise GatewayClientError('model_switch_cancelled')
+        except Exception:
+            await self._restore_pin(client, session_id, pinned)
+            raise
+        # A newer pick supersedes a stored one; the pin to return to stays the one from before the first.
+        held = self._pick_restores.pop(session_id, None)
+        if pinned and result.get('status') == 'deferred':
+            self._pick_restores[session_id] = (
+                model, held[1] if held and held[1].provider == pinned.provider else pinned)
         await self._adopt(session_id, await client.rpc('session.resume', session_id=session_id))
         self._mutations.acknowledge(session_id, 'model', payload)
         if result.get('status') == 'deferred' and self._conn:
@@ -729,6 +757,32 @@ class GatewayACPAgent(GatewayReplyMixin, acp.Agent):
             await self._conn.session_update(session_id=self._editor_id(session_id),
                                             update=acp.update_agent_message_text(deferred_pick_text(result) + "\n"))
         return SetSessionModelResponse()
+
+    async def _say(self, session_id: str, text: str) -> None:
+        """A line of the adapter's own in the editor's transcript."""
+        if self._conn:
+            await self._conn.session_update(session_id=self._editor_id(session_id),
+                                            update=acp.update_agent_message_text(text + "\n"))
+
+    async def _restore_pin(self, client: GatewayClient, session_id: str, pinned: PinBefore | None) -> None:
+        """Put the account back after a pick whose model did not apply. A failure is said, never raised over the
+        pick's own error."""
+        if pinned is None:
+            return
+        if problem := await restore_pin(client, self._home, session_id, pinned):
+            await self._say(session_id, problem)
+
+    async def _drop_stored_pick(self, session_id: str, model: str | None) -> None:
+        """The stored pick of ``model`` will not apply: the account it pinned goes back too."""
+        held = self._pick_restores.get(session_id)
+        if held is None or held[0] != model:
+            return
+        del self._pick_restores[session_id]
+        # Not ``_client()``: the event pump calls this, and a reconnect waits on that pump.
+        if self._gateway is None:
+            await self._say(session_id, "The account of this session could not be put back: the gateway is gone.")
+            return
+        await self._restore_pin(self._gateway, session_id, held[1])
 
     async def _confirm_deferred_pick(self, session_id, editor_id, ask):
         """The owner's boundary ask for a guarded deferred pick (``confirmation_required``; nothing
@@ -745,9 +799,11 @@ class GatewayACPAgent(GatewayReplyMixin, acp.Agent):
         committed = {"model": ask.get("committed_model"), "provider": ask.get("committed_provider"),
                      "target_model": target}
         confirm = self._model_confirmer(session_id)
+        asked_model = (ask.get("payload") or {}).get("model")
         try:
             if confirm is None or not await confirm(ask):
                 await say(refused_pick_text({**committed, "reason": "not confirmed"}))
+                await self._drop_stored_pick(session_id, asked_model)
                 return
             client = await self._client()
             snapshot = await client.rpc("session.resume", session_id=session_id)
@@ -758,6 +814,7 @@ class GatewayACPAgent(GatewayReplyMixin, acp.Agent):
             if result.get("status") == "confirmation_required":
                 # Another pick or a turn moved the session first: said once, never re-asked in a loop.
                 await say(model_refusal_text(result, confirmed=True))
+                await self._drop_stored_pick(session_id, asked_model)
                 return
             if session_id in self._snapshots:
                 await self._adopt(session_id, await client.rpc("session.resume", session_id=session_id))
@@ -767,6 +824,7 @@ class GatewayACPAgent(GatewayReplyMixin, acp.Agent):
         except GatewayClientError as exc:
             logger.info("Deferred model pick on %s not confirmed: %s", session_id, exc)
             await say(refused_pick_text({**committed, "reason": str(exc)}))
+            await self._drop_stored_pick(session_id, asked_model)
 
     def _model_confirmer(self, session_id):
         """The owner's guarded-model confirmation as an ACP permission request (the mechanism
@@ -816,8 +874,8 @@ class GatewayACPAgent(GatewayReplyMixin, acp.Agent):
         as main did. The reply is the full list, read back from the owner."""
         from acp.schema import SetSessionConfigOptionResponse
         from acp_adapter.gateway_session_meta import (
-            REASONING_CONFIG_ID, SERVICE_TIER_CONFIG_ID, SERVICE_TIER_LABELS, current_mode, model_state,
-            reasoning_choices, session_config_options,
+            REASONING_CONFIG_ID, SERVICE_TIER_CONFIG_ID, SERVICE_TIER_LABELS, current_mode, reasoning_choices,
+            session_config_options,
         )
         from acp_adapter.modes import EDIT_APPROVAL_POLICY_CONFIG_ID, EDIT_APPROVAL_POLICY_TO_MODE
         editor_id, session_id = session_id, self._held_session(session_id)
@@ -840,7 +898,7 @@ class GatewayACPAgent(GatewayReplyMixin, acp.Agent):
             self._unacked.pop(session_id, None)
             await (await self._client()).rpc('config.set', session_id=session_id, key='fast', value=value)
         info = await (await self._client()).rpc("session.info", session_id=session_id)
-        models = await asyncio.to_thread(model_state, info)
+        models = await self._models(session_id, info)
         return SetSessionConfigOptionResponse(config_options=await session_config_options(
             self._gateway, session_id, models, info, self._modes.get(session_id) or current_mode(info)))
 
@@ -1361,7 +1419,11 @@ class GatewayACPAgent(GatewayReplyMixin, acp.Agent):
                 from acp_adapter.gateway_commands import refused_pick_text
                 await self._conn.session_update(session_id=editor_id, update=acp.update_agent_message_text(
                     refused_pick_text(payload) + "\n"))
+            await self._drop_stored_pick(sid, payload.get("target_model"))
             return
+        if (kind == "session.updated" and payload.get("operation") == "model"
+                and payload.get("status") not in {"confirmation_required", "deferred"}):
+            self._pick_restores.pop(sid, None)  # a model was committed: no stored pick can be refused any more
         if (kind == "session.updated" and payload.get("operation") == "model"
                 and payload.get("status") == "confirmation_required" and isinstance(payload.get("confirm"), str)):
             # A deferred pick whose target needs consent at the turn boundary: asked like an idle
@@ -1396,7 +1458,7 @@ class GatewayACPAgent(GatewayReplyMixin, acp.Agent):
         """Zed draws its pickers only from ``configOptions`` once an agent sends them (it then ignores
         ``current_mode_update``), so a mode, model, effort or tier change from another surface resends
         the full list. A partial ``session.info`` keeps what it omits."""
-        from acp_adapter.gateway_session_meta import current_mode, model_state, session_config_options
+        from acp_adapter.gateway_session_meta import current_mode, session_config_options
         fields = ("model", "provider", "reasoning_effort")
         if not any(key in payload for key in (*fields, "edit_approval_policy", "service_tier")):
             return
@@ -1410,7 +1472,7 @@ class GatewayACPAgent(GatewayReplyMixin, acp.Agent):
         if seen is None or not self._conn:
             return
         from acp.schema import ConfigOptionUpdate
-        models = await asyncio.to_thread(model_state, shown)
+        models = await self._models(sid, shown)
         options = await session_config_options(client or self._gateway, sid, models, shown, shown["mode"])
         if self._configs.get(sid) is not shown:
             return  # a newer projection (an event or ``_adopt``) replaced it during the build and sends its own

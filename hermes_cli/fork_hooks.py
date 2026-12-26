@@ -29,6 +29,12 @@ FORK_HOOKS = {
     # Return the id of the ONE entry the running session is pinned to, or None. A pinned session is served by that
     # entry or by nothing (never another account). First string wins; a hook error leaves the pool unpinned.
     "resolve_credential_pin",
+    # list_provider_accounts: per model list and per account pick (acp_adapter/account_choices.py). Kwargs: provider,
+    # session_ids (the ids a turn pins under), model (the session's current model). Return the USABLE accounts as
+    # [{"key", "label", "current", "pinned", "signed_out", "pin", "restore"}]: "pin" and "restore" are the plugin's
+    # own slash commands that pin the session to this account and put the pin back as it is now. Must be fast: no
+    # network. First list wins; no answer or an error leaves the model list without accounts.
+    "list_provider_accounts",
     # transform_request_tools: per provider request, on the tool list every transport builds from. Kwargs: tools
     # (the schemas), provider, model. Return a replacement list or None; the agent's own list is never touched.
     # First valid list wins; a hook error leaves the tools as they were.
