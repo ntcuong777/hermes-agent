@@ -1050,6 +1050,26 @@
       "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760",
       "upstream_release": "0.23.4"
     },
+    "redaction-hardening/show-counted-delta": {
+      "ast_sha": "4f959f1e862868774bd764818432b4fe2fc2a414badf8a0d977b2777ba727a11",
+      "kind": "replace",
+      "plugin": "redaction-hardening",
+      "reason": "a metric or a count under a secret-like name stays readable (secret_recall=0.99)",
+      "target": "agent.redact_measurement:is_counted_delta",
+      "target_file": "agent/redact_measurement.py",
+      "upstream_commit": "062877be89ea5c029e2e4eda592b28aa876ded00",
+      "upstream_release": "1.1.0"
+    },
+    "redaction-hardening/show-measurement": {
+      "ast_sha": "dbc25fa6873fccf93e1b90e7c0bec931fc3196522948a3b45343885c4e99989d",
+      "kind": "replace",
+      "plugin": "redaction-hardening",
+      "reason": "a metric or a count under a secret-like name stays readable (secret_recall=0.99)",
+      "target": "agent.redact_measurement:is_measurement",
+      "target_file": "agent/redact_measurement.py",
+      "upstream_commit": "062877be89ea5c029e2e4eda592b28aa876ded00",
+      "upstream_release": "1.1.0"
+    },
     "redaction-hardening/stash-command": {
       "ast_sha": "fc448a91533ba6ff9007581f8533a872dd80cfd9fd0bcbd217da753696013280",
       "kind": "wrap",
