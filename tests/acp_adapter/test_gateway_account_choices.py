@@ -248,6 +248,26 @@ async def test_a_stored_pick_that_another_replaces_gives_its_pin_back(inventory,
 
 
 @pytest.mark.asyncio
+async def test_a_restore_that_times_out_keeps_the_note_of_the_new_pick(inventory):
+    accounts = Accounts({**TWO, 'anthropic': {'main': 'Main', 'side': 'Side'}})
+    agent = agent_for(Owner(accounts, mutate=lambda payload: {'status': 'deferred', 'model': payload['model']}), 's')
+    run = accounts.run
+
+    def slow_restore(session_id, command):
+        if command == f'/pin {CODEX} default':
+            raise TimeoutError
+        return run(session_id, command)
+    with plugin(accounts):
+        await agent.set_session_model(model_id='openai-codex:gpt-6-mini@account=work', session_id='s')
+        accounts.run = slow_restore
+        with pytest.raises(TimeoutError):
+            await agent.set_session_model(model_id='anthropic:claude-opus-5-6@account=side', session_id='s')
+        await agent._project_session_state('session.updated', 's', 's', {
+            'operation': 'model', 'status': 'refused', 'target_model': 'claude-opus-5-6'}, {})
+    assert accounts.pins == {('s', CODEX): 'work'}
+
+
+@pytest.mark.asyncio
 async def test_an_id_saved_without_an_account_leaves_the_account_alone(inventory):
     accounts = Accounts(TWO)
     accounts.pins[('s', CODEX)] = 'work'

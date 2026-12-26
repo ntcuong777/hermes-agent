@@ -749,10 +749,10 @@ class GatewayACPAgent(GatewayReplyMixin, acp.Agent):
         # the first; the account the stored one pinned on another provider goes back now.
         self._pick_restores.pop(session_id, None)
         same = held is not None and pinned is not None and held[1].provider == pinned.provider
-        if held is not None and not same:
-            await self._restore_pin(client, session_id, held[1])
         if pinned and result.get('status') == 'deferred':
             self._pick_restores[session_id] = (model, held[1] if same else pinned)
+        if held is not None and not same:  # after the store: a restore that times out raises
+            await self._restore_pin(client, session_id, held[1])
         await self._adopt(session_id, await client.rpc('session.resume', session_id=session_id))
         self._mutations.acknowledge(session_id, 'model', payload)
         if result.get('status') == 'deferred' and self._conn:
