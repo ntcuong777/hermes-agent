@@ -39,9 +39,9 @@ def is_measurement(name: str, value: str) -> bool:
     ``name`` is the key or flag as written; ``value`` is unquoted. A name ending in a password word,
     ``key`` or ``client secret`` never holds a measurement.
     """
-    words = _words(name)
-    if _names_a_credential(words):
+    if _names_a_credential(name):
         return False
+    words = _words(name)
     number = value.rstrip(_TRAILING_PUNCTUATION)
     if _FRACTION_RE.fullmatch(number):
         return True
@@ -63,7 +63,8 @@ def _words(name: str) -> tuple[str, ...]:
     return tuple(word.lower() for word in _WORD_BREAK_RE.split(name) if word)
 
 
-def _names_a_credential(words: tuple[str, ...]) -> bool:
+def _names_a_credential(name: str) -> bool:
     # ``password_2`` and ``passwordValue`` still hold the password; ``-p`` is ``docker login``'s.
+    words = _words(name)
     stems = tuple(stem for word in words if (stem := word.rstrip("0123456789")) and stem != "value")
     return words[-1:] == ("p",) or "".join(stems[-2:]).endswith(_CREDENTIAL_NAME_ENDINGS)
