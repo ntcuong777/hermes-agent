@@ -628,7 +628,7 @@ def keep_chat_when_fixed_prompt_overflows(agent: object, result: object) -> None
     share, way_out = (
         ("alone are larger than", "pick a model with a larger window or turn tools off.")
         if fixed_tokens >= window else
-        ("take most of", "pick a model with a larger window, turn tools off, or type /new to start without the history.")
+        ("take most of", "pick a model with a larger window, turn tools off, or try /new to start without the history.")
     )
     del result["compression_exhausted"]
     result["final_response"] = result["error"] = (
