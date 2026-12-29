@@ -610,7 +610,7 @@ def settle_held_final(agent, result: Any) -> None:
     result.update(final_response=final, response_transformed=transformed, pre_transform_response=None)
 
 
-def keep_chat_when_fixed_prompt_overflows(agent: Any, result: Any) -> None:
+def keep_chat_when_fixed_prompt_overflows(agent: object, result: object) -> None:
     """Take ``compression_exhausted`` off a turn result, and say why in its reply, when the system prompt and tool
     schemas alone fill the model window. Compaction only shrinks messages, so the chat is not what is too big and a
     host must not reset it. A result without the flag, or an unknown window, is left as it is."""
@@ -619,8 +619,9 @@ def keep_chat_when_fixed_prompt_overflows(agent: Any, result: Any) -> None:
     window = getattr(getattr(agent, "context_compressor", None), "context_length", None)
     if not isinstance(window, int) or window <= 0:
         return
-    system_prompt = "\n\n".join(filter(None, (agent._cached_system_prompt, agent.ephemeral_system_prompt)))
-    fixed_tokens = estimate_request_tokens_rough([], system_prompt=system_prompt, tools=agent.tools or None)
+    prompts = (getattr(agent, name, None) for name in ("_cached_system_prompt", "ephemeral_system_prompt"))
+    fixed_tokens = estimate_request_tokens_rough(
+        [], system_prompt="\n\n".join(filter(None, prompts)), tools=getattr(agent, "tools", None) or None)
     if fixed_tokens < window:
         return
     del result["compression_exhausted"]
