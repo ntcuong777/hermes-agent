@@ -35,6 +35,7 @@ from agent.cursor_usage import record_usage
 from agent.message_metadata import append_message
 from agent.tool_call_batches import expand_local_tool_batches
 from agent.turn_tool_round import stage_tool_call_message
+from session_rules.tool_call_entries import normalize_tool_call_entries
 from session_rules.turns import coalesce_tool_call_id
 
 logger = logging.getLogger(__name__)
@@ -544,8 +545,7 @@ class _Turn:
         if getattr(self.agent, "_incremental_persistence_failed", False):
             self._cancel()
             return _Outcome("error", "transcript write failed after tool execution")
-        results = [_tool_result(self.messages, coalesce_tool_call_id(call)) for call in calls]
-        return self._reply(call_id, "\n\n".join(text for text, _ in results), any(failed for _, failed in results))
+        return self._reply(call_id, *_worker_reply(self.messages, calls))
 
     def _reply(self, call_id: Any, text: str, is_error: bool) -> Optional[_Outcome]:
         sent = self.worker.send(
@@ -624,6 +624,20 @@ def _failure_text(code: Any, detail: Any = None) -> str:
         label = "tried" if code == "native-tool" else "SDK code"
         return f"{text} ({label}: {detail})"
     return text
+
+
+def _worker_reply(messages: list[dict[str, Any]], calls: list) -> tuple[str, bool]:
+    """(text, is_error) for the worker's one call, run as ``calls``. More than one call is a ``tool_call`` that
+    ``expand_local_tool_batches`` split, one entry each: every part says its place, tool and outcome."""
+    results = [_tool_result(messages, coalesce_tool_call_id(call)) for call in calls]
+    if len(calls) == 1:
+        return results[0]
+    names = [normalize_tool_call_entries(json.loads(call.function.arguments))[0][0]["name"] for call in calls]
+    parts = [
+        f"[{place}/{len(calls)} {name}: {'failed' if failed else 'ok'}]\n{text}"
+        for place, (name, (text, failed)) in enumerate(zip(names, results), start=1)
+    ]
+    return "\n\n".join(parts), any(failed for _, failed in results)
 
 
 def _tool_result(messages: list[dict[str, Any]], call_id: str) -> tuple[str, bool]:

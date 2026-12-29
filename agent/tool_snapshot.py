@@ -558,9 +558,10 @@ def _reconcile_restored_memory_ownership(
 
 
 def _deferred_since_pin(pinned_defs: list, added: set) -> frozenset:
-    """Pinned names a restore must not carry: the pin has no Tool Search bridge (taken with every schema listed) and
-    ``added``, what this build may append, has one. Carrying them would send those schemas beside the bridge."""
-    if BRIDGE_TOOL_NAMES & {_def_name(d) for d in pinned_defs} or not BRIDGE_TOOL_NAMES & added:
+    """Pinned names a restore must not carry when ``added``, what this build may append, has the Tool Search bridge:
+    the deferrable ones. Carrying them would send their schemas beside the bridge, from a pin taken with every schema
+    listed or from one that an earlier restore left with both."""
+    if not BRIDGE_TOOL_NAMES & added:
         return frozenset()
     # health: allow PLC0415 -- tools.deferral loads the config and catalog modules; only a restore needs it
     from tools.deferral import scoped_deferrable_names

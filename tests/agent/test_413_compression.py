@@ -1050,7 +1050,8 @@ class TestPreflightCompression:
             compress_calls += 1
             return (
                 [
-                    {"role": "user", "content": f"summary {compress_calls}"},
+                    # Really over a quarter of the window: with less, the chat is kept rather than reset.
+                    {"role": "user", "content": f"summary {compress_calls} " + "x" * 70_000},
                     {"role": "assistant", "content": "summary acknowledged"},
                 ],
                 "rebuilt prompt remains oversized",
@@ -1121,7 +1122,8 @@ class TestPreflightCompression:
             compress_calls += 1
             return (
                 [
-                    {"role": "user", "content": f"summary {compress_calls}"},
+                    # Really over a quarter of the window: with less, the chat is kept rather than reset.
+                    {"role": "user", "content": f"summary {compress_calls} " + "x" * 210_000},
                     {"role": "assistant", "content": "summary acknowledged"},
                 ],
                 "rebuilt prompt remains oversized",

@@ -1,7 +1,8 @@
 """A chat is never handed to the auto-reset when the system prompt and tool schemas alone fill the window.
 
 Compaction only shrinks messages, so ``compression_exhausted`` (the gateway's cue to reset the session) would
-drop a chat that is not what is too big. A chat that is too big because of its messages still gets it.
+drop a chat that is not what is too big. The same holds when the messages are under a quarter of the window, since
+the estimate of the fixed part can read low. A chat that is too big because of its messages still gets it.
 """
 
 from __future__ import annotations
@@ -10,11 +11,16 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
+from agent.turn_finalizer import keep_chat_when_fixed_prompt_overflows
 from run_agent import AIAgent
 
 _HUGE = "x" * 40_000  # ~10,000 tokens by the chars/4 rule
 _WINDOW = 4_000
-_NOTICE = "tool list and system prompt alone are larger than this model's window"
+_NOTICE = "tool list and system prompt take most of this model's window"
+
+
+def _history(size=10):
+    return [{"role": "user", "content": "old " * size}, {"role": "assistant", "content": "answer " * size}]
 
 
 def _agent(*, system_prompt="You are helpful.", tool_description="Echo."):
@@ -58,10 +64,6 @@ def _run(agent, history):
         return agent.run_conversation("continue", conversation_history=history)
 
 
-def _history(size=10):
-    return [{"role": "user", "content": "old " * size}, {"role": "assistant", "content": "answer " * size}]
-
-
 @pytest.mark.parametrize("oversized", [{"system_prompt": _HUGE}, {"tool_description": _HUGE}],
                          ids=["system_prompt", "tool_schemas"])
 def test_a_fixed_prompt_over_the_window_keeps_the_chat_and_says_why(oversized):
@@ -91,9 +93,23 @@ def test_messages_over_the_window_still_report_compression_exhausted():
     assert _NOTICE not in result["final_response"]
 
 
-@pytest.mark.parametrize("system_prompt,exhausted", [(_HUGE, False), ("You are helpful.", True)],
-                         ids=["fixed_prompt_too_big", "messages_too_big"])
-def test_the_same_rule_holds_when_the_provider_reports_the_overflow(system_prompt, exhausted):
+@pytest.mark.parametrize("messages,kept", [(_history(), True), (_history(size=5_000), False), (None, False)],
+                         ids=["small_messages", "large_messages", "no_message_list"])
+def test_small_messages_keep_the_chat_even_when_the_fixed_estimate_reads_low(messages, kept):
+    agent = _agent()  # a fixed part of a few dozen tokens, far under the window
+    result = {"compression_exhausted": True} | ({} if messages is None else {"messages": messages})
+
+    keep_chat_when_fixed_prompt_overflows(agent, result)
+
+    assert ("compression_exhausted" not in result) is kept
+
+
+@pytest.mark.parametrize("system_prompt,history_size,exhausted", [
+    (_HUGE, 10, False),
+    ("x" * 20_000, 10, False),  # ~5,000 tokens: under the 8,192 window, and nothing left for compaction to take
+    ("You are helpful.", 1_000, True),
+], ids=["fixed_prompt_too_big", "small_messages", "messages_too_big"])
+def test_the_same_rule_holds_when_the_provider_reports_the_overflow(system_prompt, history_size, exhausted):
     agent = _agent(system_prompt=system_prompt)
     agent.context_compressor._resolved_context_length = 200_000  # preflight sees room; the provider does not
     error = Exception("This model's maximum context length is 8192 tokens. However, your messages resulted in "
@@ -101,7 +117,7 @@ def test_the_same_rule_holds_when_the_provider_reports_the_overflow(system_promp
     error.status_code = 400
     agent.client.chat.completions.create.side_effect = error
 
-    result = _run(agent, _history())
+    result = _run(agent, _history(size=history_size))
 
     assert result["failed"] is True
     assert bool(result.get("compression_exhausted")) is exhausted

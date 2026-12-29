@@ -144,6 +144,7 @@ def test_a_tool_call_runs_the_deferred_tool_and_hooks_see_its_real_name(tmp_path
     with patch("hermes_cli.plugins._dispatch_pre_tool_call_hooks", side_effect=hook):
         result, reply = _run(agent, monkeypatch, tmp_path, "tool_call", {"calls": [_todo("1", "ship it")]})
     assert result["completed"] is True and reply["isError"] is False
+    assert not reply["text"].startswith("[")  # one call carries no batch label
     assert seen == ["todo_list"]
     assert agent._todo_store.has_items()
 
@@ -167,6 +168,20 @@ def test_every_entry_of_a_batched_tool_call_runs_and_answers(tmp_path, monkeypat
     assert [item["content"] for item in agent._todo_store.read()] == ["first", "second"]
     assert reply["isError"] is False and "first" in reply["text"] and "second" in reply["text"]
     assert [m["role"] for m in result["messages"]][-4:] == ["assistant", "tool", "tool", "assistant"]
+
+
+def test_a_batch_reply_labels_each_entry_with_its_tool_and_outcome(tmp_path, monkeypatch):
+    agent = _agent(["todo"])
+
+    def hook(name, args, **kwargs):
+        return ("blocked by policy" if "second" in json.dumps(args) else None), args
+
+    batch = [_todo("1", "first", merge=True), _todo("2", "second", merge=True), _todo("3", "third", merge=True)]
+    with patch("hermes_cli.plugins._dispatch_pre_tool_call_hooks", side_effect=hook):
+        _, reply = _run(agent, monkeypatch, tmp_path, "tool_call", {"calls": batch})
+    assert reply["isError"] is True
+    assert [line for line in reply["text"].splitlines() if line.startswith("[")] == [
+        "[1/3 todo_list: ok]", "[2/3 todo_list: failed]", "[3/3 todo_list: ok]"]
 
 
 def test_a_session_from_another_provider_keeps_its_bridge_on_cursor(tmp_path, monkeypatch):
@@ -210,15 +225,18 @@ def test_a_resumed_run_is_offered_the_bridge_again(tmp_path, monkeypatch):
     assert first == second and "tool_call" in second
 
 
-def test_a_pin_of_the_full_tool_list_does_not_bring_it_back_beside_the_bridge():
-    # A chat pinned while cursor_sdk took every schema must defer them once it is restored.
+@pytest.mark.parametrize("bridge_in_pin", [False, True], ids=["full_list", "full_list_and_bridge"])
+def test_a_pin_of_the_full_tool_list_does_not_bring_it_back_beside_the_bridge(bridge_in_pin):
+    # A chat pinned while cursor_sdk took every schema must defer them once it is restored. An old full list restored
+    # once on a bridged provider leaves a pin that holds both.
     from agent.tool_snapshot import restore_agent_tool_prefix
     from tools.schemas import get_tool_definitions
 
     full = get_tool_definitions(enabled_toolsets=["todo"], quiet_mode=True, skip_tool_search_assembly=True)
     agent = _agent(["todo"])
     built = set(agent.valid_tool_names)
-    restore_agent_tool_prefix(agent, {"version": "older-code", "tools": full})
+    pinned = full + agent.tools if bridge_in_pin else full
+    restore_agent_tool_prefix(agent, {"version": "older-code", "tools": pinned})
     assert agent.valid_tool_names == built
 
 
