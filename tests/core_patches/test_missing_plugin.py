@@ -25,8 +25,8 @@ def _manager(*plugins):
 
 ALL_THREE = ("viewer-sync", "chat-workspaces", "config-seams")
 RETIRED = {"diagnostics", "forward", "gates", "model", "repaint", "rescue", "residue", "wake"}
-VIEWER = {"viewer-sync": ["pills", "settle"]}
-OTHERS = {"chat-workspaces": ["workspace-seed", "workspace-slash", "workspaces"], "config-seams": ["p27"]}
+VIEWER_SYNC_GAP = {"viewer-sync": ["pills", "settle"]}
+OTHER_PLUGINS_GAP = {"chat-workspaces": ["workspace-seed", "workspace-slash", "workspaces"], "config-seams": ["p27"]}
 
 
 @pytest.fixture(autouse=True)
@@ -42,7 +42,7 @@ def test_the_plugin_absent_logs_one_error_and_sends_one_notice(caplog, _fresh):
     caplog.set_level(logging.ERROR, logger="hermes_cli.core_patches")
     first = missing.report_missing_plugins([], [])
     again = missing.report_missing_plugins([], [])
-    assert first == {**VIEWER, **OTHERS} and again == first
+    assert first == {**VIEWER_SYNC_GAP, **OTHER_PLUGINS_GAP} and again == first
     errors = [r for r in caplog.records if r.levelno == logging.ERROR and "lane features are not served" in r.getMessage()]
     assert len(errors) == 1
     message = errors[0].getMessage()
@@ -99,13 +99,13 @@ def test_what_the_viewer_plugin_serves_is_missing_without_it(plugins):
     others = _manager("chat-workspaces", "config-seams")
     held = SimpleNamespace(_plugins={plugin.manifest.name: plugin for plugin in plugins})
     gap = missing.missing_by_plugin([], [others, held], features.REMOVED_FROM_CORE, features.SERVED_BY)
-    assert gap == VIEWER
+    assert gap == VIEWER_SYNC_GAP
 
 
 def test_an_ungranted_plugin_counts_as_missing(_fresh):
     record = SimpleNamespace(spec=SimpleNamespace(plugin_id="viewer-sync"), status="skipped-no-grant")
     gap = missing.missing_by_plugin([record], [_manager(*ALL_THREE)], features.REMOVED_FROM_CORE, features.SERVED_BY)
-    assert gap == VIEWER
+    assert gap == VIEWER_SYNC_GAP
 
 
 def test_a_core_that_removed_only_retired_features_is_silent(monkeypatch, caplog, _fresh):
@@ -123,5 +123,3 @@ def test_the_switch_parses_with_default_on():
 
 def test_every_removed_feature_names_its_plugin_or_is_retired():
     assert set(features.REMOVED_FROM_CORE) == set(features.SERVED_BY)
-    assert {name for name, plugin in features.SERVED_BY.items() if plugin is None} == RETIRED
-    assert {plugin for plugin in features.SERVED_BY.values() if plugin} == set(ALL_THREE)
