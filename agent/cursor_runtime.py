@@ -635,7 +635,7 @@ def _worker_reply(messages: list[dict[str, Any]], calls: list) -> tuple[str, boo
     names = [normalize_tool_call_entries(json.loads(call.function.arguments))[0][0]["name"] for call in calls]
     parts = [
         f"[{place}/{len(calls)} {name}: {'failed' if failed else 'ok'}]\n{text}"
-        for place, (name, (text, failed)) in enumerate(zip(names, results), start=1)
+        for place, (name, (text, failed)) in enumerate(zip(names, results, strict=True), start=1)
     ]
     return "\n\n".join(parts), any(failed for _, failed in results)
 
