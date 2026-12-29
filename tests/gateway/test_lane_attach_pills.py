@@ -42,7 +42,7 @@ async def _lane_bound(tmp_path, monkeypatch):
 
 @pytest.mark.asyncio
 async def test_without_the_plugin_a_lane_bound_attach_carries_only_the_protocol_field(tmp_path, monkeypatch):
-    """The `lane-mirror` plugin owns the lane's model and effort pills (stage B5): core alone answers like upstream."""
+    """The lane's model and effort pills (stage B5) are retired, no plugin serves them: core answers like upstream."""
     authority, conn, sid = await _lane_bound(tmp_path, monkeypatch)
     resumed = await conn.dispatch({'id': 3, 'method': 'session.resume', 'params': {'session_id': sid}})
     assert resumed['result']['info'] == {'desktop_protocol': 'hermes-gateway-v1'}

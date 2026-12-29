@@ -1,11 +1,11 @@
 """Stage B13 (spec 08b section 9.4): the wake of a moved session is upstream's again when no plugin runs.
 
-The lane-mirror plugin (feature id `wake`) carries the origin wake and the notice retarget. This core no longer has
-that code: the automation and notification files are upstream's text, byte for byte, and the plugin's three patches
-are the only way a moved session's background result or watch notice is delivered again.
+The origin wake and the notice retarget (feature id `wake`) are retired: no plugin serves them. This core has no such
+code either: the automation and notification files are upstream's text, byte for byte, so a moved session's background
+result or watch notice is not delivered again.
 
 The behavioral wiring below is the plugin's ``test_completion_delivery_moved_session`` (moved out of the fork in B13), copied
-here because the fork cannot import the plugin. With the plugin absent, the notice frozen on the old local route stays there
+here because the fork cannot import the plugin. Without a plugin, the notice frozen on the old local route stays there
 and upstream refuses it.
 """
 

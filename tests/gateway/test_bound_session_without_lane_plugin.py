@@ -1,7 +1,8 @@
 """A session a Discord thread owns, with the `lane-mirror` plugin NOT loaded (spec 08 stage B3).
 
 The harness (real authority, real routing store, real handoff repoint, a duck-typed lane adapter) is the
-sweep's own, copied verbatim; the tests pin what core does by itself.
+sweep's own, copied verbatim; the tests pin what core does by itself. `lane-mirror` is retired, so this is
+what every host does.
 """
 import asyncio
 import json

@@ -1,4 +1,4 @@
-"""The marker module the lane-mirror plugin reads to know which lane features core no longer carries."""
+"""The marker module plugins read to know which lane features core no longer carries."""
 
 import ast
 import importlib.util

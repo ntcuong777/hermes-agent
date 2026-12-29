@@ -286,8 +286,8 @@ async def test_a_refused_lane_pick_says_to_restart_and_records_nothing(tmp_path,
     after = (_receipts(fresh), session_row(fresh.authority.persistence, fresh.sid)['runtime_revision'],
              fresh.store.get_model_override(fresh.route), _effective(fresh))
     assert after == before, 'no receipt, no revision bump, no override, no change of route'
-    # Core keeps no saved pick for the route: the lane-mirror plugin adopts the route's own model as one (its
-    # tests cover that), so the core-only harness sees no override here.
+    # Core keeps no saved pick for the route. Adopting the route's own model as one was a lane feature that is
+    # now retired, so no override shows here.
     assert fresh.runner._session_model_override(fresh.route) is None, 'core records no pick for the route'
     # After the restart the same pick goes through (no skew), and records.
     monkeypatch.setattr(code_skew, 'detect_code_skew', lambda: None)

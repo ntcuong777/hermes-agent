@@ -54,7 +54,7 @@ def _types(events):
 
 
 def test_without_the_plugin_an_approval_answered_elsewhere_is_not_withdrawn():
-    """The settle-on-every-viewer code is the `lane-mirror` plugin's (stage B12): core alone leaves the card until a read (upstream)."""
+    """The settle-on-every-viewer code is the `viewer-sync` plugin's (stage B12): core alone leaves the card until a read (upstream)."""
     events = _Events()
     controls = PendingControls(events)
     results = []
