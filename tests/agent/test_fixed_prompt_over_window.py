@@ -16,7 +16,8 @@ from run_agent import AIAgent
 
 _HUGE = "x" * 40_000  # ~10,000 tokens by the chars/4 rule
 _WINDOW = 4_000
-_NOTICE = "tool list and system prompt take most of this model's window"
+_NOTICE = "tool list and system prompt alone are larger than this model's window"
+_SMALL_CHAT = "the chat itself is small"
 
 
 def _history(size=10):
@@ -102,14 +103,18 @@ def test_small_messages_keep_the_chat_even_when_the_fixed_estimate_reads_low(mes
     keep_chat_when_fixed_prompt_overflows(agent, result)
 
     assert ("compression_exhausted" not in result) is kept
+    # The reply must not blame the tool list: here it is a few dozen tokens.
+    assert (_SMALL_CHAT in result.get("error", "")) is kept and _NOTICE not in result.get("error", "")
 
 
-@pytest.mark.parametrize("system_prompt,history_size,exhausted", [
-    (_HUGE, 10, False),
-    ("x" * 20_000, 10, False),  # ~5,000 tokens: under the 8,192 window, and nothing left for compaction to take
-    ("You are helpful.", 1_000, True),
+@pytest.mark.parametrize("system_prompt,history_size,said", [
+    (_HUGE, 10, _NOTICE),
+    ("x" * 20_000, 10, _SMALL_CHAT),  # ~5,000 tokens: under the 8,192 window, and nothing left for compaction to take
+    ("You are helpful.", 1_000, None),
 ], ids=["fixed_prompt_too_big", "small_messages", "messages_too_big"])
-def test_the_same_rule_holds_when_the_provider_reports_the_overflow(system_prompt, history_size, exhausted):
+def test_the_same_rule_holds_when_the_provider_reports_the_overflow(system_prompt, history_size, said):
+    from gateway.run import _sanitize_gateway_final_response
+
     agent = _agent(system_prompt=system_prompt)
     agent.context_compressor._resolved_context_length = 200_000  # preflight sees room; the provider does not
     error = Exception("This model's maximum context length is 8192 tokens. However, your messages resulted in "
@@ -118,7 +123,9 @@ def test_the_same_rule_holds_when_the_provider_reports_the_overflow(system_promp
     agent.client.chat.completions.create.side_effect = error
 
     result = _run(agent, _history(size=history_size))
+    reply = result["final_response"]
 
     assert result["failed"] is True
-    assert bool(result.get("compression_exhausted")) is exhausted
-    assert (_NOTICE in result["final_response"]) is not exhausted
+    assert bool(result.get("compression_exhausted")) is (said is None)
+    assert [notice for notice in (_NOTICE, _SMALL_CHAT) if notice in reply] == ([] if said is None else [said])
+    assert said is None or _sanitize_gateway_final_response("telegram", reply) == reply

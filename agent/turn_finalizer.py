@@ -624,15 +624,18 @@ def keep_chat_when_fixed_prompt_overflows(agent: object, result: object) -> None
     fixed_tokens = estimate_request_tokens_rough(
         [], system_prompt="\n\n".join(filter(None, prompts)), tools=getattr(agent, "tools", None) or None)
     messages = result.get("messages")
-    messages_are_small = isinstance(messages, list) and estimate_messages_tokens_rough(messages) < window / 4
-    if fixed_tokens < window and not messages_are_small:
+    if fixed_tokens >= window:
+        reply = ("The tool list and system prompt alone are larger than this model's window "
+                 f"(~{fixed_tokens:,} of {window:,} tokens); your chat is kept; pick a model with a larger window "
+                 "or turn tools off.")
+    elif isinstance(messages, list) and (message_tokens := estimate_messages_tokens_rough(messages)) < window / 4:
+        reply = ("This request did not fit the model's window, but the chat itself is small "
+                 f"(~{message_tokens:,} of {window:,} tokens); your chat is kept; send a shorter message, pick a "
+                 "model with a larger window or turn tools off.")
+    else:
         return
     del result["compression_exhausted"]
-    result["final_response"] = result["error"] = (
-        "The tool list and system prompt take most of this model's window "
-        f"(~{fixed_tokens:,} of {window:,} tokens); your chat is kept; pick a model with a larger window "
-        "or turn tools off."
-    )
+    result["final_response"] = result["error"] = reply
 
 
 def fence_result_reply(result: Any) -> None:
