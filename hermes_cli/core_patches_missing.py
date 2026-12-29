@@ -1,10 +1,10 @@
 """Loud startup check: a lane feature the core removed is off when its serving plugin is not loaded (fork-owned).
 
 The core removed these features from upstream-owned files (``gateway/session_lane_features.py``, ``REMOVED_FROM_CORE``)
-and their plugins carry them. With the plugin absent, disabled, errored or ungranted the core silently runs without
-them: pills blank, the phone's model, bound-session writes refused, new sessions in a mapped channel in the default
-folder, wake notices dropped. This check says so once: one ERROR log naming the missing plugins and the features they
-serve, and one home-channel notice (the critical alert's notifier and de-dup). It never raises and never blocks.
+and their plugins carry them (``SERVED_BY``). With the plugin absent, disabled, errored or ungranted the core silently
+runs without them, for example new sessions in a mapped channel start in the default folder. This check says so once:
+one ERROR log naming the missing plugins and the features they serve, and one home-channel notice (the critical alert's
+notifier and de-dup). A retired feature (no serving plugin) is not reported. It never raises and never blocks.
 
 Off when: ``core_patches.warn_missing_plugin: false``; the core carries no marker (an old core, nothing removed);
 the discovery did not finish within the startup budget (the answer is not known yet).
@@ -22,7 +22,7 @@ _ANNOUNCED: list = [None]
 
 
 def missing_by_plugin(records: Iterable[Any], managers: Iterable[Any], removed: Iterable[str],
-                      served_by: Mapping[str, str]) -> dict[str, list[str]]:
+                      served_by: Mapping[str, str | None]) -> dict[str, list[str]]:
     """plugin -> the removed feature ids it serves that nothing serves now. A plugin serves when a loaded manager holds
     it enabled and without an error, and none of its own core patches is ``skipped-no-grant`` (ungranted)."""
     ungranted = {getattr(r.spec, "plugin_id", None) for r in records if r.status == "skipped-no-grant"}

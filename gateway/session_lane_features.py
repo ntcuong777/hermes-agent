@@ -1,9 +1,9 @@
 """Which session-lane features this fork has removed from upstream-owned core files (fork-owned).
 
-The `lane-mirror` plugin (nix-darwin repo, hermes/plugins/lane-mirror) carries the code of these lane
-features and enables each one only when its id is listed here. A core that still has a feature's code in
-core lists nothing (or lacks this module), so the plugin never applies a feature twice. Every stage of the
-lane-mirror project that removes a feature's core code adds its id in the SAME commit as the removal.
+Plugins of the nix-darwin repo (hermes/plugins) carry the code of these features and enable each one only
+when its id is listed here. A core that still has a feature's code lists nothing (or lacks this module), so
+a plugin never applies a feature twice. A change that removes a feature's core code adds its id in the SAME
+commit as the removal. An id stays listed after its feature is retired: the code is still gone from core.
 
 Ids: "repaint" (stage B1), "rescue" and "gates" (B3), "forward" (B4), "pills" (B5), "model" (B6),
 "wake" (B7).
@@ -14,13 +14,13 @@ Spec 08b (the personal features that are not lanes): "workspaces" (B9), "workspa
 
 REMOVED_FROM_CORE: frozenset = frozenset({"diagnostics", "forward", "gates", "model", "p27", "pills", "repaint", "rescue", "residue", "settle", "wake", "workspace-seed", "workspace-slash", "workspaces"})
 
-#: The plugin that serves each id in REMOVED_FROM_CORE (the plugin's manifest name). With the plugin absent, disabled or
-#: ungranted the core runs without the feature and says so once at startup (hermes_cli/core_patches_missing.py).
-#: Checked by tests: every removed id has an entry, and the plugin's sources serve the id (lane-mirror tests).
+#: The plugin that serves each id in REMOVED_FROM_CORE (the plugin's manifest name), or None for a feature retired on
+#: purpose. With a named plugin absent, disabled or ungranted the core runs without the feature and says so once at
+#: startup (hermes_cli/core_patches_missing.py); a retired feature says nothing. Every removed id has an entry.
 SERVED_BY: dict = {
-    "diagnostics": "lane-mirror", "forward": "lane-mirror", "gates": "lane-mirror", "model": "lane-mirror",
-    "pills": "lane-mirror", "repaint": "lane-mirror", "rescue": "lane-mirror", "residue": "lane-mirror",
-    "settle": "lane-mirror", "wake": "lane-mirror",
+    "pills": "viewer-sync", "settle": "viewer-sync",
     "workspaces": "chat-workspaces", "workspace-seed": "chat-workspaces", "workspace-slash": "chat-workspaces",
     "p27": "config-seams",
+    "diagnostics": None, "forward": None, "gates": None, "model": None, "repaint": None, "rescue": None,
+    "residue": None, "wake": None,
 }
