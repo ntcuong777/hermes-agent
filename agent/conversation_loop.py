@@ -1834,7 +1834,7 @@ def run_conversation(
     addresses, after every history rewrite including post-turn micro-compaction.
     """
     from agent.turn_context import export_current_turn_boundary
-    from agent.turn_finalizer import fence_result_reply, settle_held_final
+    from agent.turn_finalizer import fence_result_reply, keep_chat_when_fixed_prompt_overflows, settle_held_final
     from agent.prompt_cache_lifecycle import end_turn_prompt_cache_warming
     from agent import turn_tool_tally
     from agent.interrupt_control import begin_turn_steering
@@ -1876,6 +1876,7 @@ def run_conversation(
             # Every turn exit (early returns included): a machine session stops warming; a chat a
             # person types into keeps its budget of keep-alives while idle (prompt_cache_lifecycle).
             end_turn_prompt_cache_warming(agent)
+        keep_chat_when_fixed_prompt_overflows(agent, result)
         observation.result = result
     fence_result_reply(result)
     # Joined before settle_held_final so a held transform sees the lead, unless a collapsed partial already ran it.

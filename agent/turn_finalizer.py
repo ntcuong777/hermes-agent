@@ -21,6 +21,7 @@ from session_rules.recovery import trailing_tool_run_has_receipt
 from session_rules.turns import flatten_message_text
 from agent.message_metadata import append_message, stamp_message_timestamp
 from agent.message_sanitization import _sanitize_surrogates
+from agent.model_metadata import estimate_request_tokens_rough
 from agent.review_signals import build_review_signals, skill_review_due
 from agent.served_model import result_model_fields
 
@@ -607,6 +608,27 @@ def settle_held_final(agent, result: Any) -> None:
     if result.get("error") == text:  # keep the mirror an error card reads
         result["error"] = final
     result.update(final_response=final, response_transformed=transformed, pre_transform_response=None)
+
+
+def keep_chat_when_fixed_prompt_overflows(agent: Any, result: Any) -> None:
+    """Take ``compression_exhausted`` off a turn result, and say why in its reply, when the system prompt and tool
+    schemas alone fill the model window. Compaction only shrinks messages, so the chat is not what is too big and a
+    host must not reset it. A result without the flag, or an unknown window, is left as it is."""
+    if not isinstance(result, dict) or not result.get("compression_exhausted"):
+        return
+    window = getattr(getattr(agent, "context_compressor", None), "context_length", None)
+    if not isinstance(window, int) or window <= 0:
+        return
+    system_prompt = "\n\n".join(filter(None, (agent._cached_system_prompt, agent.ephemeral_system_prompt)))
+    fixed_tokens = estimate_request_tokens_rough([], system_prompt=system_prompt, tools=agent.tools or None)
+    if fixed_tokens < window:
+        return
+    del result["compression_exhausted"]
+    result["final_response"] = result["error"] = (
+        "The tool list and system prompt alone are larger than this model's window "
+        f"(~{fixed_tokens:,} of {window:,} tokens); your chat is kept; pick a model with a larger window "
+        "or turn tools off."
+    )
 
 
 def fence_result_reply(result: Any) -> None:

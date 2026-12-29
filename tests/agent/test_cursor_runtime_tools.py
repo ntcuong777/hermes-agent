@@ -1,4 +1,5 @@
 """Cursor SDK runtime bridges EVERY enabled tool through the live executor, with its full policy.
+Deferred tools sit behind tool_search / tool_describe / tool_call, as on every other provider.
 
 Each case drives a real AIAgent (cursor_sdk mode) with a fake worker process, so guardrails,
 plugin hooks, argument rewrites, result transforms and agent-context tools run exactly as on the
@@ -27,7 +28,7 @@ def _worker_calling(tmp_path, name, args):
         def recv(): return json.loads(sys.stdin.readline())
         send({{"type": "ready"}})
         start = recv(); tid = start["turnId"]
-        send({{"type": "tool-request", "turnId": tid, "callId": "c1", "name": {name!r}, "args": {json.dumps(args)}}})
+        send({{"type": "tool-request", "turnId": tid, "callId": "c1", "name": {name!r}, "args": json.loads({json.dumps(args)!r})}})
         reply = recv()
         send({{"type": "event", "turnId": tid, "kind": "text", "text": json.dumps(reply)}})
         send({{"type": "done", "turnId": tid, "status": "finished"}})
@@ -113,55 +114,145 @@ def test_a_result_transform_applies_once_to_what_the_worker_and_transcript_see(t
     assert tool_row["content"].count("TRANSFORMED") == 1
 
 
-def test_an_agent_context_tool_updates_the_live_agent_state(tmp_path, monkeypatch):
-    # The runtime is one SDK call: deferred tools can never be injected mid-turn, so todo_list is
-    # declared outright and the underlying tool runs against the live agent.
+def _todo(item_id, content, **extra):
+    return {"name": "todo_list", "arguments": {
+        "todos": [{"id": item_id, "content": content, "status": "pending"}], **extra}}
+
+
+def test_deferred_tools_are_offered_behind_the_bridge_not_in_full():
+    # todo_list is on the default defer list, so it stands for every MCP and plugin tool.
     agent = _agent(["todo"])
-    assert "todo_list" in agent.valid_tool_names
-    assert not agent._todo_store.has_items()
-    result, reply = _run(agent, monkeypatch, tmp_path, "todo_list", {
-        "todos": [{"id": "1", "content": "ship it", "status": "pending"}]})
+    offered = {t["name"] for t in cr.advertised_tools(agent)}
+    assert {"tool_search", "tool_describe", "tool_call"} <= offered
+    assert "todo_list" not in offered
+
+
+@pytest.mark.parametrize("name,args", [("tool_search", {"queries": ["todo list"]}),
+                                       ("tool_describe", {"names": ["todo_list"]})])
+def test_the_worker_can_find_a_deferred_tool(tmp_path, monkeypatch, name, args):
+    _, reply = _run(_agent(["todo"]), monkeypatch, tmp_path, name, args)
+    assert reply["isError"] is False and "todo_list" in reply["text"]
+
+
+def test_a_tool_call_runs_the_deferred_tool_and_hooks_see_its_real_name(tmp_path, monkeypatch):
+    agent, seen = _agent(["todo"]), []
+
+    def hook(name, args, **kwargs):
+        seen.append(name)
+        return None, args
+
+    with patch("hermes_cli.plugins._dispatch_pre_tool_call_hooks", side_effect=hook):
+        result, reply = _run(agent, monkeypatch, tmp_path, "tool_call", {"calls": [_todo("1", "ship it")]})
     assert result["completed"] is True and reply["isError"] is False
+    assert seen == ["todo_list"]
     assert agent._todo_store.has_items()
 
 
-def test_the_tool_search_bridge_is_never_offered_on_the_cursor_runtime():
-    # The worker declares exactly agent.tools as the SDK's custom tools. A bridge tool would point the
-    # model at deferred names the worker never declared; Cursor then reports the attempt as a native
-    # tool call and the whole turn is forbidden. The bridge must not exist here.
+def test_a_hook_that_blocks_the_real_name_stops_a_tool_call(tmp_path, monkeypatch):
     agent = _agent(["todo"])
-    bridge = {n for n in agent.valid_tool_names if n.startswith("tool_")}
-    assert not bridge, f"tool_search bridge offered on cursor_sdk: {sorted(bridge)}"
-    assert {"todo_list"} <= agent.valid_tool_names
+
+    def hook(name, args, **kwargs):
+        return ("denied by policy" if name == "todo_list" else None), args
+
+    with patch("hermes_cli.plugins._dispatch_pre_tool_call_hooks", side_effect=hook):
+        _, reply = _run(agent, monkeypatch, tmp_path, "tool_call", {"calls": [_todo("1", "ship it")]})
+    assert reply["isError"] is True and "denied by policy" in reply["text"]
+    assert not agent._todo_store.has_items()
 
 
-def test_a_bridged_tool_list_from_a_provider_switch_is_rebuilt_before_the_turn():
-    # A session that began on another provider and switched to Cursor carries the bridged list.
+def test_every_entry_of_a_batched_tool_call_runs_and_answers(tmp_path, monkeypatch):
     agent = _agent(["todo"])
-    bridge = {"type": "function", "function": {"name": "tool_search", "description": "", "parameters": {"type": "object"}}}
-    agent.tools = [t for t in agent.tools if t["function"]["name"] != "todo_list"] + [bridge]
-    agent.valid_tool_names = {t["function"]["name"] for t in agent.tools}
-    cr._ensure_full_tool_surface(agent)
-    assert "tool_search" not in agent.valid_tool_names
+    batch = [_todo("1", "first", merge=True), _todo("2", "second", merge=True)]
+    result, reply = _run(agent, monkeypatch, tmp_path, "tool_call", {"calls": batch})
+    assert [item["content"] for item in agent._todo_store.read()] == ["first", "second"]
+    assert reply["isError"] is False and "first" in reply["text"] and "second" in reply["text"]
+    assert [m["role"] for m in result["messages"]][-4:] == ["assistant", "tool", "tool", "assistant"]
+
+
+def test_a_session_from_another_provider_keeps_its_bridge_on_cursor(tmp_path, monkeypatch):
+    agent = run_agent.AIAgent(
+        api_key="stub", base_url="https://stub.invalid", provider="custom", model="other-model",
+        api_mode="chat_completions", quiet_mode=True, skip_context_files=True, skip_memory=True,
+        enabled_toolsets=["todo"],
+    )
+    built = set(agent.valid_tool_names)
+    agent.api_mode, agent.provider = "cursor_sdk", "cursor"
+    _, reply = _run(agent, monkeypatch, tmp_path, "tool_call", {"calls": [_todo("1", "ship it")]})
+    assert reply["isError"] is False
+    assert agent.valid_tool_names == built and "tool_call" in built  # unchanged for the switch back
+
+
+def test_a_resumed_run_is_offered_the_bridge_again(tmp_path, monkeypatch):
+    record = tmp_path / "offered.jsonl"
+    script = tmp_path / "w.py"
+    script.write_text(textwrap.dedent(f"""
+        import json, sys
+        def send(m): print(json.dumps(m), flush=True)
+        def recv(): return json.loads(sys.stdin.readline())
+        send({{"type": "ready"}})
+        start = recv(); tid = start["turnId"]
+        first = not __import__("os").path.exists({str(record)!r})
+        with open({str(record)!r}, "a") as out:
+            out.write(json.dumps([t["name"] for t in start["tools"]]) + "\\n")
+        if first:
+            send({{"type": "tool-request", "turnId": tid, "callId": "c1", "name": "tool_call",
+                   "args": {{"calls": [{_todo("1", "ship it")!r}]}}}})
+            recv()
+            send({{"type": "failed", "turnId": tid, "code": "upstream-error", "detail": "after-long-tool-wait"}})
+        else:
+            send({{"type": "event", "turnId": tid, "kind": "text", "text": "carried on"}})
+            send({{"type": "done", "turnId": tid, "status": "finished"}})
+    """))
+    monkeypatch.setattr(cr, "_worker_command", lambda: [sys.executable, str(script)])
+    result = _agent(["todo"]).run_conversation("do it")
+    first, second = (json.loads(line) for line in record.read_text().splitlines())
+    assert result["final_response"] == "carried on"
+    assert first == second and "tool_call" in second
+
+
+def test_a_pin_of_the_full_tool_list_does_not_bring_it_back_beside_the_bridge():
+    # A chat pinned while cursor_sdk took every schema must defer them once it is restored.
+    from agent.tool_snapshot import restore_agent_tool_prefix
+    from tools.schemas import get_tool_definitions
+
+    full = get_tool_definitions(enabled_toolsets=["todo"], quiet_mode=True, skip_tool_search_assembly=True)
+    agent = _agent(["todo"])
+    built = set(agent.valid_tool_names)
+    restore_agent_tool_prefix(agent, {"version": "older-code", "tools": full})
+    assert agent.valid_tool_names == built
+
+
+def test_a_pin_of_the_full_tool_list_is_kept_when_nothing_defers(monkeypatch):
+    from agent.tool_snapshot import restore_agent_tool_prefix
+    from tools.schemas import get_tool_definitions
+
+    full = get_tool_definitions(enabled_toolsets=["todo"], quiet_mode=True, skip_tool_search_assembly=True)
+    agent = _agent(["todo"])
+    agent.tools, agent.valid_tool_names = [], set()  # this build has no bridge to stand for anything
+    restore_agent_tool_prefix(agent, {"version": "older-code", "tools": full})
     assert "todo_list" in agent.valid_tool_names
-    assert {t["name"] for t in cr.advertised_tools(agent)} == set(agent.valid_tool_names)
 
 
-def test_a_refresh_asks_for_the_full_schemas_on_a_runtime_that_wants_them():
+def test_a_refresh_skips_the_bridge_only_for_a_runtime_that_wants_full_schemas(monkeypatch):
+    import agent.agent_runtimes as ar
     import tools.schemas as schemas_mod
     from agent.tool_snapshot import refresh_agent_mcp_tools
 
     agent = _agent(["todo"])
-    seen = {}
+    seen = []
     real = schemas_mod.get_tool_definitions
 
     def spy(*args, **kwargs):
-        seen.update(kwargs)
+        seen.append(kwargs.get("skip_tool_search_assembly"))
         return real(*args, **kwargs)
 
+    monkeypatch.setitem(
+        ar._RUNTIMES, "full_rt", ar.AgentRuntime("full_rt", lambda agent, **kw: None, full_tool_schemas=True))
     with patch("tools.schemas.get_tool_definitions", spy):
         refresh_agent_mcp_tools(agent)
-    assert seen.get("skip_tool_search_assembly") is True
+        agent.api_mode = "full_rt"
+        refresh_agent_mcp_tools(agent)
+    assert seen == [False, True]
 
 
 def _manual_approvals(monkeypatch, answer, asked):

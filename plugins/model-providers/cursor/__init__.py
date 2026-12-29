@@ -269,6 +269,6 @@ def _run_turn(agent, *, turn_id=None, **turn):
     return run_cursor_sdk_turn(agent, **turn)
 
 
-# The SDK declares agent.tools once and cannot take schemas mid-turn: a tool_search bridge would point the model at
-# deferred names the worker never declared, and Cursor forbids the turn on that native tool call.
-register_agent_runtime("cursor_sdk", _run_turn, claims=_claims, full_tool_schemas=True)
+# No full_tool_schemas: tools defer behind tool_search as on any provider. ``tool_call`` is a declared tool, so the
+# worker reaches a deferred one through it; every schema at once can outgrow the model window.
+register_agent_runtime("cursor_sdk", _run_turn, claims=_claims)

@@ -124,7 +124,8 @@ def test_pre_api_compression_timeout_is_typed_terminal():
     agent.context_compressor.protect_last_n = 0
     agent.context_compressor._threshold_tokens = 1
     # The typed terminal is the over-window outcome; a request that fits its window is sent uncompressed.
-    agent.context_compressor._resolved_context_length = 1
+    # Room for the system prompt, not for the history: it is the messages that overflow.
+    agent.context_compressor._resolved_context_length = 100
     agent.context_compressor.should_compress = MagicMock(return_value=True)
     agent.context_compressor.should_compress_info = MagicMock(
         return_value=(True, None)
@@ -154,7 +155,7 @@ def test_pre_api_compression_timeout_is_typed_terminal():
     from agent.turn_context import PreflightCompressionTimedOut
 
     history = [
-        {"role": "user", "content": "old request"},
+        {"role": "user", "content": "old request " * 100},
         {"role": "assistant", "content": "old response"},
     ]
     with (

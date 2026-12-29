@@ -16,6 +16,7 @@ from agent.memory_manager_tools import (
     normalize_tool_schema,
     registry_reservation_sets,
 )
+from session_rules.tool_call_entries import BRIDGE_TOOL_NAMES
 from tools.user_device.schema import apply_device_parameter
 
 logger = logging.getLogger("tools.mcp.client")
@@ -252,7 +253,7 @@ def refresh_agent_mcp_tools(
     snapshot_generation = registry._generation
     built_backend = delegation_backends.saved_backend()
     from agent.agent_runtimes import wants_full_tool_schemas
-    # A whole-turn runtime that declared full_tool_schemas (cursor_sdk) must never get the tool_search
+    # A whole-turn runtime that declared full_tool_schemas must never get the tool_search
     # bridge back from a refresh: agent_init builds it without the bridge, and so must every rebuild.
     new_defs = agent_tool_surface(agent, list(
         get_tool_definitions(enabled_toolsets=enabled, disabled_toolsets=disabled, quiet_mode=quiet_mode,
@@ -556,6 +557,16 @@ def _reconcile_restored_memory_ownership(
     return reconciled_defs, {_def_name(t) for t in reconciled_defs}, reconciled_mem, saved_mem
 
 
+def _deferred_since_pin(pinned_defs: list, added: set) -> frozenset:
+    """Pinned names a restore must not carry: the pin has no Tool Search bridge (taken with every schema listed) and
+    ``added``, what this build may append, has one. Carrying them would send those schemas beside the bridge."""
+    if BRIDGE_TOOL_NAMES & {_def_name(d) for d in pinned_defs} or not BRIDGE_TOOL_NAMES & added:
+        return frozenset()
+    # health: allow PLC0415 -- tools.deferral loads the config and catalog modules; only a restore needs it
+    from tools.deferral import scoped_deferrable_names
+    return scoped_deferrable_names(pinned_defs)
+
+
 def restore_agent_tool_prefix(agent, saved) -> bool:
     """Fold a freshly built agent's ``tools`` onto the session's pin; True if changed.
     A fresh AIAgent (gateway cache eviction, ``--resume`` in a new process, a surface hop) has no
@@ -579,8 +590,8 @@ def restore_agent_tool_prefix(agent, saved) -> bool:
     carried &= _config_permitted_names(agent) if carried else set()
     pinned_here, held = _pin_restore_held(agent, registered_names)
     if pinned_here:  # same conversation: the synthesized bridge keeps its slot, as in _merge_preserving_prefix
-        from session_rules.tool_call_entries import BRIDGE_TOOL_NAMES
         carried |= {_def_name(d) for d in pinned_defs if _def_name(d) in BRIDGE_TOOL_NAMES}
+    carried -= _deferred_since_pin(pinned_defs, set(fresh) - held)
     merged = [d for d in pinned_defs if _def_name(d) in fresh or _def_name(d) in carried]
     pinned_names = {_def_name(d) for d in merged}
     merged.extend(t for t in fresh_defs if _def_name(t) not in pinned_names and _def_name(t) not in held)

@@ -33,7 +33,9 @@ from agent.codex_runtime import (
 from agent.codex_runtime_history_seed import _text_of, render_history_seed
 from agent.cursor_usage import record_usage
 from agent.message_metadata import append_message
+from agent.tool_call_batches import expand_local_tool_batches
 from agent.turn_tool_round import stage_tool_call_message
+from session_rules.turns import coalesce_tool_call_id
 
 logger = logging.getLogger(__name__)
 
@@ -95,7 +97,6 @@ def run_cursor_sdk_turn(
             return _failed_result(agent, messages, "Cursor worker could not start")
         with worker:
             turn = _Turn(agent, worker, messages, effective_task_id)
-            _ensure_full_tool_surface(agent)
             outcome = turn.run(
                 _start_message(agent, user_message, messages, advertised_tools(agent))
             )
@@ -123,31 +124,6 @@ def run_cursor_sdk_turn(
     return _finish(
         agent, turn, outcome, messages, original_user_message, should_review_memory
     )
-
-
-def _ensure_full_tool_surface(agent) -> None:
-    """Rebuild ``agent.tools`` when it carries the tool_search bridge.
-
-    The worker declares exactly the advertised tools, and any call to another name stops the turn as a
-    native tool (``worker.ts`` isNativeCall). A session that began on another provider and switched to
-    Cursor keeps the bridged tool list it was built with (``switch_model`` does not rebuild it), so the
-    plugin tools the prompts name (``request_permission``, ``env_names``) were deferred and unreachable.
-    The runtime declared ``full_tool_schemas`` for this reason; this keeps that true after a switch.
-    """
-    from tools.deferral import is_bridge_tool
-
-    names = getattr(agent, "valid_tool_names", None) or set()
-    if not any(is_bridge_tool(name) for name in names):
-        return
-    from agent.tool_snapshot import refresh_agent_mcp_tools
-
-    refresh_agent_mcp_tools(agent, preserve_prefix=False)
-    if any(is_bridge_tool(name) for name in agent.valid_tool_names or ()):
-        # preserve-and-carry kept a bridge entry: drop it so the model is never pointed at deferred names.
-        agent.tools = [
-            t for t in agent.tools if not is_bridge_tool((t.get("function") or {}).get("name", ""))
-        ]
-        agent.valid_tool_names = {n for n in agent.valid_tool_names if not is_bridge_tool(n)}
 
 
 def advertised_tools(agent) -> list[dict[str, Any]]:
@@ -534,6 +510,11 @@ class _Turn:
             ],
         )
         self.text_parts, self.thinking_parts = [], []
+        # A batched tool_call runs as one call per entry, as on the standard loop; the worker gets one joined reply.
+        calls = expand_local_tool_batches(assistant_message.tool_calls)
+        if len(calls) > 1:
+            calls = self.agent._deduplicate_tool_calls(calls)
+        assistant_message.tool_calls = calls
         assistant_row, duplicate_interim = stage_tool_call_message(
             self.agent,
             assistant_message=assistant_message,
@@ -563,8 +544,8 @@ class _Turn:
         if getattr(self.agent, "_incremental_persistence_failed", False):
             self._cancel()
             return _Outcome("error", "transcript write failed after tool execution")
-        text, is_error = _tool_result(self.messages, hermes_call_id)
-        return self._reply(call_id, text, is_error)
+        results = [_tool_result(self.messages, coalesce_tool_call_id(call)) for call in calls]
+        return self._reply(call_id, "\n\n".join(text for text, _ in results), any(failed for _, failed in results))
 
     def _reply(self, call_id: Any, text: str, is_error: bool) -> Optional[_Outcome]:
         sent = self.worker.send(
