@@ -17,7 +17,7 @@ from run_agent import AIAgent
 _HUGE = "x" * 40_000  # ~10,000 tokens by the chars/4 rule
 _WINDOW = 4_000
 _NOTICE = "tool list and system prompt alone are larger than this model's window"
-_SMALL_CHAT = "the chat itself is small"
+_MOST = "tool list and system prompt take most of this model's window"
 
 
 def _history(size=10):
@@ -94,22 +94,24 @@ def test_messages_over_the_window_still_report_compression_exhausted():
     assert _NOTICE not in result["final_response"]
 
 
-@pytest.mark.parametrize("messages,kept", [(_history(), True), (_history(size=5_000), False), (None, False)],
-                         ids=["small_messages", "large_messages", "no_message_list"])
-def test_small_messages_keep_the_chat_even_when_the_fixed_estimate_reads_low(messages, kept):
-    agent = _agent()  # a fixed part of a few dozen tokens, far under the window
-    result = {"compression_exhausted": True} | ({} if messages is None else {"messages": messages})
+@pytest.mark.parametrize("fixed_chars,said", [
+    (13_000, _MOST),  # ~3,300 of 4,000 tokens: over three quarters, and the chars/4 estimate can read low
+    (8_000, None),  # ~2,000: half the window, so dropping the history can help
+    (0, None),  # a provider's byte limit refuses few tokens: only a reset gets this chat on
+], ids=["near_the_window", "half_the_window", "tiny_fixed_part"])
+def test_only_a_fixed_part_near_the_window_keeps_the_chat(fixed_chars, said):
+    agent = _agent(system_prompt="x" * fixed_chars)
+    result = {"compression_exhausted": True, "messages": _history()}
 
     keep_chat_when_fixed_prompt_overflows(agent, result)
 
-    assert ("compression_exhausted" not in result) is kept
-    # The reply must not blame the tool list: here it is a few dozen tokens.
-    assert (_SMALL_CHAT in result.get("error", "")) is kept and _NOTICE not in result.get("error", "")
+    assert ("compression_exhausted" in result) is (said is None)
+    assert said is None or (said in result["error"] and "/new" in result["error"])
 
 
 @pytest.mark.parametrize("system_prompt,history_size,said", [
     (_HUGE, 10, _NOTICE),
-    ("x" * 20_000, 10, _SMALL_CHAT),  # ~5,000 tokens: under the 8,192 window, and nothing left for compaction to take
+    ("x" * 26_000, 10, _MOST),  # ~6,500 tokens: under the 8,192 window, over three quarters of it
     ("You are helpful.", 1_000, None),
 ], ids=["fixed_prompt_too_big", "small_messages", "messages_too_big"])
 def test_the_same_rule_holds_when_the_provider_reports_the_overflow(system_prompt, history_size, said):
@@ -127,5 +129,5 @@ def test_the_same_rule_holds_when_the_provider_reports_the_overflow(system_promp
 
     assert result["failed"] is True
     assert bool(result.get("compression_exhausted")) is (said is None)
-    assert [notice for notice in (_NOTICE, _SMALL_CHAT) if notice in reply] == ([] if said is None else [said])
+    assert [notice for notice in (_NOTICE, _MOST) if notice in reply] == ([] if said is None else [said])
     assert said is None or _sanitize_gateway_final_response("telegram", reply) == reply

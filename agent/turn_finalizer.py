@@ -21,7 +21,7 @@ from session_rules.recovery import trailing_tool_run_has_receipt
 from session_rules.turns import flatten_message_text
 from agent.message_metadata import append_message, stamp_message_timestamp
 from agent.message_sanitization import _sanitize_surrogates
-from agent.model_metadata import estimate_messages_tokens_rough, estimate_request_tokens_rough
+from agent.model_metadata import estimate_request_tokens_rough
 from agent.review_signals import build_review_signals, skill_review_due
 from agent.served_model import result_model_fields
 
@@ -611,10 +611,10 @@ def settle_held_final(agent, result: Any) -> None:
 
 
 def keep_chat_when_fixed_prompt_overflows(agent: object, result: object) -> None:
-    """Take ``compression_exhausted`` off a turn result, and say why in its reply, when a reset would not help: the
-    system prompt and tool schemas alone fill the model window, or the result's messages are under a quarter of it
-    (the chars/4 estimate of the fixed part can read low). A result without the flag, or an unknown window, is left
-    as it is."""
+    """Take ``compression_exhausted`` off a turn result, and say why in its reply, when the system prompt and tool
+    schemas are at least three quarters of the model window, by a chars/4 estimate that can read that much low.
+    Compaction only shrinks messages, so a host must not reset the chat for that. A result without the flag, a smaller
+    fixed part or an unknown window is left as it is."""
     if not isinstance(result, dict) or not result.get("compression_exhausted"):
         return
     window = getattr(getattr(agent, "context_compressor", None), "context_length", None)
@@ -623,19 +623,18 @@ def keep_chat_when_fixed_prompt_overflows(agent: object, result: object) -> None
     prompts = (getattr(agent, name, None) for name in ("_cached_system_prompt", "ephemeral_system_prompt"))
     fixed_tokens = estimate_request_tokens_rough(
         [], system_prompt="\n\n".join(filter(None, prompts)), tools=getattr(agent, "tools", None) or None)
-    messages = result.get("messages")
-    if fixed_tokens >= window:
-        reply = ("The tool list and system prompt alone are larger than this model's window "
-                 f"(~{fixed_tokens:,} of {window:,} tokens); your chat is kept; pick a model with a larger window "
-                 "or turn tools off.")
-    elif isinstance(messages, list) and (message_tokens := estimate_messages_tokens_rough(messages)) < window / 4:
-        reply = ("This request did not fit the model's window, but the chat itself is small "
-                 f"(~{message_tokens:,} of {window:,} tokens); your chat is kept; send a shorter message, pick a "
-                 "model with a larger window or turn tools off.")
-    else:
+    if fixed_tokens < window * 3 // 4:
         return
+    share, way_out = (
+        ("alone are larger than", "pick a model with a larger window or turn tools off.")
+        if fixed_tokens >= window else
+        ("take most of", "pick a model with a larger window, turn tools off, or type /new to start without the history.")
+    )
     del result["compression_exhausted"]
-    result["final_response"] = result["error"] = reply
+    result["final_response"] = result["error"] = (
+        f"The tool list and system prompt {share} this model's window (~{fixed_tokens:,} of {window:,} tokens); "
+        f"your chat is kept; {way_out}"
+    )
 
 
 def fence_result_reply(result: Any) -> None:
