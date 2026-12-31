@@ -131,6 +131,15 @@ describe('Vietnamese Telex IME recomposition', () => {
     expect(await drive(['\x7fô'], { initial: 'o' })).toBe('ô')
   })
 
+  it('deletes words with Option+Backspace after an IME replacement', async () => {
+    const optionBackspace = '\x1b\x7f'
+    const options = { initial: 'one two pho', gapMs: 25 }
+
+    expect(await drive(['\x7fô', optionBackspace], options)).toBe('one two ')
+    expect(await drive(['\x7fô', optionBackspace.repeat(2)], options)).toBe('one ')
+    expect(await drive(['\x7fô', optionBackspace, optionBackspace], options)).toBe('one ')
+  })
+
   it('commits a multi-character recompose synchronously (no dropped tail)', async () => {
     // "hanhj" -> a U+202F marker, four backspaces, then the recomposed "ạnh".
     // Only a single microtask after the last read — the sync commit must have

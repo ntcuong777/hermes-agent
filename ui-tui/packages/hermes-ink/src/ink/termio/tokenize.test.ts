@@ -3,29 +3,37 @@ import { describe, expect, it } from 'vitest'
 import { createTokenizer, type Token } from './tokenize.js'
 
 describe('tokenizer escape-sequence boundaries', () => {
-  it.each(['\r', '\n'])('keeps ESC+%j together when received in one feed', lineEnding => {
-    const t = createTokenizer({ legacyAltEnter: true })
-    const sequence = `\x1b${lineEnding}`
+  const altKeyBytes = ['\r', '\n', '\x7f', '\b']
+
+  it.each(altKeyBytes)('keeps ESC+%j together when received in one feed', byte => {
+    const t = createTokenizer({ legacyAltKeys: true })
+    const sequence = `\x1b${byte}`
 
     expect(t.feed(sequence)).toEqual([{ type: 'sequence', value: sequence }])
     expect(t.buffer()).toBe('')
   })
 
-  it.each(['\r', '\n'])('reassembles ESC+%j split across two feeds', lineEnding => {
-    const t = createTokenizer({ legacyAltEnter: true })
-    const sequence = `\x1b${lineEnding}`
+  it.each(altKeyBytes)('reassembles ESC+%j split across two feeds', byte => {
+    const t = createTokenizer({ legacyAltKeys: true })
+    const sequence = `\x1b${byte}`
 
     expect(t.feed('\x1b')).toEqual([])
-    expect(t.feed(lineEnding)).toEqual([{ type: 'sequence', value: sequence }])
+    expect(t.feed(byte)).toEqual([{ type: 'sequence', value: sequence }])
     expect(t.buffer()).toBe('')
   })
 
-  it.each(['\r', '\n'])('keeps Escape distinct when it is flushed before %j', lineEnding => {
-    const t = createTokenizer({ legacyAltEnter: true })
+  it.each(altKeyBytes)('keeps Escape distinct when it is flushed before %j', byte => {
+    const t = createTokenizer({ legacyAltKeys: true })
 
     expect(t.feed('\x1b')).toEqual([])
     expect(t.flush()).toEqual([{ type: 'sequence', value: '\x1b' }])
-    expect(t.feed(lineEnding)).toEqual([{ type: 'text', value: lineEnding }])
+    expect(t.feed(byte)).toEqual([{ type: 'text', value: byte }])
+  })
+
+  it.each(altKeyBytes)('leaves ESC+%j as text outside keyboard input', byte => {
+    const sequence = `\x1b${byte}`
+
+    expect(createTokenizer().feed(sequence)).toEqual([{ type: 'text', value: sequence }])
   })
 })
 

@@ -12,6 +12,16 @@ describe('legacy modified return parsing', () => {
   })
 })
 
+describe('legacy modified backspace parsing', () => {
+  it.each(['\x7f', '\b'])('decodes two ESC+%j presses as two Meta+Backspaces without Escape', byte => {
+    const sequence = `\x1b${byte}`
+    const [keys] = parseMultipleKeypresses(INITIAL_STATE, sequence.repeat(2))
+    const backspace = { name: 'backspace', meta: true, ctrl: false, shift: false, sequence }
+
+    expect(keys).toMatchObject([backspace, backspace])
+  })
+})
+
 describe('legacy function-key parsing', () => {
   it.each([
     ['f1', '\x1bOP'],
