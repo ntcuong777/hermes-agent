@@ -186,7 +186,8 @@ function tokenize(
           i++
         } else if (legacyAltKeys && (code === C0.CR || code === C0.LF || code === C0.BS || code === C0.DEL)) {
           // Keep the Alt prefix attached before IME text is split at control bytes.
-          // A prior flush() already emitted a standalone Escape.
+          // Until flush() emits a standalone Escape, a quick Escape then
+          // Backspace or Enter is indistinguishable from the Alt chord.
           i++
           emitSequence(data.slice(seqStart, i))
         } else if (isCSIIntermediate(code)) {
