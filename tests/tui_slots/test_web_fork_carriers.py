@@ -80,7 +80,7 @@ CARRIERS = (
          "    registerMarkdownFence: (plugin, langs, render) => {\n"
          "      if (!_fromOtherProfile()) registerMarkdownFence(plugin, langs, render);\n    },\n"),
     )),
-    ("pages/ChatPage.tsx", "6ecee8c55927d4520387d411f0cf5cb674a2f243", (
+    ("pages/ChatPage.tsx", "a7b4c136188196f8e951d50e4cb18a0728175598", (
         ('import { useNavigate, useSearchParams } from "react-router";\n',
          'import { useNavigate, useSearchParams } from "react-router";\n'
          'import { attachChatPrefill } from "@/fork/chat-prefill"; // fork: chat prefill carrier (C244)\n'),

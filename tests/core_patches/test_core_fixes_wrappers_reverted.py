@@ -29,7 +29,7 @@ TOOL_EXECUTOR_UPSTREAM_LINE = "        return budget_for_context_window(int(ctx)
 # 2026-12-03 upstream sync to 90f5ed2c426; was bcc8a4b1906739f0a2903a960c886e2171cb5dfe.
 # 2026-12-09 upstream sync to 84447581ed3; was e4bf7a4a88e1a65fd3ae3f8ce2bba706f8ec5ae7.
 # 2026-12-24 upstream sync to 062877be89; was db624da90a7791b016c3dbf41a479f1cf42e8543.
-TOOL_EXECUTOR_UPSTREAM_BLOB = "bbf796ffd00d7e55464a1ac9dfd5b1e7cf128a06"  # git rev-parse refs/heads/main:agent/tool_executor.py
+TOOL_EXECUTOR_UPSTREAM_BLOB = "4d4c8625da18d9332ef8f77952ffcb3b9327e200"  # git rev-parse refs/heads/main:agent/tool_executor.py
 
 
 def _module(name: str):
@@ -99,14 +99,14 @@ def test_tool_executor_is_upstream_except_the_spec_04_hook():
 # The steer receipt observer runs immediately after insertion. Compare the rest against main.
 STEER_RECEIPT = b"    from agent.steer_observer import appended\n    appended(agent, steer_text)\n"
 REVERTED_FILES_UPSTREAM_BLOBS = (
-    ("agent/checkpoints/manager.py", "d013cb6ba7bb08163cb5681fe8d0f0e743ae0320"),
-    ("hermes_cli/terminal_notify.py", "83c9430096682233376e2a6d29a1418174695a6d"),
-    ("agent/turn_tool_round.py", "b58af8236be39ffc1e76f3225df45aa1adb7dbd3"),
-    ("agent/turn_tool_validation.py", "31987e4e626d0fc7439ed2d44cb95cecb7555119"),
-    ("cron/scheduler_script.py", "16b917e950063e7427c81948baf0f633a66ea6f0"),
-    ("agent/display.py", "057765111fdb93c1563d99f9cede9b0919d26a88"),
-    ("agent/tool_dispatch_helpers.py", "f8364da22d21c332e1a4a9ab828b478e60abbdf3"),
-    ("agent/agent_runtime_helpers.py", "e3529dc79bab691f5c77e9496870d6238f0f9139"),
+    ("agent/checkpoints/manager.py", "4da100b58168e4f4bfc6ec808f18fe7c2d794633"),
+    ("hermes_cli/terminal_notify.py", "9019b8961265f4b66f0a5c5e1dc77d0be141c218"),
+    ("agent/turn_tool_round.py", "ac03cc2b9ecda5abce779f2c548c65273a772c2a"),
+    ("agent/turn_tool_validation.py", "9a16f0af7022129cde1e92c83f14dc6a7c51611b"),
+    ("cron/scheduler_script.py", "e763e0287d7baf530a178128cdd79dfc640f2e3c"),
+    ("agent/display.py", "8f20b668dc9cb3307b2e85c46b33b451e21ff0d4"),
+    ("agent/tool_dispatch_helpers.py", "b9ae5ebf78052d8140f6e52091aa921fce7299f8"),
+    ("agent/agent_runtime_helpers.py", "20f1183b19f00a01b7934d54c01dce1f7d818607"),
 )
 
 
