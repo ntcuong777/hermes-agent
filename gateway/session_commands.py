@@ -761,14 +761,20 @@ async def execute_command(connection, ref, params, *, dispatch=False):
             return forwarded
         _refuse_unsupported(connection, ref, verdict, canonical, arg, definition)
         if (forwarded := await nonlocal_command(
-                connection, ref, name, arg, runner_command, capability, verdict)) is not None:
+                connection, ref, name, arg, runner_command, capability, verdict,
+                handed_off=handed_off is not None)) is not None:
             return forwarded
         if canonical in _NONLOCAL_UNREADABLE:
             # Ask the lane to retry with the session's own checkout.
             from gateway.session_policy import policy_for_source
             if policy_for_source(authority.runner, live.source) is None:
                 raise AuthorityRefusal('permission_denied')
-        local = None if verdict == 'read' else True
+        if handed_off is not None:
+            # An unbound handoff still needs upstream's recorded-folder check.
+            local = await _admit_command_source(
+                connection, ref, live, verdict, canonical, arg, definition, runner_command, handed_off)
+        else:
+            local = None if verdict == 'read' else True
     else:
         local = await _admit_command_source(
             connection, ref, live, verdict, canonical, arg, definition, runner_command, handed_off)

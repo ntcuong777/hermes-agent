@@ -51,7 +51,7 @@ KINDS = {
     "command_refused": "dict: the result of a command the lane ran in place of upstream's refusal "
                        "(ctx: connection, ref, name, arg, verdict, live)",
     "nonlocal_command": "dict: the result; RUN_HERE: run it here; AuthorityRefusal: refuse "
-                        "(ctx: connection, ref, name, arg, runner_command, capability, verdict)",
+                        "(ctx: connection, ref, name, arg, runner_command, capability, verdict, handed_off)",
     "attach_info": "dict: extra fields for the attach reply (ctx: authority, ref)",
     "complete_info": "None (the callback edits ctx['info'] in place; ctx: authority, live, info, session_id, policy)",
     "handoff_route": "None (a sync callback inside the lane-move DB write; ctx: conn, target, policy)",
@@ -254,13 +254,13 @@ def routes_nonlocal_commands() -> bool:
 
 
 async def nonlocal_command(connection: Any, ref: Any, name: str, arg: str, runner_command: Any,
-                           capability: str, verdict: str) -> Optional[dict]:
+                           capability: str, verdict: str, *, handed_off: bool = False) -> Optional[dict]:
     """A command a local surface sent to a session that is not one of its local routes.
 
     Require the registered router to give an explicit answer: a dict (the lane ran
     the command), ``RUN_HERE`` (run it here as for a local session; this returns None) or its own refusal."""
     found = await route("nonlocal_command", connection=connection, ref=ref, name=name, arg=arg,
-                        runner_command=runner_command, capability=capability, verdict=verdict)
+                        runner_command=runner_command, capability=capability, verdict=verdict, handed_off=handed_off)
     if isinstance(found, dict):
         return found
     if found == RUN_HERE:
