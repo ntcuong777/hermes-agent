@@ -6,17 +6,17 @@
       "extension": "approval.fork",
       "fork_dirty": false,
       "fork_file_blob_sha": "254a9055a0987f43b7466f3d352734e0e4642445",
-      "fork_head": "4318a82271e2a53a68e0af77e024532a86fb4262",
+      "fork_head": "51063f9ae732df9b416414776843b5e966f28a7f",
       "kind": "tui-slot",
       "patch_fn": "fork/approval.fork.tsx:PendingApprovalStack",
       "plugin": "fork",
       "props": 1,
-      "reason": "Port the MCP card onto upstream approval speech, focus and file diffs",
-      "recorded_at": "2027-01-01T07:20:57Z",
+      "reason": "Keep MCP details in the upstream approval card with speech, focus and file diff support",
+      "recorded_at": "2027-01-01T08:03:07Z",
       "snapshot": "upstream-source/approvalCard.tsx.txt",
       "snapshot_kind": "fork-core",
       "snapshot_ref": {
-        "fork_commit": "4318a82271e2a53a68e0af77e024532a86fb4262"
+        "fork_commit": "dc8a0cac8405649509bff0debbdf3b274f349839"
       },
       "snapshot_sha256": "0f2a7857c72651bed4eaaa1b889d78f9d4bb51030c14a790f92ccea816bf32a4",
       "symbols": [],
