@@ -419,8 +419,8 @@ _SLACK_RESERVED_COMMANDS = frozenset({
 _SLACK_VIA_HERMES_ONLY = frozenset({
     "billing", "moa", "debug", "init", "version", "diff", "update",
     "refine", "review", "pause", "whoami", "platforms", "insights", "login",
-    "title", "compress", "rollback", "profile", "sethome", "personality", "footer", "yolo",
-    "reasoning", "fast", "voice", "busy", "bundles", "learn", "suggestions", "blueprint",
+    "title", "compress", "rollback", "profile", "personality", "footer", "yolo",
+    "reasoning", "fast", "voice", "busy", "learn", "suggestions", "blueprint",
     "curator", "reload", "help", "restart", "usage",
     # Recovery-only, after a restart lost a turn: `/hermes discard` reaches it.
     "discard",
