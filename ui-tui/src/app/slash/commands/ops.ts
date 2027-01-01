@@ -28,6 +28,10 @@ import type { SlashCommand, SlashRunCtx } from '../types.js'
 
 import { runPluginsUpdateAll } from './pluginsUpdateAll.js'
 
+/** A skill link as shown back: without the parts that can hold a token (login, query). The RPC gets the real one. */
+const shownSource = (query: string) =>
+  query.includes('://') ? query.replace(/:\/\/[^/\s?#]*@/, '://***@').replace(/\?.*$/, '?…') : query
+
 interface SkillInfo {
   category?: string
   description?: string
@@ -49,6 +53,7 @@ interface SkillsSearchResponse {
 
 interface SkillsInstallResponse {
   installed?: boolean
+  log?: null | string
   name?: string
 }
 
@@ -621,7 +626,7 @@ export const opsCommands: SlashCommand[] = [
               const info = r.info ?? {}
 
               if (!info.name) {
-                return sys(t('slashCmd.ops.skills.unknownSkill', query))
+                return sys(t('slashCmd.ops.skills.unknownSkill', shownSource(query)))
               }
 
               const rows: [string, string][] = [
@@ -673,17 +678,20 @@ export const opsCommands: SlashCommand[] = [
           return sys(t('slashCmd.ops.skills.usageInstall'))
         }
 
-        sys(t('slashCmd.ops.skills.installing', query))
+        sys(t('slashCmd.ops.skills.installing', shownSource(query)))
 
         rpc<SkillsInstallResponse>('skills.manage', { action: 'install', query })
           .then(
-            ctx.guarded<SkillsInstallResponse>(r =>
-              sys(
-                r.installed
-                  ? t('slashCmd.ops.skills.installed', r.name ?? query)
-                  : t('slashCmd.ops.skills.installFailed')
-              )
-            )
+            ctx.guarded<SkillsInstallResponse>(r => {
+              if (!r.installed) {
+                return sys(t('slashCmd.ops.skills.installFailed'))
+              }
+
+              const installed = t('slashCmd.ops.skills.installed', shownSource(r.name ?? query))
+
+              // Nothing asked before the install, so show what the classic CLI shows: source, scan report, files.
+              return r.log ? panel(installed, [{ text: r.log }]) : sys(installed)
+            })
           )
           .catch(ctx.guardedErr)
 
@@ -752,6 +760,12 @@ export const opsCommands: SlashCommand[] = [
     help: 'manage connector accounts: list, rename, add another, reconnect, remove',
     name: 'connectors',
     run: () => patchOverlayState({ connectors: true })
+  },
+
+  {
+    help: 'claim and manage Hermes Mail inbox, pending draft approvals, held mail, and calendar',
+    name: 'mail',
+    run: () => patchOverlayState({ mail: true })
   },
 
   {

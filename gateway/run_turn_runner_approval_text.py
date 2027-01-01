@@ -13,19 +13,20 @@ from __future__ import annotations
 from typing import Any
 
 from agent.i18n import t
-from gateway.platforms.base_exec_approval import approval_kind_of, ea_t, is_schedule_kind
+from gateway.platforms.base_exec_approval import (
+    approval_card_parts, approval_kind_of, ea_t, is_prose_kind, mcp_arguments_cut, text_card_heading)
 
 
 def kind_and_body(approval_data: dict, command: str, description: str) -> tuple[str, str]:
     """``(kind, body)`` of the prompt: a schedule prompt's body is the job description; the
     ``command`` it carries is a synthetic ``<cronjob_manage> ...`` label nobody needs to read."""
     kind = approval_kind_of(approval_data)
-    return kind, (description if is_schedule_kind(kind) else command)
+    return kind, (description if is_prose_kind(kind) else command)
 
 
 def approval_text_prompt(adapter: Any, chat_id: str, session_key: str, request_id: str | None, command: str,
-                         description: str, prefix: str, why: str = "", audience: str = "", mcp: dict | None = None,
-                         **flags: bool) -> str:
+                         description: str, prefix: str, why: str = "", audience: str = "", *,
+                         mcp: dict | None = None, **flags: bool) -> str:
     """The plain-text approval prompt for ``adapter``. An adapter that splits long messages gets the
     default layout; one whose send cuts text gets ``_cutting_text_prompt``, and when even that cannot
     show the whole command the request is marked Deny-only like a card that could not. The optional
@@ -42,14 +43,14 @@ def approval_text_prompt(adapter: Any, chat_id: str, session_key: str, request_i
 
 
 def _text_prompt(adapter: Any, chat_id: str, command: str, description: str, prefix: str,
-                 audience: str = "", mcp: dict | None = None, **flags: bool) -> tuple[str, bool]:
+                 audience: str = "", *, mcp: dict | None = None, **flags: bool) -> tuple[str, bool]:
     """``(prompt, deny_only)`` without registering anything."""
     from gateway.platforms.base_exec_approval import send_cannot_prove_whole
     from gateway.run import _format_exec_approval_fallback
     if getattr(adapter, "splits_long_messages", True):
         text = _format_exec_approval_fallback(command, description, prefix, audience=audience, mcp=mcp, **flags)
         if not send_cannot_prove_whole(adapter, chat_id, text):  # a capped split drops the instructions too
-            return text, False
+            return text, mcp_arguments_cut(mcp)
     return _cutting_text_prompt(adapter, chat_id, command, description, prefix, audience=audience, mcp=mcp, **flags)
 
 
@@ -58,15 +59,13 @@ def _cutting_text_prompt(adapter: Any, chat_id: str, command: str, description: 
                          smart_denied: bool = False, audience: str = "", mcp: dict | None = None) -> tuple[str, bool]:
     """``(prompt, deny_only)``: instructions and deadline ahead of the command, so a cut can only
     shorten the command; when the whole prompt does not fit, a shortened command and Deny alone.
-    LINE has no ``MAX_MESSAGE_LENGTH``, so its 4096 default is used: conservative, never cut.
-    ``mcp`` (the structured MCP context) is what the approval-card plugin words the prompt from."""
+    LINE has no ``MAX_MESSAGE_LENGTH``, so its 4096 default is used: conservative, never cut."""
     from gateway.platforms.base import fit_prefix
     from gateway.platforms.base_exec_approval import (
-        approval_card_parts, approval_timeout_seconds, code_fence, fit_fenced, ea_reason_label_text,
-        format_approval_deadline_line, text_card_heading)
+        approval_timeout_seconds, code_fence, fit_fenced, ea_reason_label_text,
+        format_approval_deadline_line)
     limit = adapter.max_message_length_for_chat(chat_id)
     measure = adapter.message_len_fn_for_chat(chat_id)
-    command, description = approval_card_parts(command, description, mcp)
     heading = t("gateway.exec_approval.smart_deny_heading") if smart_denied else text_card_heading(mcp)
 
     def prompt(choices: list[str], notice: str, shown: str, fence: str) -> str:
@@ -79,24 +78,26 @@ def _cutting_text_prompt(adapter: Any, chat_id: str, command: str, description: 
         return (f"{heading}\n\n{instructions}{notice}{deadline}{who}"
                 f"\n\n{ea_reason_label_text()}: {description}\n{fence}\n{shown}\n{fence}")
 
-    schedule = is_schedule_kind()
-    choices = [ea_t("gateway.exec_approval.text_choice_once", prefix=prefix)]
-    if not smart_denied and allow_session:
+    schedule = is_prose_kind()
+    command, description = approval_card_parts(command, description, mcp)
+    args_cut = mcp_arguments_cut(mcp)
+    choices = [] if args_cut else [ea_t("gateway.exec_approval.text_choice_once", prefix=prefix)]
+    if not args_cut and not smart_denied and allow_session:
         choices.append(ea_t("gateway.exec_approval.text_choice_session", prefix=prefix))
         if allow_permanent:
             choices.append(ea_t("gateway.exec_approval.text_choice_always", prefix=prefix))
     choices.append(t("gateway.exec_approval.text_choice_deny", prefix=prefix))
-    full = prompt(choices, "", command, code_fence(command))
+    cut_notice = ea_t("gateway.exec_approval.truncated_deny_only", total=len(command)) + "\n"
+    full = prompt(choices, cut_notice if args_cut else "", command, code_fence(command))
     if measure(full) <= limit:
-        return full, False
+        return full, args_cut
     deny = [t("gateway.exec_approval.text_choice_deny", prefix=prefix)]
     # The whole command fits beside Deny alone but not beside every choice: say so, not "shortened".
     whole = prompt(deny, t("gateway.exec_approval.text_prompt_deny_only") + "\n", command, code_fence(command))
-    if measure(whole) <= limit:
+    if not args_cut and measure(whole) <= limit:
         return whole, True
-    notice = ea_t("gateway.exec_approval.truncated_deny_only", total=len(command)) + "\n"
     # The fence is sized from the shortened command, so it always closes within the cut; the budget stays
     # under the whole command so the "shortened" notice is never shown beside the full text.
     shown, fence = fit_fenced(command, lambda fence: fit_prefix(command, max(0, min(
-        measure(command) - 1, limit - measure(prompt(deny, notice, "", fence)) - measure("..."))), measure))
-    return prompt(deny, notice, shown, fence), True
+        measure(command) - 1, limit - measure(prompt(deny, cut_notice, "", fence)) - measure("..."))), measure))
+    return prompt(deny, cut_notice, shown, fence), True

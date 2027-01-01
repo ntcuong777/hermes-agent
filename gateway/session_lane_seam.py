@@ -248,7 +248,7 @@ async def command_refused(connection: Any, ref: Any, name: str, arg: str, verdic
 
 
 async def nonlocal_command(connection: Any, ref: Any, name: str, arg: str, runner_command: Any,
-                           capability: str, verdict: str) -> Optional[dict]:
+                           capability: str, verdict: str, *, refusal: Optional[AuthorityRefusal] = None) -> Optional[dict]:
     """A command a local surface sent to a session that is not one of its local routes.
 
     Upstream refuses it (``permission_denied``), and so does this unless a plugin answers: a dict (the lane ran
@@ -259,7 +259,9 @@ async def nonlocal_command(connection: Any, ref: Any, name: str, arg: str, runne
         return found
     if found == RUN_HERE:
         return None
-    raise AuthorityRefusal("permission_denied")  # no answer, or a malformed one: upstream's refusal
+    if refusal is not None:
+        raise refusal
+    raise AuthorityRefusal("permission_denied")
 
 
 async def attach_info(authority: Any, ref: Any) -> dict:

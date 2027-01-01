@@ -35,7 +35,7 @@ def test_the_old_fork_code_is_gone_from_core():
 
 
 def test_each_call_site_is_one_line():
-    from agent import chat_completion_helpers, tool_executor
+    from agent import chat_completion_helpers, tool_executor, turn_api_request
     from tools import results as tool_result_storage, terminal_tool_result
     from tools.builtin.files import guards
 
@@ -46,4 +46,13 @@ def test_each_call_site_is_one_line():
     assert count(tool_executor, "tool_result_limits.apply_budget_limits(") == 1
     assert count(tool_result_storage, "tool_result_limits.spill_age_hours(") == 1
     assert count(terminal_tool_result, "tool_result_limits.redact_spill()") == 1
-    assert count(chat_completion_helpers, "reply_cap.capped(agent, agent.max_tokens)") == 5
+    for builder in (
+        chat_completion_helpers._build_anthropic_kwargs,
+        chat_completion_helpers._build_bedrock_kwargs,
+        chat_completion_helpers._build_codex_kwargs,
+        chat_completion_helpers._build_chat_completions_kwargs,
+    ):
+        assert count(builder, "reply_cap.capped(agent, agent.max_tokens)") == 1
+    assert count(chat_completion_helpers._codex_summary_attempt, "agent._build_api_kwargs(") == 1
+    assert count(chat_completion_helpers._planned_summary_attempt, "build_planned_kwargs(") == 1
+    assert count(turn_api_request.build_planned_kwargs, "agent._build_api_kwargs(") == 2

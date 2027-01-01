@@ -33,39 +33,40 @@ COPY = "apps/desktop/src/fork/approval.fork.tsx"
 # (upstream text, fork text): each upstream text must match exactly once.
 EDITS = (
     # The copy lives in another directory: the sibling imports go through the '@/' alias.
-    ("import { isApprovalActivity } from './approval-activity'\n"
+    ("} from './approval-a11y'\n"
+     "import { isApprovalActivity } from './approval-activity'\n"
      "import { ApprovalRunsOn } from './approval-runs-on'\n"
      "import { DeviceConsentStack } from './device-consent'\n"
      "import { toolEntryDisclosureId } from './fallback-model/targets'\n"
      "import { isToolCallPart, summarizeToolRun } from './run-summary'\n",
+     "} from '@/components/assistant-ui/tool/approval-a11y'\n"
      "import { isApprovalActivity } from '@/components/assistant-ui/tool/approval-activity'\n"
      "import { ApprovalRunsOn } from '@/components/assistant-ui/tool/approval-runs-on'\n"
      "import { DeviceConsentStack } from '@/components/assistant-ui/tool/device-consent'\n"
      "import { toolEntryDisclosureId } from '@/components/assistant-ui/tool/fallback-model/targets'\n"
      "import { isToolCallPart, summarizeToolRun } from '@/components/assistant-ui/tool/run-summary'\n"),
     # The MCP strings and the request's MCP context.
-    ("  const { cardRef, rememberFocusOrigin, respond, submitting } = useApprovalResponder(request, stack)\n"
+    ("  const speech = useApprovalCardSpeech(props)\n"
      "  // \"Always allow\" persists to config.yaml",
-     "  const { cardRef, rememberFocusOrigin, respond, submitting } = useApprovalResponder(request, stack)\n"
+     "  const speech = useApprovalCardSpeech(props)\n"
      "  // fork: the MCP strings are the fork card's own copy (upstream's Translations has no such keys).\n"
      "  const forkCopy = { mcpArguments: 'Arguments', mcpToolCall: 'MCP tool call' }\n"
      "  const mcp = request.mcp\n"
      "  // \"Always allow\" persists to config.yaml"),
-    # Header: an MCP tool call names its server and tool.
-    ("        <Codicon name={view.icon} size=\"0.875rem\" />\n"
-     "        <span>{view.title}</span>\n",
-     "        <Codicon name={mcp ? 'server' : view.icon} size=\"0.875rem\" />\n"
-     "        <span>{mcp ? forkCopy.mcpToolCall : view.title}</span>\n"
-     "        {mcp && (\n"
-     "          <span className=\"truncate font-medium text-(--ui-text-primary)\">\n"
-     "            {mcp.server} · {mcp.tool}\n"
-     "          </span>\n"
-     "        )}\n"),
+    # Header: retain upstream's heading and show the MCP server and tool in the visible title.
+    ('      <ApprovalCardHeading icon={view.icon} position={position} title={view.title} total={total} />\n',
+     '      <ApprovalCardHeading\n'
+     "        icon={mcp ? 'server' : view.icon}\n"
+     '        position={position}\n'
+     '        title={mcp ? `${forkCopy.mcpToolCall} · ${mcp.server} · ${mcp.tool}` : view.title}\n'
+     '        total={total}\n'
+     '      />\n'),
     # Body: the tool description and the full arguments of an MCP call, else upstream's own body.
     ("      {view.body.length > 0 &&\n"
      "        (view.code ? (\n",
      "      {mcp && (\n"
-     "        <>\n"
+     "        <div id={mcp.arguments && !request.fileDiff ? speech.detailsId : undefined}>\n"
+     '          <span className="sr-only">{mcp.server} · {mcp.tool}</span>\n'
      "          {mcp.toolDescription && (\n"
      "            <p className=\"px-2.5 pt-1.5 text-xs leading-relaxed text-(--ui-text-secondary)\">\n"
      "              {mcp.toolDescription}\n"
@@ -81,7 +82,7 @@ EDITS = (
      "              </pre>\n"
      "            </>\n"
      "          )}\n"
-     "        </>\n"
+     "        </div>\n"
      "      )}\n"
      "      {!mcp?.arguments &&\n"
      "        view.body.length > 0 &&\n"

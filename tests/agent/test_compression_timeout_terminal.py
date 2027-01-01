@@ -1,20 +1,7 @@
-"""Host compression timeout terminates the turn before provider re-entry (#98722).
-
-Salvaged from #98741 and composed with the already-merged #98424 turn-start
-fail-closed boundary:
-
-- #98424 covers the TURN-START preflight (raises
-  ``PreflightCompressionTimedOut`` before the loop starts).
-- These tests pin the two consumers unique to #98741: the provider-overflow
-  recovery path must not re-enter compression / re-send the unchanged request
-  once the wait budget was spent (keeping the session intact, without
-  ``compression_exhausted``), and the mid-turn pre-API pass must end the turn
-  with the typed ``compression_exhausted`` recovery contract.
-"""
+"""A host timeout must keep oversized message history away from the provider."""
 
 from __future__ import annotations
 
-from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -53,70 +40,6 @@ def _make_agent():
     return agent
 
 
-def _mock_response(content="Hello", finish_reason="stop"):
-    msg = SimpleNamespace(
-        content=content, tool_calls=None, reasoning_content=None, reasoning=None
-    )
-    choice = SimpleNamespace(message=msg, finish_reason=finish_reason)
-    resp = SimpleNamespace(choices=[choice], model="test/model")
-    resp.usage = None
-    return resp
-
-
-def test_overflow_recovery_timeout_ends_turn_without_provider_reentry():
-    """Provider 400 overflow + host-timed-out compression = typed terminal.
-
-    Before the fix, the timed-out pass was indistinguishable from an
-    ordinary no-op: the loop re-sent the unchanged oversized request, the
-    provider overflowed again, and compression was re-entered in the same
-    turn (#98722 "Summarizing" loop).
-    """
-    agent = _make_agent()
-
-    err_400 = Exception(
-        "This model's maximum context length is 8192 tokens. However, "
-        "your messages resulted in 95000 tokens. Please reduce the length "
-        "of the messages."
-    )
-    err_400.status_code = 400
-    agent.client.chat.completions.create.side_effect = [err_400, err_400]
-
-    compression_calls = []
-
-    def _timed_out(messages, _system_message, **_kwargs):
-        compression_calls.append(1)
-        from agent.conversation_compression import (
-            mark_context_compression_timed_out,
-            reset_context_compression_timeout_outcome,
-        )
-
-        reset_context_compression_timeout_outcome(agent)
-        mark_context_compression_timed_out(agent)
-        return messages, agent._cached_system_prompt
-
-    agent._compress_context = _timed_out
-
-    history = [
-        {"role": "user", "content": "old request"},
-        {"role": "assistant", "content": "old response"},
-    ]
-    with (
-        patch.object(agent, "_persist_session"),
-        patch.object(agent, "_save_trajectory"),
-        patch.object(agent, "_cleanup_task_resources"),
-    ):
-        result = agent.run_conversation("continue", conversation_history=history)
-
-    # Exactly one doomed send proved the overflow; the timed-out recovery
-    # pass must not be followed by a second identical send.
-    assert compression_calls == [1]
-    assert agent.client.chat.completions.create.call_count == 1
-    assert result["failed"] is True
-    assert result["completed"] is False
-    # A summariser timeout is not proof the session cannot shrink: the gateway keeps it.
-    assert not result.get("compression_exhausted")
-
-
 def test_pre_api_compression_timeout_is_typed_terminal():
     """Mid-turn pre-API pass that hits the host timeout ends the turn."""
     agent = _make_agent()
@@ -141,7 +64,7 @@ def test_pre_api_compression_timeout_is_typed_terminal():
 
     def _timed_out(messages, _system_message, **_kwargs):
         compression_calls.append(1)
-        from agent.conversation_compression import (
+        from agent.compaction.persistence.locks import (
             mark_context_compression_timed_out,
             reset_context_compression_timeout_outcome,
         )

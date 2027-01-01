@@ -42,7 +42,7 @@ Route vocabulary (:meth:`DelegationProvider.route_task` returns a dict with any 
   Anything but an explicit approval (deny, timeout, no human surface) refuses the WHOLE call with ``refusal``.
   Approvals are never cached.
 A profile route ignores ``instructions`` and ``toolsets`` too: the profile's ``SOUL.md`` and
-toolset config decide them.
+toolset config decide them. Its child gets only the tools both the parent and that profile have.
 
 A backend's own settings live under ``delegation.backends.<backend name>`` (:meth:`DelegationProvider.settings`),
 never beside the core ``delegation`` keys.

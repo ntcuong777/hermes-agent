@@ -2,7 +2,7 @@
 
 FLAG TO THE PERSON: this directory is the ONE exception to the plugins rule (decision D12, accepted): Electron
 has no plugin runtime, so the Desktop approval card slot is selected at BUILD time from fork-owned files here,
-not from a nix-darwin plugin. On a hash mismatch the build selects upstream's component and prints one
+not from a nix-darwin plugin. On a hash mismatch the build selects the stock component and prints one
 console.warn; there is no runtime notice and no /extensions entry (the TUI side keeps those).
 
 Contents:
@@ -12,9 +12,8 @@ Contents:
   written against a changed upstream card). `components/assistant-ui/thread/list.tsx` imports it.
 - `approval.fork.tsx`: a whole-file copy of `apps/desktop/src/components/assistant-ui/tool/approval.tsx`
   (rule 6.9) built by `scripts/fork/desktop-approval-card-copy`, never edited by hand. The fork's edits are
-  four: the three sibling imports (`./approval-activity`, `./fallback-model/targets`, `./run-summary`) are
-  rewritten to the `@/components/assistant-ui/tool/...` alias because the copy lives in a different directory,
-  and `CommandApprovalCard` shows an MCP tool call's server · tool header, tool description and full
+  four: the sibling imports use the `@/components/assistant-ui/tool/...` alias,
+  and `TurnApprovalCard` shows an MCP tool call's server · tool header, tool description and full
   arguments (the strings are the copy's own: upstream's Translations has no such keys).
 - `approval-mcp.ts`: `parseApprovalMcp(v)` reads an approval's MCP context (contract `ApprovalMcpContext`).
   Its carriers are fork lines in upstream files: `mcp: parseApprovalMcp(p.mcp)` in
@@ -25,8 +24,8 @@ Contents:
   gives the card its highlight. Carriers: one `suggestedField(...)` line in `approval-request.ts` and in `store/prompts.ts` (plus
   its type, raw field and import lines), pinned in `CARRIERS`. The core `approval.tsx` carries the card change, so the lock records
   the fork's own core text (`snapshot_kind: fork-core`).
-- `composer-prefill.ts`: composer prefill routing, carried by `requestComposerPrefill(...)` lines in
-  `app/session/hooks/use-prompt-actions/slash.ts` and `slash-session-commands.ts`.
+- `composer-prefill.ts`: composer prefill routing for callers without an originating composer callback.
+  `slash.ts` calls it with the session keys supplied by the prefill directive or `slash-session-commands.ts`.
 - `markdown-fence.ts`, `markdown-fence-slot.tsx` (C243): the `markdown.fences` contribution area. A plugin claims a
   fence language (`ctx.register({ area: MARKDOWN_FENCE_AREA, data: { lang, render } })`, exported from the SDK) and
   draws the block; `render({ lang, body, open, streaming, sessionId })` answers a node or null, first node wins,

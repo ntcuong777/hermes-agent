@@ -14,6 +14,7 @@ import { FloatBox } from './appChrome.js'
 import { BillingOverlay } from './billingOverlay.js'
 import { ConnectionSetupOverlay } from './connectionSetupOverlay.js'
 import { ConnectorsOverlay } from './connectorsOverlay.js'
+import { MailOverlay } from './mailOverlay.js'
 import { SecretPrompt, SudoPrompt, VaultCodePrompt, VaultSaveLoginPrompt, VaultUnlockPrompt } from './maskedPrompt.js'
 import { ModelPicker } from './modelPicker.js'
 import { OverlayHint } from './overlayControls.js'
@@ -66,6 +67,7 @@ export function PromptZone({
   cols,
   onApprovalChoice,
   onApprovalTell,
+  onApprovalType,
   onClarifyCancel,
   onClarifyQuestionAnswer,
   onSecretSubmit,
@@ -78,6 +80,7 @@ export function PromptZone({
   | 'cols'
   | 'onApprovalChoice'
   | 'onApprovalTell'
+  | 'onApprovalType'
   | 'onClarifyCancel'
   | 'onClarifyQuestionAnswer'
   | 'onSecretSubmit'
@@ -94,8 +97,10 @@ export function PromptZone({
       <PromptCell cols={cols} id="approval">
         <ApprovalPrompt
           cols={cols}
+          key={overlay.approval.requestId}
           onChoice={onApprovalChoice}
           onTell={onApprovalTell}
+          onType={onApprovalType}
           req={overlay.approval}
           t={theme}
         />
@@ -377,7 +382,13 @@ export function FloatingOverlays({
       id: 'skills-hub',
       render: width => (
         <FloatBox color={theme.color.border}>
-          <SkillsHub gw={gw} maxWidth={width} onClose={() => patchOverlayState({ skillsHub: false })} t={theme} />
+          <SkillsHub
+            gw={gw}
+            maxWidth={width}
+            onClose={() => patchOverlayState({ skillsHub: false })}
+            onReport={lines => patchOverlayState({ pager: { lines, offset: 0 }, skillsHub: false })}
+            t={theme}
+          />
         </FloatBox>
       )
     })
@@ -405,6 +416,17 @@ export function FloatingOverlays({
             onClose={() => patchOverlayState({ connectors: false })}
             t={theme}
           />
+        </FloatBox>
+      )
+    })
+  }
+
+  if (overlay.mail) {
+    widgets.push({
+      id: 'mail',
+      render: width => (
+        <FloatBox color={theme.color.border}>
+          <MailOverlay gw={gw} maxWidth={width} onClose={() => patchOverlayState({ mail: false })} t={theme} />
         </FloatBox>
       )
     })

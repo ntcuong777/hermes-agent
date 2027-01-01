@@ -266,7 +266,8 @@ def _spec(child: Any) -> Optional[dict[str, Any]]:
     return {"goal": build.get("goal"), "context": build.get("context"), "toolsets": build.get("toolsets"),
             "endpoint": list(build.get("endpoint") or ()), "model": getattr(child, "model", None),
             "session_id": session_id, "route_request": getattr(route, "request", None),
-            "route_confirmed": bool(getattr(route, "confirm", None))}  # a human approved this launch (or its rebuild)
+            "route_confirmed": bool(getattr(route, "confirm", None)),
+            "output_schema": build.get("output_schema"), "sender_id": build.get("sender_id")}
 
 
 def record_start(run: Any) -> None:

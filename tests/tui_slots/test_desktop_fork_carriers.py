@@ -26,7 +26,7 @@ FORK_MODULE = re.compile(r"""import\s*\{([^}]+)\}\s*from\s*['"]@/fork/([^'"]+)['
 # `git rev-parse <upstream ref>:<file>` once the fork lines are exactly these.
 CARRIERS = (
     ("app/session/hooks/use-message-stream/gateway-event/approval-request.ts",
-     "a2ba01e7c6539537c411cb5841433959cd45af2a", (
+     "7d853edc2883ee79c9b1810365602d35aa5fee23", (
          ("", "import { parseApprovalMcp } from '@/fork/approval-mcp' // fork: approvalCard MCP context carrier\n"),
          ("", "    mcp: parseApprovalMcp(p.mcp),\n"),
          # suggested approval choice: a fork module reads it, one carrier line each (store/prompts.ts too).
@@ -35,31 +35,36 @@ CARRIERS = (
      )),
     # The handler lived here before upstream moved it: nothing of the fork may remain.
     ("app/session/hooks/use-message-stream/gateway-event/server-requests.ts",
-     "f3c40775f7a23df0eb323db7d36f4a691d16e898", ()),
+     "d599d7a487845b4dbddd6dd890309024122c2ac9", ()),
     ("app/session/hooks/use-prompt-actions/slash.ts",
-     "ba20ea2e09f18bd17889fc6cf49c877eb417f1ee", (
+     "ae1840791798d19a2cc5b69056d1bfd7e66c5332", (
          ("", "import { requestComposerPrefill } from '@/fork/composer-prefill' // fork: prefill routing\n"),
-         ("import { type ComposerAttachment, setComposerDraft } from '@/store/composer'\n",
-          "import { type ComposerAttachment } from '@/store/composer'\n"),
-         ("              setComposerDraft(message)\n",
-          "              requestComposerPrefill([sessionId, storedSessionId ?? ''].filter(Boolean), message)\n"),
-         ("            setComposerDraft(typedCommand)\n", "            requestComposerPrefill([], typedCommand)\n"),
+         ("""  const returnUnsent = (text: string) => {
+""", """  const returnUnsent = (text: string, prefillIds?: string[]) => {
+    if (prefillIds && !options?.onAttachmentsUnconsumed) {
+      requestComposerPrefill(prefillIds, text)
+    }
+
+"""),
+         ("              returnUnsent(message)\n",
+          "              returnUnsent(message, [sessionId, storedSessionId ?? ''].filter(Boolean))\n"),
+         ("            returnUnsent(typedCommand)\n", "            returnUnsent(typedCommand, [])\n"),
      )),
     ("app/session/hooks/use-prompt-actions/slash-session-commands.ts",
-     "78c35e295a5080085a6a44263b2daa8efa62a62a", (
-         ("", "import { requestComposerPrefill } from '@/fork/composer-prefill' // fork: prefill routing\n"),
-         ("import type { ChatMessage } from '@/lib/chat-messages'\nimport { setComposerDraft } from '@/store/composer'\n",
-          "import type { ChatMessage } from '@/lib/chat-messages'\n"),
-         ("          setComposerDraft(text)\n", "          requestComposerPrefill([out.sessionId], text)\n"),
+     "7c81d182e3d7cbd7006231c8ba2b2247cb9f0802", (
+         ("  returnUnsent?: (text: string) => void\n",
+          "  returnUnsent?: (text: string, prefillIds?: string[]) => void\n"),
+         ("          env.returnUnsent?.(text)\n",
+          "          env.returnUnsent?.(text, [out.sessionId])\n"),
      )),
     ("components/assistant-ui/thread/list.tsx",
-     "87f2b952076825e4f089520f4dbedee707fc528b", (
+     "e94735a8e878fc5c16b7c4d212486e4a884f0fda", (
          ("import { PendingApprovalStack } from '../tool/approval'\n",
           "import { PendingApprovalStack } from '@/fork/approval-pick' // fork: approvalCard slot pick (stage 8)\n"),
      )),
     ("store/prompts.ts",
-     "f58666ffb713207add5b38d732718bc40f947280", (
-         ("", "\nimport { parseApprovalMcp, type ApprovalMcpContext } from '@/fork/approval-mcp'"
+     "d9babb72054009546029ff530da3e3364b90d00c", (
+         ("", "import { parseApprovalMcp, type ApprovalMcpContext } from '@/fork/approval-mcp'"
               " // fork: approvalCard MCP context carrier\n"),
          ("", "  mcp?: ApprovalMcpContext // fork: approvalCard MCP context (parsed in fork/approval-mcp)\n"),
          ("", "  mcp?: unknown // fork: approvalCard MCP context carrier (parseApprovalMcp)\n"),
@@ -73,12 +78,12 @@ CARRIERS = (
      )),
     # markdown.fences seam (C243): a plugin draws a claimed fence language; the stock block is the child.
     ("components/assistant-ui/markdown-text.tsx",
-     "afb51f133648159681346ad1bf2a68720588da0a", (
+     "18d6b72152211a1a13b423751720cb67ea007e8f", (
          ("", "import { FenceSlot } from '@/fork/markdown-fence-slot' // fork: markdown.fences seam (C243)\n"),
          ("""  return (
     <RichCodeBlock
       code={props.code}
-      fallback={<SyntaxHighlighter {...props} defer={streaming} />}
+      fallback={<SyntaxHighlighter {...props} defer={streaming} streaming={fenceStreaming} />}
       language={props.language}
       streaming={streaming}
     />
@@ -87,7 +92,7 @@ CARRIERS = (
     <FenceSlot code={props.code} language={props.language} streaming={streaming}>
       <RichCodeBlock
         code={props.code}
-        fallback={<SyntaxHighlighter {...props} defer={streaming} />}
+        fallback={<SyntaxHighlighter {...props} defer={streaming} streaming={fenceStreaming} />}
         language={props.language}
         streaming={streaming}
       />
@@ -98,7 +103,7 @@ CARRIERS = (
     # The same seam needs an unterminated fence to survive the streaming scrub when a closed fence precedes it, and
     # the scan to stay linear: index-based (no tail capture, no split of the tail) instead of O(fences x length).
     ("lib/markdown-preprocess.ts",
-     "b781558542f287830af8c7355b81783ec1d5d857", (
+     "d21b9891d4a4f6d07263f70677e3c6a85b6fc3c0", (
          ("""function hasCloseFenceLine(body: string, marker: string): boolean {
   const lines = body.split('\\n')
 

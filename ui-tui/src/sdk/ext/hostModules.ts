@@ -15,6 +15,7 @@ import * as sharedGatewayEvents from '@hermes/shared/gateway-events' // fork: tu
 import * as gatewayTypes from '@hermes/shared/gateway-types' // fork: tui slot host modules (stage 5)
 import * as interpolation from '@hermes/shared/interpolation' // fork: tui slot host modules (stage 5)
 import * as slash from '@hermes/shared/slash' // fork: tui slot host modules (stage 2)
+import * as sharedTextClip from '@hermes/shared/text-clip' // fork: tui slot host modules
 import * as slashInput from '@hermes/shared/slash-input' // fork: tui slot host modules (stage 2)
 import * as nanostoresReact from '@nanostores/react' // fork: tui slot host modules (stage 6)
 import * as nanostores from 'nanostores' // fork: tui-keybinds stores the configured chords
@@ -58,10 +59,13 @@ import * as domainMessages from '../../domain/messages.js' // fork: tui slot hos
 import * as domainUsage from '../../domain/usage.js' // fork: tui slot host modules (statusRule PromptCacheState)
 import * as domainViewport from '../../domain/viewport.js' // fork: tui slot host modules (stage 6)
 import * as gatewayClient from '../../gatewayClient.js' // fork: tui slot host modules (stage 5)
+import * as useCompletion from '../../hooks/useCompletion.js' // fork: tui slot host modules
+import * as useInputHistory from '../../hooks/useInputHistory.js' // fork: tui slot host modules
 import * as useQueue from '../../hooks/useQueue.js' // fork: tui slot host modules (stage 5)
 import * as sessionDelete from '../../hooks/useSessionDelete.js' // fork: tui slot host modules (stage 3)
 import * as i18nRuntime from '../../i18n/runtime.js' // fork: tui slot host modules (stage 2)
 import * as useT from '../../i18n/useT.js' // fork: tui slot host modules (stage 3)
+import * as clarifyMarkdown from '../../lib/clarifyMarkdown.js' // fork: tui slot host modules
 import * as clipboard from '../../lib/clipboard.js' // fork: tui slot host modules (stage 5)
 import * as inputMetrics from '../../lib/inputMetrics.js' // fork: tui slot host modules (stage 5)
 import * as platform from '../../lib/platform.js' // fork: tui slot host modules (stage 5)
@@ -137,6 +141,10 @@ export const HOST_MODULES: Readonly<Record<string, unknown>> = Object.freeze({
   'shared/gateway-types': gatewayTypes,
   'gatewayClient': gatewayClient,
   'domain/attachments': attachments2,
+  'shared/text-clip': sharedTextClip,
+  'hooks/useCompletion': useCompletion,
+  'hooks/useInputHistory': useInputHistory,
+  'lib/clarifyMarkdown': clarifyMarkdown,
   'hooks/useQueue': useQueue,
   'app/submissionDestination': submissionDestination,
   'app/createSlashHandler': createSlashHandler,
