@@ -2,21 +2,21 @@
   "slots": {
     "approvalPrompt": {
       "plugin": "tui-approval",
-      "reason": "suggested approval choice: preselect a valid offered suggestion, Enter twice for suggested always; the core prompt carries the same change, so the snapshot is the fork's core text",
-      "sha": "dba5ff1f4b1e506309dee40351120e1a1fbfdc3280121c08e51d58c490b13095",
-      "snapshot_commit": "7f20de6519a3c127eb00aa96bdc93d9b4c399424",
+      "reason": "Full approval details and suggested-choice confirmation retain the 500 ms key grace period",
+      "sha": "fc86059bd1d6acba3d59751cc8d5d88a38ddab813acc367e0c3c247ad179fbe7",
+      "snapshot_commit": "dc8a0cac8405649509bff0debbdf3b274f349839",
       "snapshot_kind": "fork-core",
       "symbols": [],
       "target_file": "ui-tui/src/components/prompts.tsx",
-      "upstream_commit": "062877be89ea5c029e2e4eda592b28aa876ded00"
+      "upstream_commit": "a0a2b9da458059bb66b8b3a945bb40d2fbf3a798"
     },
     "canonical.mutate": {
       "plugin": "tui-lane",
-      "reason": "reasoning efforts on the model picker, the modelPayload effort split and the compress timeout on the canonical controls",
-      "sha": "1bbd3a4a476d1624669a6c22f19313cd6098fdf30c0ccbf0a21adf255fed3c0d",
+      "reason": "Compress timeout, progress, and safe model resolution details around the upstream atomic controls",
+      "sha": "f8308bda7eb494202d6f08844dee571b8da647e145e1130d0f1ba1c7f651f1d2",
       "symbols": [],
       "target_file": "ui-tui/src/app/slash/canonicalSessionControls.ts",
-      "upstream_commit": "67e4d22d83b242ecfb2807ed39e9696ba1b1b0d5"
+      "upstream_commit": "a0a2b9da458059bb66b8b3a945bb40d2fbf3a798"
     },
     "completion.request": {
       "plugin": "tui-ports",
@@ -31,23 +31,23 @@
     },
     "gateway.event": {
       "plugin": "tui-lane",
-      "reason": "Lane events still pass the session fence before prompt suggestions and completion warnings",
-      "sha": "dac3a2985a4ae262be3949025395a431711c7bad2ef43355652ad32d2700b43a",
-      "snapshot_commit": "7f20de6519a3c127eb00aa96bdc93d9b4c399424",
+      "reason": "Echo lane command output only after the stock session and lifecycle fences",
+      "sha": "fea9577de0abdea8974960c1ad5851873a49e40f1a84b224115ccfad02150158",
+      "snapshot_commit": "dc8a0cac8405649509bff0debbdf3b274f349839",
       "snapshot_kind": "fork-core",
       "symbols": [
         "createGatewayEventHandler"
       ],
       "target_file": "ui-tui/src/app/createGatewayEventHandler.ts",
-      "upstream_commit": "062877be89ea5c029e2e4eda592b28aa876ded00"
+      "upstream_commit": "a0a2b9da458059bb66b8b3a945bb40d2fbf3a798"
     },
     "inputHandlers": {
       "plugin": "tui-input",
       "reason": "Preserve draft guards and shortcuts while explicit stops pause a running goal",
-      "sha": "b5f189799de74e4902352d70bbe14c08c586946e54b343a3f0a8d0aec763bd37",
+      "sha": "4d1d340ee8a89277f79005878996c9e3671c1555d177b3bf208c0050cf562dcd",
       "symbols": [],
       "target_file": "ui-tui/src/app/useInputHandlers.ts",
-      "upstream_commit": "29f2a79b69e108809b49d0c699e496c29540a717"
+      "upstream_commit": "a0a2b9da458059bb66b8b3a945bb40d2fbf3a798"
     },
     "markdown.fence": {
       "plugin": "crow-widgets-tui",
@@ -65,20 +65,20 @@
     "sessionSwitcher": {
       "plugin": "tui-switcher",
       "reason": "workspace filter, + new row with prompt and model draft, reasoning in the model picker, Esc modes",
-      "sha": "b10a2d624a1916843822936273b6a6ae43887dae758b60f82306a34a8e6aacb2",
+      "sha": "d99bc28f56abb258d37e0d89173a3dae33b2631f8fd7a2a40f9004b8baacc2d7",
       "symbols": [],
       "target_file": "ui-tui/src/components/activeSessionSwitcher.tsx",
-      "upstream_commit": "67e4d22d83b242ecfb2807ed39e9696ba1b1b0d5"
+      "upstream_commit": "a0a2b9da458059bb66b8b3a945bb40d2fbf3a798"
     },
     "slash.refused": {
       "plugin": "tui-lane",
-      "reason": "reviewed upstream retiredSlashNotice/offers/lookupSlashName (90f5ed2c426); lane_owned relay unchanged",
-      "sha": "9a9dda07ee0ed0defedc99b6042d4e9ecf3adfe0fcab8fea6faadf00a443e1d6",
-      "snapshot_commit": "fc3959ba3357617a90857290ebc86cb8bf7d3890",
+      "reason": "Relay lane_owned refusal using the existing slash command context",
+      "sha": "373827649ef8ec57749b5775f9abaa91da14a360a9f044de7caa9d824119b39a",
+      "snapshot_commit": "dc8a0cac8405649509bff0debbdf3b274f349839",
       "snapshot_kind": "fork-core",
       "symbols": [],
       "target_file": "ui-tui/src/app/createSlashHandler.ts",
-      "upstream_commit": "90f5ed2c426c6eb41f8975d243e4f697033ee760"
+      "upstream_commit": "a0a2b9da458059bb66b8b3a945bb40d2fbf3a798"
     },
     "statusRule": {
       "plugin": "tui-chrome",
@@ -91,10 +91,10 @@
     "submission": {
       "plugin": "tui-input",
       "reason": "Preserve stash and steer receipts while Double Enter advances queued submissions",
-      "sha": "e3d837ce0a04d4bd58a8fb1a14cf4fafe053d2a458eb036f0e834fa7657bdd58",
+      "sha": "be2e5a4349df074c509e6ab66a862e0efc1dff955592356f163fdcd2e28cb9d5",
       "symbols": [],
       "target_file": "ui-tui/src/app/useSubmission.ts",
-      "upstream_commit": "29f2a79b69e108809b49d0c699e496c29540a717"
+      "upstream_commit": "a0a2b9da458059bb66b8b3a945bb40d2fbf3a798"
     },
     "textInput": {
       "plugin": "tui-input",
