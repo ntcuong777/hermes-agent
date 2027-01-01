@@ -28,7 +28,10 @@ def test_authorize_reports_each_check_to_the_seam():
 
 
 def test_dispatch_runs_both_handler_calls_through_the_guard():
-    assert _function("session_controls.py", "AuthorityConnection.dispatch").count(".guard(") == 2
+    dispatch = _function("session_controls.py", "AuthorityConnection.dispatch")
+    assert dispatch.count("await self._dispatch_checked(request, rid, method, params)") == 1
+    checked = _function("session_controls.py", "AuthorityConnection._dispatch_checked")
+    assert checked.count(".guard(") == 2
 
 
 def test_mutate_asks_the_fail_closed_guard_before_the_admission_gate():
@@ -39,7 +42,9 @@ def test_mutate_asks_the_fail_closed_guard_before_the_admission_gate():
 
 
 def test_rollback_asks_the_seam_for_a_policy():
-    assert _function("session_tui_ops.py", "rollback").count(".rollback_policy(authority, ref, kind)") == 1
+    rollback = _function("session_tui_ops.py", "rollback")
+    assert "from gateway.session_lane_seam import rollback_policy" in rollback
+    assert rollback.count("await rollback_policy(authority, ref, kind)") == 1
 
 
 def test_no_core_file_imports_the_moved_lane_code_any_more():

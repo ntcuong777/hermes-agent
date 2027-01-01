@@ -247,11 +247,17 @@ async def command_refused(connection: Any, ref: Any, name: str, arg: str, verdic
     return found if isinstance(found, dict) else None
 
 
+def routes_nonlocal_commands() -> bool:
+    """Only a lane observing authority checks can take over nonlocal command admission."""
+    # Workspace and viewer plugins also register routes, but never handle commands.
+    return _wanted(HOOK_OBSERVE) and _wanted(HOOK_ROUTE)
+
+
 async def nonlocal_command(connection: Any, ref: Any, name: str, arg: str, runner_command: Any,
-                           capability: str, verdict: str, *, refusal: Optional[AuthorityRefusal] = None) -> Optional[dict]:
+                           capability: str, verdict: str) -> Optional[dict]:
     """A command a local surface sent to a session that is not one of its local routes.
 
-    Upstream refuses it (``permission_denied``), and so does this unless a plugin answers: a dict (the lane ran
+    Require the registered router to give an explicit answer: a dict (the lane ran
     the command), ``RUN_HERE`` (run it here as for a local session; this returns None) or its own refusal."""
     found = await route("nonlocal_command", connection=connection, ref=ref, name=name, arg=arg,
                         runner_command=runner_command, capability=capability, verdict=verdict)
@@ -259,9 +265,7 @@ async def nonlocal_command(connection: Any, ref: Any, name: str, arg: str, runne
         return found
     if found == RUN_HERE:
         return None
-    if refusal is not None:
-        raise refusal
-    raise AuthorityRefusal("permission_denied")
+    raise AuthorityRefusal("permission_denied")  # Missing and malformed answers both fail closed.
 
 
 async def attach_info(authority: Any, ref: Any) -> dict:

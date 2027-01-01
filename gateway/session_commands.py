@@ -748,34 +748,30 @@ async def execute_command(connection, ref, params, *, dispatch=False):
     with _profile_runtime_scope(home):
         handed_off = await _handed_off_folder(authority, ref, runner_command)
     from gateway.config import Platform
-    from gateway.session_lane_seam import command_refused, nonlocal_command
-    from gateway.session_local import OwnedElsewhereRefusal
+    from gateway.session_history_mount import is_history_mount
+    from gateway.session_lane_seam import command_refused, nonlocal_command, routes_nonlocal_commands
+    from gateway.session_local import authorize_local_source
 
-    try:
-        local = await _admit_command_source(
-            connection, ref, live, verdict, canonical, arg, definition, runner_command, handed_off)
-    except AuthorityRefusal as refusal:
-        # Leave admitted viewer reads and handoffs on the owning route. Only a lane
-        # that answers a nonlocal refusal can take responsibility for the command.
-        if (refusal.reason != 'unsupported_command' or handed_off is not None
-                or live.source is None or live.source.platform == Platform.LOCAL):
-            raise
-        if verdict == 'refused':
-            if (forwarded := await command_refused(connection, ref, name, arg, verdict, live)) is not None:
-                return forwarded
-        if not isinstance(refusal, OwnedElsewhereRefusal):
-            raise
-        forwarded = await nonlocal_command(
-            connection, ref, name, arg, runner_command, capability, verdict, refusal=refusal)
-        if forwarded is not None:
+    if (live.source is not None and live.source.platform != Platform.LOCAL
+            and authorize_local_source(authority.runner, live.source) is None
+            and not is_history_mount(live) and routes_nonlocal_commands()):
+        # The lane also gates reads on foreign chats. Only a positive RUN_HERE
+        # answer reaches the runner, and viewer reads retain the route pin below.
+        if (forwarded := await command_refused(connection, ref, name, arg, verdict, live)) is not None:
+            return forwarded
+        _refuse_unsupported(connection, ref, verdict, canonical, arg, definition)
+        if (forwarded := await nonlocal_command(
+                connection, ref, name, arg, runner_command, capability, verdict)) is not None:
             return forwarded
         if canonical in _NONLOCAL_UNREADABLE:
-            # A lane may retry a read with its viewer policy. Never fall back
-            # to the gateway's own checkout, even when the lane says RUN_HERE.
+            # Ask the lane to retry with the session's own checkout.
             from gateway.session_policy import policy_for_source
             if policy_for_source(authority.runner, live.source) is None:
-                raise AuthorityRefusal('permission_denied') from refusal
-        local = True
+                raise AuthorityRefusal('permission_denied')
+        local = None if verdict == 'read' else True
+    else:
+        local = await _admit_command_source(
+            connection, ref, live, verdict, canonical, arg, definition, runner_command, handed_off)
     pinned = await _viewer_route_entry(authority.runner, live) if (
         local is None and canonical in _ROUTE_ENTRY_READS) else None
     if capability != 'session:read':

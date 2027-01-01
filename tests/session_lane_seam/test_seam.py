@@ -46,6 +46,15 @@ def test_the_three_hook_names_are_valid_hooks():
     assert seam.HOOKS == ("observe_session_check", "wrap_session_call", "route_lane_operation")
 
 
+def test_workspace_or_viewer_routes_alone_leave_command_admission_with_core(monkeypatch):
+    from hermes_cli import plugins
+
+    monkeypatch.setattr(plugins, "has_hook", lambda name: name == seam.HOOK_ROUTE)
+    assert not seam.routes_nonlocal_commands()
+    _stub(monkeypatch)
+    assert seam.routes_nonlocal_commands()
+
+
 # ── no plugin: upstream's behaviour ──────────────────────────────────────────────────────────────────────
 
 
